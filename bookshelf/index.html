@@ -339,7 +339,7 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
                    with the movement and peak at 150 ms, near the book's fastest moment (~100 ms)
      (closing)   — no file of its own. The close animation is the same spring as opening, run backwards, so it
                    has exactly the same speed curve (fastest at 100 ms, still by ~600 ms). Returning a book reuses
-                   the open sound, which already follows that curve. See CLOSE_CHOICE below for the three options.
+                   the open sound about 3 semitones lower and softer (an "echo" of opening).
      page.wav    — the row gliding sideways for the ‹ › arrows (360 ms)
      tick-1…4    — four different soft taps for hover / keyboard, rotated so no two in a row match
    Files are decoded once and replayed with Web Audio: instant, and copies can overlap.
@@ -411,14 +411,6 @@ const sfx = (() => {
   };
 })();
 // each spine gets its own slight pitch, so sweeping the shelf sounds like different books
-// What plays when a book goes back. Chosen in the panel at the bottom of the page; remembered per browser.
-const CLOSE_CHOICE = (() => {
-  const KEY = "thmanyah-shelf-close-mode", OPTIONS = ["echo", "same", "none"], DEFAULT = "echo";
-  let v = null; try { v = localStorage.getItem(KEY); } catch {}
-  if (!OPTIONS.includes(v)) v = DEFAULT;
-  return { get: () => v, set: n => { if (OPTIONS.includes(n)) { v = n; try { localStorage.setItem(KEY, n); } catch {} } } };
-})();
-addEventListener("close-take", e => CLOSE_CHOICE.set(e.detail));
 const tickRate = i => 1 + (((i * 37) % 9) - 4) * 0.012;
 
 /* ---------- DOM (works without WebGL) ---------- */
@@ -519,12 +511,7 @@ function syncLabel() {
 function closeBook() {
   const was = selected >= 0 ? selected : pending;
   if (was < 0) return;
-  if (selected >= 0) {
-    const c = CLOSE_CHOICE.get();
-    if (c === "echo") sfx.play("open", { volume: 0.25, rate: 0.84 });   // same gesture, lower and softer: "going back"
-    else if (c === "same") sfx.play("open", { volume: 0.3 });           // identical to opening, a touch quieter
-    // "none": returning is silent; the movement is the feedback
-  }          // only a book that actually came out goes back with a sound
+  if (selected >= 0) sfx.play("open", { volume: 0.25, rate: 0.84 });   // echo of opening: same gesture, lower and softer (only a book that came out)
   selected = pending = followIndex = -1;
   links.forEach(a => a.setAttribute("aria-expanded", "false"));
   announce.textContent = "أُعيد الكتاب إلى الرف.";
@@ -1081,35 +1068,5 @@ updateNav();
 requestAnimationFrame(() => { wrap.scrollLeft = maxScroll(); updateNav(); });
 mount().catch(err => { console.error(err); root.removeAttribute("data-gl"); delete root.dataset.glReady; });
 </script>
-<script type="module">
-/* Temporary picker for the close sound: pick an option, then open a book and return it. */
-{
-  const KEY = "thmanyah-shelf-close-mode";
-  const OPTIONS = { echo: "صدى الفتح (أخفض وأهدأ)", same: "نفس صوت الفتح", none: "بدون صوت" };
-  let cur = "echo"; try { cur = localStorage.getItem(KEY) || "echo"; } catch {}
-  if (!(cur in OPTIONS)) cur = "echo";
-  const box = document.createElement("div");
-  box.className = "sound-try";
-  box.innerHTML = `<p>صوت إعادة الكتاب — اختر، ثم افتح كتابًا وأعده إلى الرف</p>` + Object.entries(OPTIONS).map(([k, t]) =>
-    `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join("");
-  document.body.append(box);
-  box.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    e.stopPropagation();
-    const k = b.dataset.k;
-    try { localStorage.setItem(KEY, k); } catch {}
-    box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    window.dispatchEvent(new CustomEvent("close-take", { detail: k }));
-  });
-}
-</script>
-<style>
-.sound-try { position: fixed; inset-inline-start: 16px; bottom: 16px; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-  max-width: calc(100vw - 32px); padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid rgba(20,21,31,.1);
-  box-shadow: 0 10px 30px -12px rgba(20,21,31,.25); font: 13px/1.4 "Thmanyah Sans", system-ui, sans-serif; color: #14151f; }
-.sound-try p { margin: 0 0 2px; color: #8f8e8c; width: 100%; }
-.sound-try button { font: inherit; border: 1px solid rgba(20,21,31,.12); background: transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; color: inherit; }
-.sound-try button[aria-pressed="true"] { background: #14151f; color: #f9f7f2; border-color: #14151f; }
-</style>
 </body>
 </html>
