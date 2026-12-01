@@ -30,6 +30,8 @@ assets/thumbs/      card thumbnails (16:10, e.g. 1280×800 PNG)
    }
    ```
 
+   A prototype that lives on its own site gets a `"url"` instead of a folder; its card opens that site in a new tab.
+
 4. Push to `main`. Vercel deploys it automatically.
 
 ## Run locally
@@ -40,8 +42,18 @@ python3 -m http.server 4173
 
 Then open http://localhost:4173.
 
+## Built prototypes
+
+`paywall/`, `match-reminder/`, `trial-nudges/` and `plan-stats/` are Vite builds of examples from the thmanyah-ui skill (`examples/thm-paywall-proto`, `thm-reminder`, `thm-trial-nudges`, `thm-plan-stats`). To change one, edit the example there, rebuild, and copy the `dist/` folder over the prototype's folder. `rounded-font/` is the static part of the font studio: the Export button uses the ready-made fonts in `exports/`, since the custom font builder (`serve.py`) only runs locally.
+
 ## Prototypes
 
 | Prototype | Folder |
 |---|---|
 | كتب ثمانية — رف الكتب (3D bookshelf, desktop + mobile) | [`bookshelf/`](bookshelf/) |
+| أرقامك في الاشتراك (subscription page stats, plus the entry point at `entry.html`) | [`plan-stats/`](plan-stats/) |
+| ثمانية المدوّر — استوديو الخط (Thmanyah Rounded font studio) | [`rounded-font/`](rounded-font/) |
+| تحفيز استخدام المزايا أثناء التجربة (free-trial nudges) | [`trial-nudges/`](trial-nudges/) |
+| شاشة الاشتراك في المباراة (clickable paywall) | [`paywall/`](paywall/) |
+| تذكير المباراة (match reminder demo) | [`match-reminder/`](match-reminder/) |
+| تراخيص العرض التجاري (lives in its own repo, linked by `url`) | [commercial-license.vercel.app](https://commercial-license.vercel.app/) |

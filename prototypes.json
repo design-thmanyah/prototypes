@@ -7,5 +7,54 @@
     "tags": ["ويب", "Three.js", "جوال"],
     "thumb": "assets/thumbs/bookshelf.png",
     "figma": "https://www.figma.com/design/bbvcvdRarWQJ5AmCQbMOWv/branch/sg3uM6qw6DbFeLsxT1uGzx/?node-id=18645-9000"
+  },
+  {
+    "slug": "commercial-license",
+    "url": "https://commercial-license.vercel.app/",
+    "title": "تراخيص العرض التجاري",
+    "description": "صفحة هبوط تراخيص العرض التجاري والعام مع نموذج الطلب، وصفحة عضوية «ملعب ثمانية» على /membership.",
+    "date": "2026-11-30",
+    "tags": ["ويب", "صفحة هبوط"],
+    "thumb": "assets/thumbs/commercial-license.png"
+  },
+  {
+    "slug": "plan-stats",
+    "title": "أرقامك في الاشتراك",
+    "description": "صفحة الاشتراك تعرض ما استمتعت به خلال التجربة: ساعات 4K وHDR وبدون إعلانات، بأربع حالات للمستخدم. ونقطة الدخول في plan-stats/entry.html.",
+    "date": "2026-11-23",
+    "tags": ["جوال", "اشتراك"],
+    "thumb": "assets/thumbs/plan-stats.png"
+  },
+  {
+    "slug": "rounded-font",
+    "title": "ثمانية المدوّر — استوديو الخط",
+    "description": "يحوّل ثمانية سانس إلى خط مدوّر متغيّر بمحورين: الوزن والاستدارة، مع ملفات الخط الجاهزة للتنزيل.",
+    "date": "2026-11-19",
+    "tags": ["خط", "أداة"],
+    "thumb": "assets/thumbs/rounded-font.png"
+  },
+  {
+    "slug": "trial-nudges",
+    "title": "تحفيز استخدام المزايا أثناء التجربة",
+    "description": "رحلة التجربة المجانية في سبع لحظات: الترحيب، تلميح 4K، صوت الملعب، الجهازين، والملخّص قبل نهاية التجربة.",
+    "date": "2026-11-05",
+    "tags": ["جوال", "اشتراك"],
+    "thumb": "assets/thumbs/trial-nudges.png"
+  },
+  {
+    "slug": "paywall",
+    "title": "شاشة الاشتراك في المباراة",
+    "description": "نموذج قابل للنقر: مباراة مقفلة، تفتح ورقة الاشتراك، تختار الباقة الشهرية أو السنوية، وتشترك فتبدأ المباراة.",
+    "date": "2026-11-04",
+    "tags": ["جوال", "اشتراك", "تفاعلي"],
+    "thumb": "assets/thumbs/paywall.png"
+  },
+  {
+    "slug": "match-reminder",
+    "title": "تذكير المباراة",
+    "description": "عرض متحرك: تضغط «ذكّرني» على مباراة قادمة، ثم يصل الإشعار عند بدايتها.",
+    "date": "2026-11-04",
+    "tags": ["جوال", "إشعارات"],
+    "thumb": "assets/thumbs/match-reminder.png"
   }
 ]

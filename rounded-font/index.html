@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font Studio</title>
+<link rel="stylesheet" href="studio.css?v=63">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script src="round.js?v=63"></script>
+<script src="compat.js?v=63"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top panel">
+    <div class="brand">FONT STUDIO <span class="sub">THMANYAH ROUNDED</span></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="glyphs" class="on">GLYPHS</button>
+      <button data-tab="text">TEXT</button>
+      <button data-tab="compare">COMPARE</button>
+      <button data-tab="review">REVIEW</button>
+    </nav>
+    <div class="actions">
+      <span class="dot-status" id="status"><i></i>NO CHANGES</span>
+      <button class="ghost-btn" id="undo" disabled>UNDO</button>
+      <button class="ghost-btn" id="redo" disabled>REDO</button>
+      <button class="soft-btn" id="reset">RESET</button>
+      <button class="soft-btn" id="copy">COPY SETTINGS</button>
+      <div class="export-wrap">
+        <button class="dark-btn" id="export">EXPORT <span>↓</span></button>
+        <div class="export-menu panel" id="exportMenu">
+          <h3>EXPORT</h3>
+          <div class="seg" id="exMode">
+            <button data-mode="family" class="on">WEIGHT + ROND · ONE FILE</button>
+            <button data-mode="variable">ROND ONLY</button>
+            <button data-mode="static">STATIC</button>
+          </div>
+          <p class="ex-note" id="exNote"></p>
+          <div class="seg" id="exScope">
+            <button data-mode="one" class="on">THIS WEIGHT</button>
+            <button data-mode="all">ALL 5 WEIGHTS</button>
+          </div>
+          <p class="ex-note">Keeps Arabic shaping, cursive joins, kerning and mark positioning. Files are also saved to the exports folder.</p>
+          <button class="dark-btn wide" id="exGo">EXPORT .OTF</button>
+          <div class="ex-progress" id="exProgress"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="side" id="side"></aside>
+
+  <main class="stage panel" id="stage">
+    <!-- glyph editor -->
+    <section class="view on" id="view-glyphs">
+      <svg id="canvas" class="canvas"></svg>
+      <div class="chip info" id="glyphChip"></div>
+      <div class="chip between" id="betweenChip">IN-BETWEEN WEIGHT · PREVIEW — pick a weight below to edit points</div>
+      <div class="chip ref" id="refChip"><span class="lbl">SF ARABIC ROUNDED</span><span class="ref-text" id="refGlyph"></span></div>
+      <div class="chip zoom"><button id="fit">FIT</button><span id="zoomPct">100%</span></div>
+      <div class="chip legend">
+        <span><i class="lg-src"></i>SOURCE</span>
+        <span><i class="lg-round"></i>ROUNDED</span>
+        <span><i class="lg-corner"></i>CORNER</span>
+        <span><i class="lg-kept"></i>KEPT (JOIN)</span>
+      </div>
+    </section>
+    <!-- text -->
+    <section class="view" id="view-text">
+      <div class="text-head">
+        <div class="presets" id="presets"></div>
+        <div class="inline-ctl"><label>SIZE</label><div class="ticks" data-ctl="textSize"></div><output data-out="textSize"></output></div>
+        <label class="toggle"><input type="checkbox" id="allWeights"> ALL WEIGHTS</label>
+      </div>
+      <textarea id="textInput" dir="auto" spellcheck="false"></textarea>
+      <div class="text-out" id="textOut"></div>
+    </section>
+    <!-- compare -->
+    <section class="view" id="view-compare">
+      <div class="text-head">
+        <div class="seg" id="cmpMode">
+          <button data-mode="stack" class="on">STACKED</button>
+          <button data-mode="overlay">OVERLAY</button>
+          <button data-mode="steps">ROUNDNESS STEPS</button>
+          <button data-mode="ref">VS SF ARABIC ROUNDED</button>
+        </div>
+      </div>
+      <div class="text-out" id="cmpOut"></div>
+    </section>
+    <!-- review: the 36 core letters vs SF Arabic Rounded -->
+    <section class="view" id="view-review">
+      <div class="text-head">
+        <div class="seg" id="revSet">
+          <button data-mode="arabic" class="on">ARABIC 36</button>
+          <button data-mode="lower">a–z</button>
+          <button data-mode="upper">A–Z</button>
+          <button data-mode="digits">0–9</button>
+          <button data-mode="ardigits">٠–٩</button>
+        </div>
+        <div class="seg" id="revMode">
+          <button data-mode="grid" class="on">ALL · THIS WEIGHT</button>
+          <button data-mode="letter">ONE LETTER · ALL WEIGHTS</button>
+        </div>
+        <span class="rev-hint" id="revHint">Click a letter to see it in every weight</span>
+      </div>
+      <div id="revOut"></div>
+    </section>
+  </main>
+
+  <aside class="inspector">
+    <section class="panel card">
+      <h3>VIEW</h3>
+      <div class="seg wide" id="viewMode">
+        <button data-mode="edit" class="on">EDIT</button>
+        <button data-mode="fill">FILL</button>
+        <button data-mode="source">SOURCE</button>
+      </div>
+    </section>
+
+    <section class="panel card">
+      <div class="card-head"><h3>WEIGHT</h3><span class="badge" id="wBadge">MASTER</span></div>
+      <div class="big"><span id="wNum">400</span><small id="wName">REGULAR</small></div>
+      <div class="ctl wctl"><label>WGHT</label><div class="ticks" data-ctl="wght"></div><output data-out="wght"></output></div>
+      <div class="list" id="weights"></div>
+    </section>
+
+    <section class="panel card">
+      <div class="card-head"><h3>ROUNDNESS</h3><span class="badge light">ROND <b id="rondBadge">0</b></span></div>
+      <div class="ctl"><label>ROND</label><div class="ticks" data-ctl="rond"></div><output data-out="rond"></output></div>
+      <p class="sub-h">FULL DESIGN (ROND 100)</p>
+      <div class="ctl"><label>CORNERS</label><div class="ticks" data-ctl="outer"></div><output data-out="outer"></output></div>
+      <div class="ctl"><label>INNER JOINS</label><div class="ticks" data-ctl="inner"></div><output data-out="inner"></output></div>
+      <div class="ctl"><label>SENSITIVITY</label><div class="ticks" data-ctl="angle"></div><output data-out="angle"></output></div>
+      <label class="toggle"><input type="checkbox" id="roundDots" checked> SEPARATE ROUND DOTS</label>
+      <label class="toggle"><input type="checkbox" id="compensate" checked> KEEP LENGTH &amp; WEIGHT (EXTEND ENDS)</label>
+      <label class="toggle"><input type="checkbox" id="protectJoins" checked> KEEP ARABIC JOINS SHARP</label>
+      <p class="stat" id="cornerStat"></p>
+    </section>
+
+    <section class="panel card">
+      <div class="card-head"><h3>GLYPH</h3><span class="badge light" id="uni">—</span></div>
+      <div class="glyph-name" id="gName">—</div>
+      <div class="fields">
+        <label>LSB<input id="fLsb" readonly></label>
+        <label>WIDTH<input id="fWidth" type="number"></label>
+        <label>RSB<input id="fRsb" readonly></label>
+      </div>
+      <div class="fields two">
+        <label>X<input id="fX" type="number" disabled></label>
+        <label>Y<input id="fY" type="number" disabled></label>
+        <span class="hint" id="ptHint">NO POINT</span>
+      </div>
+      <label class="toggle"><input type="checkbox" id="exclude"> EXCLUDE FROM ROUNDING</label>
+      <div class="row-btns">
+        <button class="soft-btn sm" id="revertGlyph">REVERT GLYPH</button>
+      </div>
+    </section>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script src="studio.js?v=63"></script>
+</body>
+</html>
