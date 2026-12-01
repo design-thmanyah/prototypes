@@ -337,19 +337,20 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
    Recorded foley in assets/sounds/, trimmed so each sound starts on its first millisecond:
      open.wav    — a soft fabric brush as the book leaves the row (take 4 of the generated set), trimmed to start
                    with the movement and peak at 150 ms, near the book's fastest moment (~100 ms)
-     close.wav   — slide back in + soft wooden seat; the knock sits at 130 ms in the file
+     close-1…4   — four generated takes for returning a book, trimmed so their main movement peaks at 200 ms,
+                   as the spine slides back into the row (~185 ms). Pick one with the panel; see CLOSE_CHOICE below.
      page.wav    — the row gliding sideways for the ‹ › arrows (360 ms)
      tick-1…4    — four different soft taps for hover / keyboard, rotated so no two in a row match
    Files are decoded once and replayed with Web Audio: instant, and copies can overlap.
    Browsers keep audio locked until the first click or key press, so anything before that is silent. */
 const sfx = (() => {
   const KEY = "thmanyah-shelf-sound";
-  const FILES = { open: "open", close: "close", page: "page", "tick-1": "tick-1", "tick-2": "tick-2", "tick-3": "tick-3", "tick-4": "tick-4" };
+  const FILES = { open: "open", "close-1": "close-1", "close-2": "close-2", "close-3": "close-3", "close-4": "close-4", page: "page", "tick-1": "tick-1", "tick-2": "tick-2", "tick-3": "tick-3", "tick-4": "tick-4" };
   const TICKS = ["tick-1", "tick-2", "tick-3", "tick-4"];
   // the close knock should land when the book reaches its slot (~330 ms into the spring; knock is at 130 ms in the file)
-  const DELAY = { close: 0.18 };
+  const DELAY = {};
   // soft attack per sound (seconds): rounds off the hard first click of each recording
-  const ATTACK = { open: 0.01, close: 0.02, page: 0.04, tick: 0.006 };
+  const ATTACK = { open: 0.01, "close-1": 0.01, "close-2": 0.01, "close-3": 0.01, "close-4": 0.01, close: 0.02, page: 0.04, tick: 0.006 };
   let on = true;
   try { on = localStorage.getItem(KEY) !== "off"; } catch {}
   const raw = {}, buffers = {};
@@ -409,6 +410,14 @@ const sfx = (() => {
   };
 })();
 // each spine gets its own slight pitch, so sweeping the shelf sounds like different books
+// Which take plays when a book goes back. Chosen in the panel at the bottom of the page; remembered per browser.
+const CLOSE_CHOICE = (() => {
+  const KEY = "thmanyah-shelf-close-take", OPTIONS = ["1", "2", "3", "4"], DEFAULT = "1";
+  let v = null; try { v = localStorage.getItem(KEY); } catch {}
+  if (!OPTIONS.includes(v)) v = DEFAULT;
+  return { get: () => v, set: n => { if (OPTIONS.includes(n)) { v = n; try { localStorage.setItem(KEY, n); } catch {} } } };
+})();
+addEventListener("close-take", e => CLOSE_CHOICE.set(e.detail));
 const tickRate = i => 1 + (((i * 37) % 9) - 4) * 0.012;
 
 /* ---------- DOM (works without WebGL) ---------- */
@@ -509,7 +518,7 @@ function syncLabel() {
 function closeBook() {
   const was = selected >= 0 ? selected : pending;
   if (was < 0) return;
-  if (selected >= 0) sfx.play("close", { volume: 0.55 });          // only a book that actually came out goes back with a sound
+  if (selected >= 0) sfx.play("close-" + CLOSE_CHOICE.get(), { volume: 0.4 });          // only a book that actually came out goes back with a sound
   selected = pending = followIndex = -1;
   links.forEach(a => a.setAttribute("aria-expanded", "false"));
   announce.textContent = "أُعيد الكتاب إلى الرف.";
@@ -1066,5 +1075,40 @@ updateNav();
 requestAnimationFrame(() => { wrap.scrollLeft = maxScroll(); updateNav(); });
 mount().catch(err => { console.error(err); root.removeAttribute("data-gl"); delete root.dataset.glReady; });
 </script>
+<script type="module">
+/* Temporary picker for the close sound: click a take to hear it, then open and return books to feel it in place. */
+{
+  const KEY = "thmanyah-shelf-close-take";
+  let cur = "1"; try { cur = localStorage.getItem(KEY) || "1"; } catch {}
+  const box = document.createElement("div");
+  box.className = "sound-try";
+  box.innerHTML = `<p>صوت إعادة الكتاب — اختر نسخة، ثم افتح كتابًا وأعده إلى الرف</p>` + ["1", "2", "3", "4"].map(k =>
+    `<button type="button" data-k="${k}" aria-pressed="${k === cur}">نسخة ${k}</button>`).join("");
+  document.body.append(box);
+  let ctxP = null; const cache = {};
+  box.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    e.stopPropagation();
+    const k = b.dataset.k;
+    try { localStorage.setItem(KEY, k); } catch {}
+    box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    window.dispatchEvent(new CustomEvent("close-take", { detail: k }));
+    ctxP ||= new (window.AudioContext || window.webkitAudioContext)();
+    await ctxP.resume();
+    cache[k] ||= fetch(`assets/sounds/close-${k}.wav`).then(r => r.arrayBuffer()).then(d => ctxP.decodeAudioData(d));
+    const src = ctxP.createBufferSource(), g = ctxP.createGain(), f = ctxP.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 2600; g.gain.value = 0.4 * 0.15;
+    src.buffer = await cache[k]; src.connect(g).connect(f).connect(ctxP.destination); src.start();
+  });
+}
+</script>
+<style>
+.sound-try { position: fixed; inset-inline-start: 16px; bottom: 16px; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  max-width: calc(100vw - 32px); padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid rgba(20,21,31,.1);
+  box-shadow: 0 10px 30px -12px rgba(20,21,31,.25); font: 13px/1.4 "Thmanyah Sans", system-ui, sans-serif; color: #14151f; }
+.sound-try p { margin: 0 0 2px; color: #8f8e8c; width: 100%; }
+.sound-try button { font: inherit; border: 1px solid rgba(20,21,31,.12); background: transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; color: inherit; }
+.sound-try button[aria-pressed="true"] { background: #14151f; color: #f9f7f2; border-color: #14151f; }
+</style>
 </body>
 </html>
