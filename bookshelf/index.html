@@ -333,7 +333,11 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ---------- SOUND ----------
    Recorded foley in assets/sounds/, trimmed so each sound starts on its first millisecond:
-     (opening a book is silent on purpose: the movement is the feedback)
+     open-a…d    — four soft candidates for opening a book (pick one with ?try, see OPEN_CHOICE below)
+       a: soft touch — a low, rounded fingertip tap (90 ms)
+       b: warm slide — a short, low-passed cloth slide (210 ms)
+       c: soft swell — a muffled breath-in that rises as the book comes out (150 ms)
+       d: hushed rub — the original open, cut short and heavily softened (180 ms)
      close.wav   — slide back in + soft wooden seat; the knock sits at 130 ms in the file
      page.wav    — the row gliding sideways for the ‹ › arrows (360 ms)
      tick-1…4    — four different soft taps for hover / keyboard, rotated so no two in a row match
@@ -341,7 +345,7 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
    Browsers keep audio locked until the first click or key press, so anything before that is silent. */
 const sfx = (() => {
   const KEY = "thmanyah-shelf-sound";
-  const FILES = { close: "close", page: "page", "tick-1": "tick-1", "tick-2": "tick-2", "tick-3": "tick-3", "tick-4": "tick-4" };
+  const FILES = { "open-a": "open-a", "open-b": "open-b", "open-c": "open-c", "open-d": "open-d", close: "close", page: "page", "tick-1": "tick-1", "tick-2": "tick-2", "tick-3": "tick-3", "tick-4": "tick-4" };
   const TICKS = ["tick-1", "tick-2", "tick-3", "tick-4"];
   // the close knock should land when the book reaches its slot (~330 ms into the spring; knock is at 130 ms in the file)
   const DELAY = { close: 0.18 };
@@ -406,6 +410,20 @@ const sfx = (() => {
   };
 })();
 // each spine gets its own slight pitch, so sweeping the shelf sounds like different books
+// Which open sound plays. Add ?try to the URL for a small picker; ?open=b forces one.
+const OPEN_CHOICE = (() => {
+  const KEY = "thmanyah-shelf-open-sound", OPTIONS = ["a", "b", "c", "d"], DEFAULT = "a";
+  const q = new URLSearchParams(location.search).get("open");
+  let v = OPTIONS.includes(q) ? q : null;
+  if (!v) { try { v = localStorage.getItem(KEY); } catch {} }
+  if (!OPTIONS.includes(v)) v = DEFAULT;
+  return {
+    OPTIONS,
+    get: () => v,
+    set: n => { if (OPTIONS.includes(n)) { v = n; try { localStorage.setItem(KEY, n); } catch {} } },
+  };
+})();
+addEventListener("open-sound", e => OPEN_CHOICE.set(e.detail));
 const tickRate = i => 1 + (((i * 37) % 9) - 4) * 0.012;
 
 /* ---------- DOM (works without WebGL) ---------- */
@@ -882,6 +900,7 @@ async function mount() {
     entries[i].prepare().then(() => {
       links[i].removeAttribute("aria-busy");
       if (pending !== i) return;
+      sfx.play("open-" + OPEN_CHOICE.get(), { volume: 0.6 });
       selected = i; followIndex = i; followTarget = wrap.scrollLeft;
       links.forEach((a, j) => a.setAttribute("aria-expanded", String(j === i)));
       announce.textContent = `${BOOKS[i].title}، معروض الآن. اختره مرة أخرى لقراءة المقال.`;
@@ -1058,5 +1077,41 @@ updateNav();
 requestAnimationFrame(() => { wrap.scrollLeft = maxScroll(); updateNav(); });
 mount().catch(err => { console.error(err); root.removeAttribute("data-gl"); delete root.dataset.glReady; });
 </script>
+<script type="module">
+/* Open-sound picker: only shown with ?try in the URL. Click a letter to hear it and use it, then open books to feel it in place. */
+if (new URLSearchParams(location.search).has("try")) {
+  const LABELS = { a: "لمسة ناعمة", b: "انزلاق دافئ", c: "نَفَس خفيف", d: "احتكاك هادئ" };
+  const KEY = "thmanyah-shelf-open-sound";
+  let cur = "a"; try { cur = localStorage.getItem(KEY) || "a"; } catch {}
+  const box = document.createElement("div");
+  box.className = "sound-try";
+  box.innerHTML = `<p>صوت فتح الكتاب</p>` + Object.entries(LABELS).map(([k, t]) =>
+    `<button type="button" data-k="${k}" aria-pressed="${k === cur}"><b>${k.toUpperCase()}</b> ${t}</button>`).join("");
+  document.body.append(box);
+  let ctxP = null;
+  const cache = {};
+  box.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.k;
+    try { localStorage.setItem(KEY, k); } catch {}
+    box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    window.dispatchEvent(new CustomEvent("open-sound", { detail: k }));
+    ctxP ||= new (window.AudioContext || window.webkitAudioContext)();
+    await ctxP.resume();
+    cache[k] ||= fetch(`assets/sounds/open-${k}.wav`).then(r => r.arrayBuffer()).then(d => ctxP.decodeAudioData(d));
+    const src = ctxP.createBufferSource(), g = ctxP.createGain(), f = ctxP.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 2600; g.gain.value = 0.6 * 0.22;
+    src.buffer = await cache[k]; src.connect(g).connect(f).connect(ctxP.destination); src.start();
+  });
+}
+</script>
+<style>
+.sound-try { position: fixed; inset-inline-start: 16px; bottom: 16px; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  max-width: calc(100vw - 32px); padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid rgba(20,21,31,.1);
+  box-shadow: 0 10px 30px -12px rgba(20,21,31,.25); font: 13px/1.4 "Thmanyah Sans", system-ui, sans-serif; color: #14151f; }
+.sound-try p { margin: 0 0 0 6px; color: #8f8e8c; width: 100%; }
+.sound-try button { font: inherit; border: 1px solid rgba(20,21,31,.12); background: transparent; border-radius: 999px; padding: 6px 12px; cursor: pointer; color: inherit; }
+.sound-try button[aria-pressed="true"] { background: #14151f; color: #f9f7f2; border-color: #14151f; }
+</style>
 </body>
 </html>
