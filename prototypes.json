@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "bookshelf",
+    "title": "كتب ثمانية — رف الكتب",
+    "description": "رف كتب ثلاثي الأبعاد للموقع: افتح الكتاب، تصفّح الرف بالأسهم، ونسخة كاملة للجوال.",
+    "date": "2026-12-01",
+    "tags": ["ويب", "Three.js", "جوال"],
+    "thumb": "assets/thumbs/bookshelf.png",
+    "figma": "https://www.figma.com/design/bbvcvdRarWQJ5AmCQbMOWv/branch/sg3uM6qw6DbFeLsxT1uGzx/?node-id=18645-9000"
+  }
+]

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نماذج ثمانية</title>
+<meta name="description" content="نماذج تفاعلية من فريق التصميم في ثمانية">
+<style>
+@font-face { font-family: "Thmanyah Sans"; src: url("assets/fonts/thmanyahsans-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("assets/fonts/thmanyahsans-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("assets/fonts/Thmanyahserifdisplay12-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --bg: #f9f7f2;
+  --surface: #ffffff;
+  --surface-2: #ecE9e2;
+  --fg: #14151f;
+  --fg-2: #6f6e6b;
+  --border: rgba(20, 21, 31, 0.10);
+  --accent: #ea5b38;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1016; --surface: #181922; --surface-2: #22232d; --fg: #f3efe4; --fg-2: #9a988f; --border: rgba(243, 239, 228, 0.10); }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); }
+body { margin: 0; font-family: "Thmanyah Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+header { padding: 72px 0 40px; border-bottom: 1px solid var(--border); }
+.eyebrow { font-size: 14px; color: var(--fg-2); margin: 0 0 12px; }
+h1 { font-family: "Thmanyah Serif Display", serif; font-weight: 700; font-size: clamp(36px, 6vw, 56px); line-height: 1.15; margin: 0; }
+.lede { font-size: 18px; line-height: 1.7; color: var(--fg-2); margin: 16px 0 0; max-width: 560px; }
+
+.bar { display: flex; justify-content: space-between; align-items: baseline; padding: 32px 0 20px; }
+.bar h2 { font-size: 20px; margin: 0; }
+.count { color: var(--fg-2); font-size: 14px; }
+
+.grid { list-style: none; margin: 0 0 96px; padding: 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.card { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px -12px rgba(20, 21, 31, .18); }
+}
+.card:active { transform: scale(.99); }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.thumb { aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.body h3 { margin: 0; font-size: 19px; line-height: 1.4; }
+.body p { margin: 0; font-size: 15px; line-height: 1.65; color: var(--fg-2); }
+.meta { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--fg-2); }
+.tag { border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
+.meta time { margin-inline-start: auto; }
+.empty { color: var(--fg-2); padding: 40px 0; }
+
+footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--fg-2); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .card, .card:hover, .card:active { transition: none; transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">فريق التصميم · ثمانية</p>
+    <h1>نماذج ثمانية</h1>
+    <p class="lede">نماذج تفاعلية نجرّب فيها الأفكار قبل أن تصل إلى المنتج: الحركة، والتفاعل، وتجربة الجوال.</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar"><h2>كل النماذج</h2><span class="count" id="count"></span></div>
+  <ul class="grid" id="grid"></ul>
+</main>
+<footer><div class="wrap">لإضافة نموذج: أضف مجلدًا جديدًا وسطرًا في <code>prototypes.json</code>.</div></footer>
+<script>
+const fmt = new Intl.DateTimeFormat("ar", { day: "numeric", month: "long", year: "numeric", numberingSystem: "arab" });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+fetch("prototypes.json").then(r => r.json()).then(list => {
+  list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  document.getElementById("count").textContent = new Intl.NumberFormat("ar").format(list.length) + " نموذج";
+  document.getElementById("grid").innerHTML = list.length ? list.map(p => `
+    <li><a class="card" href="${esc(p.slug)}/">
+      <div class="thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : ""}</div>
+      <div class="body">
+        <h3>${esc(p.title)}</h3>
+        ${p.description ? `<p>${esc(p.description)}</p>` : ""}
+        <div class="meta">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+          ${p.date ? `<time datetime="${esc(p.date)}">${fmt.format(new Date(p.date))}</time>` : ""}</div>
+      </div>
+    </a></li>`).join("") : `<li class="empty">لا توجد نماذج بعد.</li>`;
+}).catch(() => { document.getElementById("grid").innerHTML = `<li class="empty">تعذّر تحميل القائمة.</li>`; });
+</script>
+</body>
+</html>

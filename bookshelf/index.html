@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كتب ثمانية — رف الكتب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ==================================================================
+   كتب ثمانية — 3D bookshelf (RTL)
+   Rendering model follows grokipedia.com's "Most read" shelf:
+   - one WebGL canvas (Three.js) over the shelf, orthographic camera
+     that pans with the native horizontal scroll
+   - each book is a modelled hardcover (boards, rounded spine, page
+     block with a curved fore-edge, headbands, endpapers)
+   - books rest spine-out; selecting one springs it round to face
+     the reader (critically damped spring, ω = 10)
+   - DOM buttons stay on top for hit-testing, focus and screen readers,
+     and are resized every frame to the book's projected silhouette
+   ================================================================== */
+
+@font-face { font-family: "Thmanyah Sans"; src: url("assets/fonts/thmanyahsans-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("assets/fonts/thmanyahsans-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("assets/fonts/Thmanyahserifdisplay12-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --bg: #f9f7f2;
+  --fg-primary: #14151f;
+  --fg-secondary: #8f8e8c;
+  --accent: #ea5b38;
+  --border-l1: rgba(20, 21, 31, 0.10);
+  --border-l2: rgba(20, 21, 31, 0.14);
+  --surface-l1: #f9f7f2;
+  --surface-l2: #ecE9e2;
+  --k: 1;                  /* book size factor (phones: 292/353, like Grokipedia's 292px spines) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);   /* strong ease-out for UI entrances */
+  --row-h: 353px;          /* tallest spine */
+  --head-room: 96px;       /* space above the spines for the turned book (×1.2 + lift) */
+  /* distance from the content's left edge to the page's left edge — the shelf runs into it */
+  --bleed: max(16px, calc((100vw - 1120px) / 2 + 16px));
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { overflow-x: clip; }   /* the shelf bleeds to the page edge; never let it widen the page */
+body {
+  background: var(--bg);
+  color: var(--fg-primary);
+  font-family: "Thmanyah Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.books { max-width: 1120px; margin: 0 auto; padding: 56px 16px 40px; }
+
+/* ---------- heading ---------- */
+.shelf-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.books-title { margin: 0; font-weight: 700; font-size: 32px; line-height: 42px; }
+.shelf-tools { display: flex; align-items: center; gap: 16px; }
+.books-more {
+  font-family: "IBM Plex Sans Arabic", "Thmanyah Sans", sans-serif;
+  font-weight: 700; font-size: 16px; line-height: 22px;
+  color: var(--accent); text-decoration: underline; text-underline-offset: 3px;
+}
+.shelf-navigation { display: flex; gap: 6px; }
+.shelf-nav {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 1px solid var(--border-l1); border-radius: 50%;
+  background: transparent; color: var(--fg-primary); cursor: pointer;
+  transition: background .16s, opacity .16s, transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shelf-nav:hover:not(:disabled) { background: var(--surface-l2); }
+}
+.shelf-nav:active:not(:disabled) { transform: scale(0.97); }
+.shelf-nav:disabled { opacity: .28; cursor: default; }
+.shelf-nav svg { width: 14px; height: 14px; }
+.shelf-nav:focus-visible, .shelf-return:focus-visible, .shelf-label-cta:focus-visible { outline: 2px solid var(--fg-secondary); outline-offset: 4px; }
+
+/* ---------- viewport ---------- */
+/* The shelf starts aligned with the heading on the right and runs off the left edge of the
+   page (the end of an RTL row), like the design. No fade on that side — the page edge crops it. */
+.shelf-viewport { --fade-left: 0px; --fade-right: 0px; position: relative; margin-top: 8px; margin-left: calc(-1 * var(--bleed)); isolation: isolate; }
+.shelf-viewport[data-right="1"] { --fade-right: 28px; }
+.shelf-gl, .shelf-wrap {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+}
+.shelf-wrap {
+  direction: ltr;                     /* geometry is laid out right→left in JS */
+  position: relative;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding: var(--head-room) 0 24px;
+  touch-action: pan-x pan-y;
+}
+.shelf-wrap::-webkit-scrollbar { display: none; }
+.shelf-wrap:focus-visible { outline: 1px solid var(--border-l2); outline-offset: 3px; }
+.shelf-row {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;        /* no-WebGL fallback: first book on the right */
+  align-items: end;
+  gap: 14px;
+  height: var(--row-h);
+  width: max-content;
+  min-width: 100%;
+  margin: 0; padding: 0 24px 0 0;
+  list-style: none;
+}
+.shelf-item { flex: 0 0 auto; width: calc(var(--d) * var(--k)); height: calc(var(--h) * var(--k)); }
+.shelf-link { position: relative; display: block; height: 100%; border-radius: 2px; outline: none; }
+.shelf-link:focus-visible { outline: 2px solid var(--fg-secondary); outline-offset: 4px; }
+
+/* fallback spine (also the visual while WebGL boots) */
+.shelf-spine {
+  position: relative; display: block; height: 100%;
+  background: var(--paper); color: var(--ink);
+  border-radius: 3px;
+  box-shadow: inset -1px 0 1px rgba(255,255,255,.11), inset 2px 0 2px rgba(0,0,0,.19), -1px 2px 3px rgba(0,0,0,.094);
+  overflow: hidden;
+}
+.shelf-spine-title {
+  --len: calc(var(--h) * var(--k) - 60px);
+  position: absolute; top: calc(16px + var(--len) / 2); left: 50%;
+  width: var(--len);
+  transform: translate(-50%, -50%) rotate(-90deg);
+  direction: rtl; text-align: start;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-weight: 700; font-size: 16px; line-height: 1.5;
+}
+.shelf-spine-g { position: absolute; bottom: 14px; left: calc(50% - 8px); width: 16px; height: 18px; }
+.shelf-spine-g path { fill: currentColor; }
+
+.shelf-plank {
+  position: absolute; bottom: 16px; left: 0; right: -12px; height: 6px;
+  border-top: 1px solid var(--border-l2);
+  background: linear-gradient(var(--surface-l2), var(--surface-l1));
+  box-shadow: 0 5px 9px -6px rgba(0,0,0,.22);
+  pointer-events: none; z-index: -1;
+}
+.shelf-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 200ms var(--ease-out); }
+.shelf-spine { transition: opacity 200ms var(--ease-out), visibility 0s linear 200ms; }
+/* flat spines and the 3D canvas crossfade once the first WebGL frame is ready */
+.books[data-gl-ready="1"] .shelf-gl { opacity: 1; }
+.books[data-gl-ready="1"] .shelf-spine { opacity: 0; visibility: hidden; }
+.books[data-gl="1"] .shelf-item  { position: absolute; left: 0; bottom: 0; }
+
+/* ---------- label ---------- */
+/* Two fixed rows: the title line and the actions line never change size, so switching
+   between a long and a short title can't move anything around it. */
+.shelf-label { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 30px 22px; row-gap: 8px; justify-items: center; padding-top: 16px; text-align: center; }
+.shelf-label-stage { position: relative; width: 100%; height: 30px; }
+.shelf-label-copy { display: flex; flex-wrap: nowrap; align-items: baseline; justify-content: center; gap: 12px; max-width: 100%; height: 30px; }
+.shelf-label-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: 22px; line-height: 30px; color: var(--fg-primary); }
+.shelf-label-meta { flex: none; white-space: nowrap; font-size: 13px; color: var(--fg-secondary); }
+.shelf-label-stage > .shelf-label-copy:first-child { opacity: 0; visibility: hidden; }
+.shelf-label[data-on="1"] .shelf-label-stage > .shelf-label-copy:first-child { opacity: 1; visibility: visible; }
+.shelf-label-outgoing { position: absolute; inset: 0 0 auto; pointer-events: none; }
+.shelf-label-actions {
+  display: flex; flex: 0 0 auto; align-items: baseline; gap: 12px;
+  opacity: 0; transform: translateY(-3px); visibility: hidden; pointer-events: none;
+  transition: opacity .15s ease-out, transform .18s ease-out, visibility linear .18s;
+}
+.shelf-label[data-selected="1"] .shelf-label-actions { opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .shelf-label-actions,
+  .shelf-label[data-selected="1"] .shelf-label-actions { transform: none; transition: opacity .15s ease-out, visibility linear .15s; }
+}
+.shelf-label-cta, .shelf-return { font-size: 13px; color: var(--fg-secondary); white-space: nowrap; text-decoration: none; background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+.shelf-label-cta:hover, .shelf-return:hover { color: var(--fg-primary); }
+.shelf-label-cta[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.shelf-return { padding-inline-start: 12px; border-inline-start: 1px solid var(--border-l2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- phones (Grokipedia's mobile shelf: 292px spines, ~34px thick, stacked label) ---------- */
+@media (max-width: 639px) {
+  :root { --k: .8272; --row-h: 292px; --head-room: 88px; }
+  .books { padding-top: 40px; }
+  .books-title { font-size: 26px; line-height: 34px; }
+  .shelf-tools { gap: 12px; }
+  /* title may wrap to two lines; the box is fixed at two lines so nothing below it moves */
+  .shelf-label { grid-template-rows: 78px 22px; row-gap: 6px; padding-top: 12px; }
+  .shelf-label-stage { height: 78px; }
+  .shelf-label-copy { height: 78px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .shelf-label-title {
+    white-space: normal; text-overflow: clip; max-width: 100%;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    font-size: 21px; line-height: 28px; max-height: 56px;
+  }
+  .shelf-label-meta { font-size: 12px; line-height: 18px; }
+  .shelf-label-cta, .shelf-return { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-nav, .shelf-nav:active:not(:disabled) { transform: none; }
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<section class="books" aria-labelledby="books-title">
+  <div class="shelf-heading">
+    <h2 class="books-title" id="books-title">كتب ثمانية</h2>
+    <div class="shelf-tools">
+      <div class="shelf-navigation">
+        <button type="button" class="shelf-nav" data-shelf-prev aria-label="الكتب السابقة">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+        </button>
+        <button type="button" class="shelf-nav" data-shelf-next aria-label="الكتب التالية">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+        </button>
+      </div>
+      <a class="books-more" href="https://thmanyah.com">المزيد</a>
+    </div>
+  </div>
+
+  <p class="sr-only" id="shelf-instructions">اختر كتابًا لإخراجه من الرف، واختره مرة أخرى لقراءة المقال. اضغط Escape لإعادته.</p>
+  <div class="sr-only" aria-live="polite" data-shelf-announcement></div>
+
+  <div class="shelf-viewport" data-left="0" data-right="0">
+    <div class="shelf-wrap" tabindex="0" aria-label="رف كتب ثمانية">
+      <ol class="shelf-row" role="list"></ol>
+    </div>
+    <div class="shelf-plank" aria-hidden="true"></div>
+  </div>
+
+  <div class="shelf-label" data-on="0" data-selected="0">
+    <div class="shelf-label-stage">
+      <div class="shelf-label-copy">
+        <span class="shelf-label-title" data-label-title></span>
+        <span class="shelf-label-meta" data-label-meta></span>
+      </div>
+    </div>
+    <div class="shelf-label-actions" aria-hidden="true" inert>
+      <a class="shelf-label-cta" data-label-cta target="_blank" rel="noopener">اقرأ المقال ←</a>
+      <button type="button" class="shelf-return" data-shelf-return>أعده إلى الرف</button>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+/* ------------------------------------------------------------------
+   DATA — replace with the CMS feed.
+   paper/ink: cloth + print colour.  h: spine height in px (353 or 329).
+   cover: optional artwork; books without it get a generated cover.
+   ------------------------------------------------------------------ */
+const C = {
+  black:  { paper: "#323130", ink: "#f3efe4" },   // renders ≈ #262626 on the shelf (cloth weave + tone curve darken near-black)
+  cream:  { paper: "#e4e7c6", ink: "#262626" },
+  sage:   { paper: "#cfd0a6", ink: "#262626" },
+  peach:  { paper: "#f0ab84", ink: "#262626" },
+  purple: { paper: "#786083", ink: "#f3efe4" },
+};
+const POST = id => `https://thmanyah.com/post/${id}`;
+const BOOKS = [
+  { title: "الفلسفة الإفريقية", sub: "التحرر والممارسة", url: POST("1ndgmgf8mp_1jhggnmybp"), ...C.black },
+  { title: "اللا أشياء", sub: "تحولات عالم الحياة", url: POST("1ncaza6jtr_1jhggnmybp"), ...C.cream },
+  { title: "وهم الحضارة الغربية", sub: "ما بعد همجية الإبادة الجماعية في غزة", url: POST("1nbs7dggc4_1jhggnmybp"), ...C.sage, h: 329 },
+  { title: "تيم، سنة حب كاملة", author: "إيمان العزوزي", url: POST("1nb608nvj4_1jhggnmybp"), ...C.peach, cover: "assets/covers/tim.jpg" },
+  { title: "مدام بوفاري، أمي، وأنا", author: "إيمان العزوزي", url: POST("1nakwewecs_1jhggnmybp"), ...C.purple },
+  { title: "الكورونا في عهدة الفلسفة", sub: "تأملات شفائية في الجائحة العالمية", url: POST("1n8wbejppa_1jhggnmybp"), ...C.cream },
+  { title: "اسمي وردة", url: POST("1n8wbpgc8w_1jhggnmybp"), ...C.black, h: 329 },
+  { title: "أنتم ووحدي", url: POST("1n57wv9sv4_1jhggnmybp"), ...C.sage },
+  { title: "كيف نقرأ «باتمان حلوان»", author: "إبراهيم فرغلي", url: POST("1ne31c5j3t_1jhggnmybp"), ...C.sage, cover: "assets/covers/batman.jpg", featured: true },
+  { title: "مدمن على القلق", ...C.peach },
+  { title: "تاريخ التعب من القرون الوسطى إلى يومنا هذا", ...C.cream },
+  { title: "نفدت الكمية", ...C.purple, h: 329 },
+  { title: "عبودية الكراكيب", ...C.sage },
+  { title: "مكتشف المسار المهني", ...C.black },
+  { title: "ديوان سيف العشق", ...C.purple },
+  { title: "ترف الانكفاء", url: POST("1m7zfc1pdm_1jhggnmybp"), ...C.peach },
+  { title: "القبيلة التي تضحك ليلًا", url: POST("1kp2f1znnj_1jhggnmybp"), ...C.cream },
+  { title: "إهانة غير ضرورية", url: POST("26649_1jhggnmybp"), ...C.black },
+  { title: "البحر المحيط", url: POST("1n173wemv5_1jhggnmybp"), ...C.sage, h: 329 },
+  { title: "البحر الكبير", ...C.peach },
+  { title: "سِماهوي", ...C.purple },
+  { title: "الساحل البشري", ...C.cream },
+  { title: "الخمس عشرة ألف خطوة", url: POST("1n73bqvdx8_1jhggnmybp"), ...C.black },
+  { title: "الريح لا تستثني أحدًا", url: POST("1nf801s1eq_1jhggnmybp"), ...C.peach, h: 329 },
+  { title: "لا يُذكَرون في مجاز", url: POST("1nf805tvb8_1jhggnmybp"), ...C.purple },
+];
+const SPINE_DEPTH = 40;           // book thickness / spine width on screen, px
+const MARK = "M4.13429 18C6.459 15.1747 7.39681 12.3451 7.80628 9.42056H8.18492C8.59439 12.3451 9.5322 15.1747 11.8569 18H12.0859L16 10.4213C11.443 7.91517 9.59824 4.46873 8.2994 0H7.70061C6.39736 4.46873 4.55696 7.91517 0 10.4213L3.91414 18H4.13429Z";
+
+/* ------------------------------------------------------------------
+   Book model constants (book units; 1 unit ≈ 1/3.06 of book height)
+   ------------------------------------------------------------------ */
+const BOOK = { width: 2.04, height: 3.06, board: 0.032, groove: 0.045, inset: 0.045 };
+const TEX_W = 1024;
+const TEX_H = Math.round(TEX_W * BOOK.height / BOOK.width);   // 1536
+const U = TEX_W / 240;                                         // cover layout unit
+const SPINE_TOP = 16 / 286;
+
+/* motion constants */
+const MAX_TURN_SCALE = 1.2;   // open book grows up to ×1.2
+const OPEN_LIFT = 12;         // px
+const OPEN_DEPTH = 72;        // px toward the camera when open
+const HOVER_TILT = 0.21;      // rad, top tips toward the viewer on hover
+const OPEN_TILT = 0.066;      // rad
+const OPEN_TURN = 0.27;       // rad, how far the open book stays turned
+const GAP = 14, GAP_OPEN = 10, FLOOR = 24;
+const PHONE_K = 292 / 353;    // phones get Grokipedia's 292px spine height
+let K = 1, gapNow = GAP;
+
+/* ================================================================== */
+const root = document.querySelector(".books");
+const viewport = root.querySelector(".shelf-viewport");
+const wrap = root.querySelector(".shelf-wrap");
+const row = root.querySelector(".shelf-row");
+const prevBtn = root.querySelector("[data-shelf-prev]");
+const nextBtn = root.querySelector("[data-shelf-next]");
+const announce = root.querySelector("[data-shelf-announcement]");
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/* ---------- DOM (works without WebGL) ---------- */
+const markSVG = `<svg class="shelf-spine-g" viewBox="0 0 16 18"><path d="${MARK}"/></svg>`;
+const links = BOOKS.map((b, i) => {
+  const h = b.h || 353;
+  const li = document.createElement("li");
+  li.className = "shelf-item";
+  li.style.cssText = `--d:${SPINE_DEPTH}px;--h:${h}px;--paper:${b.paper};--ink:${b.ink}`;
+  li.innerHTML = `<a class="shelf-link" ${b.url ? `href="${b.url}"` : 'href="#"'} aria-label="${b.title}" aria-describedby="shelf-instructions">
+      <span class="shelf-spine" aria-hidden="true"><span class="shelf-spine-title">${b.title}</span>${markSVG}</span></a>`;
+  row.appendChild(li);
+  return li.firstElementChild;
+});
+const items = links.map(a => a.parentElement);
+
+/* ---------- label ---------- */
+const label = (() => {
+  const el = root.querySelector(".shelf-label");
+  const stage = el.querySelector(".shelf-label-stage");
+  const copy = stage.querySelector(".shelf-label-copy");
+  const title = copy.querySelector("[data-label-title]");
+  const meta = copy.querySelector("[data-label-meta]");
+  const actions = el.querySelector(".shelf-label-actions");
+  const cta = actions.querySelector("[data-label-cta]");
+  const ret = actions.querySelector("[data-shelf-return]");
+  const IN = { duration: 210, easing: "cubic-bezier(.2,.65,.3,1)" };
+  let current = -1, selected = false;
+  let ghost = null, incoming = null;   // at most one of each in flight
+  function update(i, isSelected) {
+    const b = BOOKS[i];
+    const changed = i !== current;
+    if (!changed && selected === isSelected) return;
+    if (b && b.url) { cta.href = b.url; cta.removeAttribute("aria-disabled"); }
+    else { cta.removeAttribute("href"); cta.setAttribute("aria-disabled", "true"); }
+    actions.inert = !(b && isSelected);
+    actions.setAttribute("aria-hidden", String(!(b && isSelected)));
+    cta.tabIndex = ret.tabIndex = b && isSelected ? 0 : -1;
+    // Only a change of the *selected* book animates. Hover/focus swaps are instant: they
+    // happen tens of times a visit and a fade on each one double-exposes the title.
+    const animate = changed && isSelected && current >= 0 && el.dataset.on === "1"
+      && typeof copy.animate === "function";
+    const still = reduce.matches;   // reduced motion: fade only, no movement
+    if (ghost) { ghost.remove(); ghost = null; }
+    if (incoming) { incoming.cancel(); incoming = null; }
+    if (animate) {
+      const g = copy.cloneNode(true);
+      g.classList.add("shelf-label-outgoing");
+      g.setAttribute("aria-hidden", "true");
+      stage.append(g);
+      ghost = g;
+      g.animate(still
+          ? [{ opacity: 1 }, { opacity: 0 }]
+          : [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-3px)" }],
+        { duration: 150, easing: "ease-out" })
+       .onfinish = () => { g.remove(); if (ghost === g) ghost = null; };
+    }
+    current = i; selected = isSelected;
+    el.dataset.on = b ? "1" : "0";
+    el.dataset.selected = b && isSelected ? "1" : "0";
+    if (b) {
+      title.textContent = b.title;
+      meta.textContent = b.author || b.sub || "";
+      if (animate) {
+        incoming = copy.animate(still
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "translateY(0)" }],
+          still ? { duration: 150, easing: "ease-out" } : IN);
+        incoming.onfinish = () => { incoming = null; };
+      }
+    }
+  }
+  return { update, ret };
+})();
+
+/* ---------- interaction state ---------- */
+let selected = -1, hovered = -1, focused = -1, pending = -1;
+let followIndex = -1, followTarget = 0, glReady = false;
+let requestFrame = () => {}, selectBook = () => {};
+
+const maxScroll = () => wrap.scrollWidth - wrap.clientWidth;
+let navKey = "";
+function updateNav(pos = wrap.scrollLeft, max = maxScroll()) {
+  // RTL shelf inside an LTR scroller: the start (first book) is at the right edge.
+  const atStart = pos >= max - 2, atEnd = pos < 2, l = pos > 2, r = pos < max - 2;
+  const key = `${+atStart}${+atEnd}${+l}${+r}`;
+  if (key === navKey) return;          // nothing changed: don't touch the DOM
+  navKey = key;
+  prevBtn.disabled = atStart;
+  nextBtn.disabled = atEnd;
+  viewport.dataset.left = l ? "1" : "0";
+  viewport.dataset.right = r ? "1" : "0";
+}
+function syncLabel() {
+  const i = selected >= 0 ? selected : focused >= 0 ? focused : hovered;
+  label.update(i, selected >= 0);
+}
+function closeBook() {
+  const was = selected >= 0 ? selected : pending;
+  if (was < 0) return;
+  selected = pending = followIndex = -1;
+  links.forEach(a => a.setAttribute("aria-expanded", "false"));
+  announce.textContent = "أُعيد الكتاب إلى الرف.";
+  syncLabel(); requestFrame();
+}
+const page = dir => {
+  followIndex = -1;
+  wrap.scrollBy({ left: dir * wrap.clientWidth * 0.72, behavior: reduce.matches ? "auto" : "smooth" });
+};
+prevBtn.addEventListener("click", () => page(1));
+nextBtn.addEventListener("click", () => page(-1));
+label.ret.addEventListener("click", () => { const i = selected; closeBook(); if (i >= 0) links[i].focus({ preventScroll: true }); });
+wrap.addEventListener("scroll", () => { updateNav(); requestFrame(); }, { passive: true });
+wrap.addEventListener("wheel", () => { followIndex = -1; }, { passive: true });
+wrap.addEventListener("touchstart", () => { followIndex = -1; }, { passive: true });
+
+links.forEach((a, i) => {
+  // without WebGL, hover follows the DOM spines; with WebGL the shelf tracks the pointer itself (see mount)
+  a.addEventListener("pointerenter", e => { if (!glReady && e.pointerType !== "touch") { hovered = i; syncLabel(); } });
+  a.addEventListener("pointerleave", () => { if (!glReady && hovered === i) { hovered = -1; syncLabel(); } });
+  a.addEventListener("focus", () => { focused = i; syncLabel(); requestFrame(); });
+  a.addEventListener("blur", () => { if (focused === i) focused = -1; syncLabel(); requestFrame(); });
+  a.addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!glReady) return;
+    if (selected !== i) { e.preventDefault(); selectBook(i); }
+    else if (!BOOKS[i].url) { e.preventDefault(); closeBook(); }
+  });
+  a.addEventListener("keydown", e => {
+    if (e.key === " ") { e.preventDefault(); selected === i ? closeBook() : selectBook(i); return; }
+    // RTL: ← moves forward through the list, → moves back
+    const j = e.key === "ArrowLeft" ? Math.min(links.length - 1, i + 1)
+            : e.key === "ArrowRight" ? Math.max(0, i - 1)
+            : e.key === "Home" ? 0 : e.key === "End" ? links.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    links[j].focus({ preventScroll: true });
+    links[j].scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce.matches ? "auto" : "smooth" });
+  });
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || selected < 0) return;
+  const i = selected, inside = root.contains(document.activeElement);
+  closeBook();
+  if (inside) links[i].focus({ preventScroll: true });
+});
+document.addEventListener("click", e => { if (selected >= 0 && !root.contains(e.target)) closeBook(); });
+
+/* ================================================================== */
+/*  Textures                                                          */
+/* ================================================================== */
+const canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const hexRGB = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgba = (hex, a) => { const [r, g, b] = hexRGB(hex); return `rgba(${r},${g},${b},${a})`; };
+const shade = (hex, d) => { const [r, g, b] = hexRGB(hex).map(v => Math.max(0, Math.min(255, Math.round(v + d)))); return `rgb(${r},${g},${b})`; };
+const hash = (x, y) => { let h = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967295; };
+
+/* fine paper/cloth grain used as a multiply layer */
+const grain = (() => {
+  const c = canvas(128, 128), x = c.getContext("2d"), img = x.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 246 + (Math.random() - .5) * 255 * .14; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  x.putImageData(img, 0, 0); return c;
+})();
+
+/* woven-cloth height map: 8px over/under weave + soft noise */
+function weaveCanvas() {
+  const S = 512, c = canvas(S, S), x = c.getContext("2d"), img = x.createImageData(S, S);
+  for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+    const a = Math.sin((px % 8) / 8 * Math.PI), b = Math.sin((py % 8) / 8 * Math.PI);
+    const over = ((px >> 3) + (py >> 3) & 1) === 0;
+    let v = 96 + (over ? a * .75 + b * .25 : b * .75 + a * .25) * 96 + (hash(px >> 1, py >> 1) * 2 - 1) * 10;
+    v = Math.max(0, Math.min(255, v)); const k = (py * S + px) * 4;
+    img.data[k] = img.data[k + 1] = img.data[k + 2] = v; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0); return c;
+}
+
+/* page edges: thin sheets with uneven gathering, darker toward the boards */
+function pageEdgeCanvas(axis, fore) {
+  const S = 512, c = canvas(S, S), x = c.getContext("2d"), img = x.createImageData(S, S);
+  const off = new Float32Array(S); let nextBand = 0, band = 0, nextLine = 0, line = 0;
+  for (let i = 0; i < S; i++) {
+    if (i >= nextBand) { nextBand = i + 14 + (Math.random() * 14 | 0); band = (Math.random() - .5) * 18; }
+    if (i >= nextLine) { nextLine = i + 2 + (Math.random() * 2 | 0); line = (Math.random() - .5) * 14; }
+    off[i] = band + line + (nextBand - i < 2 ? -20 : nextLine - i === 1 ? -10 : 3);
+  }
+  for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+    const across = axis === "u" ? px : py, along = axis === "u" ? py : px;
+    const t = across / (S - 1), s = along / (S - 1);
+    let v = (fore ? 206 : 192) + off[Math.max(0, Math.min(S - 1, across + Math.round(Math.sin(s * Math.PI * 3 + t * 17) * 1.2)))];
+    const edge = Math.min(t, 1 - t); if (edge < .08) v -= (1 - edge / .08) * 60;
+    if (fore) v -= Math.sin(t * Math.PI) * 12;
+    v += (Math.random() - .5) * 5; v = Math.max(0, Math.min(255, v));
+    const k = (py * S + px) * 4; img.data[k] = v; img.data[k + 1] = v - 3; img.data[k + 2] = v - 10; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0); return c;
+}
+
+/* headband: alternating thread */
+function headbandCanvas() {
+  const c = canvas(64, 16), x = c.getContext("2d");
+  for (let i = 0; i < 64; i += 8) { x.fillStyle = (i / 8) % 2 ? "#2a2a2e" : "#e9e2d2"; x.fillRect(i, 0, 8, 16); }
+  x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(0, 11, 64, 5); return c;
+}
+
+const markPath = new Path2D(MARK);
+function drawMark(x, cx, cy, size, color) {
+  const s = size / 18; x.save(); x.translate(cx - 8 * s, cy - 9 * s); x.scale(s, s); x.fillStyle = color; x.fill(markPath); x.restore();
+}
+function hinge(x, w, h, side) {           // board crease shading next to the spine
+  const r = 7 * U, g = side === "right" ? x.createLinearGradient(w - r, 0, w, 0) : x.createLinearGradient(r, 0, 0, 0);
+  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.55, "rgba(0,0,0,.10)"); g.addColorStop(1, "rgba(0,0,0,.30)");
+  x.fillStyle = g; x.fillRect(side === "right" ? w - r : 0, 0, r, h);
+}
+function grainLayer(x, w, h) {
+  x.save(); x.globalCompositeOperation = "multiply"; x.globalAlpha = .22; x.fillStyle = x.createPattern(grain, "repeat"); x.fillRect(0, 0, w, h); x.restore();
+}
+function wrapLines(x, text, max, maxLines) {
+  const words = text.split(/\s+/), lines = []; let cur = "";
+  for (const w of words) { const t = cur ? cur + " " + w : w; if (x.measureText(t).width <= max || !cur) cur = t; else { lines.push(cur); cur = w; } }
+  if (cur) lines.push(cur); return lines.slice(0, maxLines);
+}
+
+function spineCanvas(b, depthUnits) {
+  const w = Math.round(TEX_H * depthUnits / BOOK.height), c = canvas(w, TEX_H), x = c.getContext("2d");
+  x.fillStyle = b.paper; x.fillRect(0, 0, w, TEX_H); grainLayer(x, w, TEX_H);
+  const k = TEX_H / 286;
+  // Arabic title: reads top → bottom, glyph tops toward the front board (like the Figma spines)
+  x.save(); x.translate(w / 2, TEX_H * SPINE_TOP); x.rotate(-Math.PI / 2);
+  x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = b.ink;
+  let size = 15 * k; const room = TEX_H - TEX_H * SPINE_TOP - 46 * k;
+  const maxSize = w * .5;
+  size = Math.min(size, maxSize);
+  x.font = `700 ${size}px "Thmanyah Sans"`;
+  while (x.measureText(b.title).width > room && size > 6) { size -= 1; x.font = `700 ${size}px "Thmanyah Sans"`; }
+  x.fillText(b.title, 0, 0); x.restore();
+  drawMark(x, w / 2, TEX_H - 20 * k, 13 * k, rgba(b.ink, .88));
+  return c;
+}
+
+function coverCanvas(b, img) {
+  const c = canvas(TEX_W, TEX_H), x = c.getContext("2d");
+  x.fillStyle = b.paper; x.fillRect(0, 0, TEX_W, TEX_H);
+  if (img) {
+    const s = Math.max(TEX_W / img.naturalWidth, TEX_H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+    x.save(); x.filter = "contrast(1.03) brightness(1.03)"; x.drawImage(img, (TEX_W - w) / 2, (TEX_H - h) / 2, w, h); x.restore();
+  } else {
+    grainLayer(x, TEX_W, TEX_H);
+    drawMark(x, TEX_W / 2, TEX_H * .36, 92 * U, rgba(b.ink, .10));
+    // text block anchored bottom-right (RTL)
+    x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "alphabetic";
+    const right = TEX_W - 20 * U, maxW = TEX_W - 40 * U;
+    x.font = `700 ${23 * U}px "Thmanyah Serif Display"`;
+    const lines = wrapLines(x, b.title, maxW, 3);
+    const lh = 23 * U * 1.3;
+    let y = TEX_H - 22 * U - (b.author || b.sub ? 18 * U : 0) - (lines.length - 1) * lh;
+    x.fillStyle = rgba(b.ink, .62); x.font = `400 ${10.5 * U}px "Thmanyah Sans"`;
+    x.fillText("مراجعات ثمانية", right, y - 23 * U * 1.15);
+    x.fillStyle = b.ink; x.font = `700 ${23 * U}px "Thmanyah Serif Display"`;
+    lines.forEach((l, i) => x.fillText(l, right, y + i * lh));
+    if (b.author || b.sub) { x.fillStyle = rgba(b.ink, .62); x.font = `400 ${10.5 * U}px "Thmanyah Sans"`; x.fillText(b.author || b.sub, right, TEX_H - 22 * U); }
+  }
+  const v = x.createRadialGradient(TEX_W * .55, TEX_H * .36, TEX_H * .3, TEX_W * .55, TEX_H * .36, TEX_H * .85);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(.55, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.12)");
+  x.fillStyle = v; x.fillRect(0, 0, TEX_W, TEX_H);
+  hinge(x, TEX_W, TEX_H, "right");
+  return c;
+}
+
+function backCanvas(b) {
+  const c = canvas(TEX_W >> 1, TEX_H >> 1), x = c.getContext("2d"), w = c.width, h = c.height;
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, shade(b.paper, 8)); g.addColorStop(1, shade(b.paper, -8));
+  x.fillStyle = g; x.fillRect(0, 0, w, h); grainLayer(x, w, h);
+  drawMark(x, w / 2, h / 2, 34 * U / 2, rgba(b.ink, .8));
+  hinge(x, w, h, "left");
+  return c;
+}
+
+const loadImage = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.decoding = "async"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+async function fontsReady() {
+  if (!("fonts" in document)) return;
+  try { await Promise.race([Promise.all([document.fonts.load('700 40px "Thmanyah Sans"'), document.fonts.load('400 40px "Thmanyah Sans"'), document.fonts.load('700 40px "Thmanyah Serif Display"')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
+}
+
+/* ================================================================== */
+/*  Book geometry (spine on the RIGHT — Arabic binding)               */
+/* ================================================================== */
+function buildBook(m, depth) {
+  const { width: w, height: h, board, groove: g, inset } = BOOK;
+  const group = new THREE.Group();
+
+  const boardGeo = new RoundedBoxGeometry(w, h, board, 2, .01);       // groups: +x −x +y −y +z −z
+  const front = new THREE.Mesh(boardGeo, [m.edge, m.edge, m.edge, m.edge, m.cover, m.paper]);
+  front.position.z = (depth - board) / 2;
+  const back = new THREE.Mesh(boardGeo, [m.edge, m.edge, m.edge, m.edge, m.paper, m.back]);
+  back.position.z = -(depth - board) / 2;
+
+  // rounded spine: half cylinder bulging toward +x, flattened to 0.06
+  const spineGeo = new THREE.CylinderGeometry(depth / 2, depth / 2, h, 32, 1, false, 0, Math.PI);
+  spineGeo.scale(.06 / (depth / 2), 1, 1);
+  const sp = spineGeo.getAttribute("position"), su = spineGeo.getAttribute("uv");
+  for (let k = 0; k < 66; k++) su.setXY(k, -sp.getZ(k) / depth + .5, sp.getY(k) / h + .5);
+  const spine = new THREE.Mesh(spineGeo, [m.spine, m.edge, m.edge]);
+  spine.position.x = w / 2 + g;
+
+  const hollow = new THREE.Mesh(new THREE.PlaneGeometry(depth, h), m.inner);
+  hollow.rotation.y = -Math.PI / 2; hollow.position.x = spine.position.x;
+
+  const jointGeo = new RoundedBoxGeometry(g + .012, h - .006, .012, 1, .004);
+  const jointA = new THREE.Mesh(jointGeo, m.edge); jointA.position.set(w / 2 + g / 2, 0, depth / 2 - .016);
+  const jointB = new THREE.Mesh(jointGeo, m.edge); jointB.position.set(w / 2 + g / 2, 0, -(depth / 2 - .016));
+
+  // page block with a concave fore-edge (left) and a slightly rippled stack
+  const M = depth - board * 2 - .014;
+  const pagesGeo = new THREE.BoxGeometry(w - inset * 2, h - inset * 2, M, 1, 1, 80);
+  const pp = pagesGeo.getAttribute("position");
+  for (let k = 0; k < pp.count; k++) {
+    const q = pp.getZ(k) / (M / 2);
+    const ripple = Math.sin((q + 1) * Math.PI * 12) * 3.5e-4 + Math.sin(q * 47) * 1.5e-4;
+    if (pp.getX(k) < 0) pp.setX(k, pp.getX(k) + .034 * (1 - q * q) - ripple);
+    pp.setY(k, pp.getY(k) + Math.sign(pp.getY(k)) * ripple);
+  }
+  pagesGeo.computeVertexNormals();
+  const pages = new THREE.Mesh(pagesGeo, [m.paper, m.foreEdge, m.headEdge, m.headEdge, m.paper, m.paper]);
+
+  const endGeo = new THREE.BoxGeometry(w - inset * 1.35, h - inset * 1.4, .005);
+  const endA = new THREE.Mesh(endGeo, m.paper); endA.position.z = M / 2 + .003;
+  const endB = new THREE.Mesh(endGeo, m.paper); endB.position.z = -(M / 2 + .003);
+
+  const hbD = depth - board * 2 - .022;
+  const hbGeo = new RoundedBoxGeometry(g + .036, .024, hbD, 1, .006);
+  const hp = hbGeo.getAttribute("position"), hu = hbGeo.getAttribute("uv");
+  for (let k = 0; k < hp.count; k++) hu.setXY(k, hp.getZ(k) / hbD + .5, hp.getX(k) / (g + .036) + .5);
+  const hbA = new THREE.Mesh(hbGeo, m.headband); hbA.position.set(w / 2 - inset + (g + .036) / 2 + .004, h / 2 - inset - .012, 0);
+  const hbB = new THREE.Mesh(hbGeo, m.headband); hbB.position.set(hbA.position.x, -hbA.position.y, 0);
+
+  group.add(front, back, spine, hollow, jointA, jointB, pages, endA, endB, hbA, hbB);
+  group.updateMatrixWorld(true);
+  const pts = [], v = new THREE.Vector3();
+  group.traverse(o => {
+    if (!o.isMesh) return;
+    const p = o.geometry.getAttribute("position");
+    for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); }
+  });
+  group.matrixAutoUpdate = false;
+  return { group, silhouette: new Float32Array(pts) };
+}
+
+/* projected 2D bounds of the silhouette under a matrix (orthographic) */
+function bounds(pts, m) {
+  const e = m.elements; let l = Infinity, r = -Infinity, b = Infinity, t = -Infinity;
+  for (let i = 0; i < pts.length; i += 3) {
+    const x = pts[i], y = pts[i + 1], z = pts[i + 2];
+    const px = e[0] * x + e[4] * y + e[8] * z + e[12], py = e[1] * x + e[5] * y + e[9] * z + e[13];
+    if (px < l) l = px; if (px > r) r = px; if (py < b) b = py; if (py > t) t = py;
+  }
+  return { left: l, right: r, bottom: b, top: t, width: r - l, height: t - b };
+}
+
+/* critically damped spring toward target (ω = 10) */
+function spring(s, target, dt, snap) {
+  if (snap) { s.value = target; s.velocity = 0; return false; }
+  const w = 10, x = s.value - target, e = Math.exp(-w * dt), c = s.velocity + w * x;
+  s.value = target + (x + c * dt) * e;
+  s.velocity = (s.velocity - w * c * dt) * e;
+  if (s.value < 0 || s.value > 1) { s.value = Math.max(0, Math.min(1, s.value)); s.velocity = 0; }
+  if (Math.abs(s.value - target) < 1e-4 && Math.abs(s.velocity) < 1e-3) { s.value = target; s.velocity = 0; return false; }
+  return true;
+}
+
+/* ================================================================== */
+/*  Scene                                                             */
+/* ================================================================== */
+async function mount() {
+  const cv = document.createElement("canvas");
+  cv.className = "shelf-gl"; cv.setAttribute("aria-hidden", "true");
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "low-power" }); }
+  catch { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // Khronos PBR Neutral keeps base colours true up to ~0.8 and only rolls off highlights,
+  // so the cloth reads as its real colour instead of a washed-out tint.
+  renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.NoToneMapping;
+  renderer.toneMappingExposure = 1;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(0, 1, 1, 0, .1, 2000);
+  camera.position.z = 1000;
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const envRT = pmrem.fromScene(room, .04);
+  scene.environment = envRT.texture; scene.environmentIntensity = .18;
+  room.dispose(); pmrem.dispose();
+
+  // lighting: sky/ground hemisphere + key from top-left + soft fill
+  // Calibrated so a surface facing the reader renders at ≈ its own colour (sum of
+  // lights·cosθ/π ≈ 0.95): soft sky/ground ambient for shape, a warm key from the
+  // upper-left (shades the curved spine and lights the top edge), a cool low fill.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x5c5a57, 1.2));
+  const key = new THREE.DirectionalLight(0xfffcf6, 2.15); key.position.set(-2.2, 4.2, 6); scene.add(key, key.target);
+  const fill = new THREE.DirectionalLight(0xf6f8ff, .55); fill.position.set(4, .8, 3); scene.add(fill, fill.target);
+
+  await fontsReady();
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
+  const weave = tex(weaveCanvas(), false); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(2, 3);
+  const foreTex = tex(pageEdgeCanvas("u", true)), headTex = tex(pageEdgeCanvas("v", false));
+  const shared = {
+    paper: new THREE.MeshStandardMaterial({ color: 0xd4cec1, roughness: .98 }),
+    inner: new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 1 }),
+    foreEdge: new THREE.MeshStandardMaterial({ map: foreTex, bumpMap: foreTex, bumpScale: .0012, roughness: .96 }),
+    headEdge: new THREE.MeshStandardMaterial({ map: headTex, bumpMap: headTex, bumpScale: .0012, roughness: .96 }),
+    headband: new THREE.MeshStandardMaterial({ map: tex(headbandCanvas()), roughness: .9 }),
+  };
+  const cloth = (color, part) => new THREE.MeshStandardMaterial({
+    color, roughness: .86, metalness: 0, bumpMap: weave,
+    bumpScale: part === "spine" || part === "edge" ? .006 : .012, envMapIntensity: .25,
+  });
+
+  // soft contact shadow under each book
+  const sc = canvas(128, 128), sx = sc.getContext("2d"), sg = sx.createRadialGradient(64, 64, 1, 64, 64, 64);
+  sg.addColorStop(0, "#00000070"); sg.addColorStop(.45, "#00000028"); sg.addColorStop(1, "#00000000");
+  sx.fillStyle = sg; sx.fillRect(0, 0, 128, 128);
+  const shadowMat = new THREE.MeshBasicMaterial({ map: tex(sc), transparent: true, depthWrite: false, opacity: .65 });
+  const shadowGeo = new THREE.PlaneGeometry(1, 1);
+
+  const entries = BOOKS.map((b, i) => {
+    const hPx = b.h || 353, baseScale = hPx / BOOK.height, depth = SPINE_DEPTH / baseScale;
+    const m = { ...shared, cover: cloth(b.paper, "cover"), back: cloth(b.paper, "back"), edge: cloth(b.paper, "edge"), spine: cloth(0xffffff, "spine") };
+    m.spine.map = tex(spineCanvas(b, depth));
+    const { group, silhouette } = buildBook(m, depth);
+    group.scale.setScalar(baseScale);
+    scene.add(group);
+    const size = new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(silhouette, 3)).getSize(new THREE.Vector3());
+    const shadow = new THREE.Mesh(shadowGeo, shadowMat); shadow.position.z = -400; scene.add(shadow);
+    let ready = null;
+    const prepare = () => ready ??= loadImage(b.cover).then(img => {
+      m.cover.map = tex(coverCanvas(b, img)); m.cover.color.set(0xffffff); m.cover.needsUpdate = true;
+      m.back.map = tex(backCanvas(b)); m.back.color.set(0xffffff); m.back.needsUpdate = true;
+      renderer.initTexture(m.cover.map);
+    });
+    return { b, i, group, silhouette, shadow, m, prepare, baseScale, baseScale0: baseScale, maxTurnWidth: Math.hypot(size.x, size.z) * baseScale, maxTurn0: Math.hypot(size.x, size.z) * baseScale,
+             open: { value: 0, velocity: 0 }, hover: { value: 0, velocity: 0 }, left: 0, right: 0 };
+  });
+
+  let W = 0, H = 0, raf = 0, last = performance.now(), visible = true, warmTimer = 0, idle = true, animating = false;
+  let lastRowW = -1;
+  const resize = () => {
+    W = viewport.clientWidth; H = viewport.clientHeight;
+    K = window.innerWidth < 640 ? PHONE_K : 1; gapNow = K < 1 ? 10 : GAP;
+    entries.forEach(a => { a.baseScale = a.baseScale0 * K; a.maxTurnWidth = a.maxTurn0 * K; a.poseKey = ""; });
+    lastRowW = -1;
+    renderer.setSize(W, H, false);
+    camera.right = W; camera.top = H; camera.updateProjectionMatrix();
+    if (selected >= 0) followIndex = selected;
+    requestFrame(); updateNav();
+  };
+
+  selectBook = i => {
+    pending = i;
+    links[i].setAttribute("aria-busy", "true");
+    entries[i].prepare().then(() => {
+      links[i].removeAttribute("aria-busy");
+      if (pending !== i) return;
+      selected = i; followIndex = i; followTarget = wrap.scrollLeft;
+      links.forEach((a, j) => a.setAttribute("aria-expanded", String(j === i)));
+      announce.textContent = `${BOOKS[i].title}، معروض الآن. اختره مرة أخرى لقراءة المقال.`;
+      syncLabel(); requestFrame();
+    });
+  };
+
+  // Build the hovered book's cover ahead of a click, but never while something is moving:
+  // the canvas work + GPU upload would otherwise land in the middle of the hover tilt.
+  const idleCall = window.requestIdleCallback || (f => setTimeout(f, 32));
+  const warm = () => {
+    const i = hovered >= 0 ? hovered : focused;
+    if (i < 0 || selected >= 0 || entries[i].warm) { warmTimer = 0; return; }
+    if (animating) { warmTimer = setTimeout(warm, 120); return; }
+    idleCall(() => {
+      warmTimer = 0;
+      if (animating) return requestFrame();
+      entries[i].warm = true; entries[i].prepare();
+    }, { timeout: 400 });
+  };
+
+  /* Pointer hover. Books are hit-tested against their live 3D bounds, and each gap is split
+     between its two neighbours, so sliding along the shelf passes the tilt straight from one
+     book to the next instead of dropping it (and blinking the label) in every gap. */
+  let pointer = null;   // { x, y } in viewport-local px, y measured up from the viewport bottom
+  const pick = (sl = wrap.scrollLeft) => {
+    if (!pointer) return -1;
+    const x = pointer.x + sl, y = pointer.y;
+    for (const a of entries) {
+      if (x >= a.left - gapNow / 2 && x < a.right + gapNow / 2 && y >= FLOOR - 8 && y <= a.top + 8) return a.i;
+    }
+    return -1;
+  };
+  const updateHover = sl => {
+    const i = pick(sl);
+    if (i === hovered) return;
+    hovered = i;
+    wrap.style.cursor = i >= 0 ? "pointer" : "";
+    syncLabel(); requestFrame();
+  };
+  wrap.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch") return;
+    const r = viewport.getBoundingClientRect();          // read at event time, not in the frame
+    pointer = { x: e.clientX - r.left, y: r.bottom - e.clientY };
+    updateHover();
+  }, { passive: true });
+  wrap.addEventListener("pointerleave", () => { pointer = null; updateHover(); });
+  wrap.addEventListener("scroll", () => { if (pointer) updateHover(); }, { passive: true });
+  // a click that lands in a gap belongs to the book the shelf is showing as hovered
+  wrap.addEventListener("click", e => { if (hovered >= 0 && !e.target.closest(".shelf-link")) links[hovered].click(); });
+
+  function frame(now) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    // Coming out of idle, step one display frame — not the whole idle gap — so the first
+    // frame of a hover doesn't leap ahead.
+    const dt = idle ? 1 / 60 : Math.min(.05, Math.max(.001, (now - last) / 1000));
+    last = now; idle = false;
+    let moving = false;
+    const sl0 = wrap.scrollLeft;   // the only layout read in this frame — before any writes
+    const n = entries.length;
+    let o = 0, prev = null;
+    // keyboard focus tilts its book like hover does (mouse/tap focus doesn't count)
+    const kbFocus = focused >= 0 && links[focused].matches(":focus-visible") ? focused : -1;
+    // lay books out from the right edge (first book) toward the left
+    for (let j = n - 1; j >= 0; j--) {
+      const a = entries[j];
+      moving = spring(a.open, selected === j ? 1 : 0, dt, reduce.matches) || moving;
+      moving = spring(a.hover, (hovered === j || kbFocus === j) && selected !== j ? 1 : 0, dt, reduce.matches) || moving;
+      const t = a.open.value, hv = reduce.matches ? 0 : a.hover.value;
+      const turn = Math.max(1, Math.min(MAX_TURN_SCALE, (W - 64) / a.maxTurnWidth));
+      const tilt = hv * (1 - t) * HOVER_TILT;
+      const g = a.group;
+      const scale = a.baseScale * (1 + (turn - 1) * t);
+      const poseKey = `${scale}|${tilt}|${t}`;
+      if (poseKey !== a.poseKey) {                 // only re-project books whose pose changed
+        g.position.set(0, 0, 0);
+        g.scale.setScalar(scale);
+        g.rotation.set(tilt + t * OPEN_TILT, -(Math.PI / 2 + (OPEN_TURN - Math.PI / 2) * t), 0);
+        g.updateMatrix();
+        a.bx = bounds(a.silhouette, g.matrix);
+        a.poseKey = poseKey;
+      }
+      const bx = a.bx;
+      const lift = t * OPEN_LIFT, z = t * OPEN_DEPTH + BOOK.height * scale / 2 * Math.sin(tilt);
+      if (prev) o += gapNow + GAP_OPEN * Math.max(t, prev.open.value);
+      const bottom = FLOOR + lift;
+      a.left = o; a.right = o + bx.width; a.top = bottom + bx.height;
+      g.position.set(o - bx.left, bottom - bx.bottom, z);
+      g.updateMatrix();
+      const li = items[j], css = a.css ??= {};
+      const put = (k, v) => { if (css[k] !== v) { li.style[k] = v; css[k] = v; } };
+      put("transform", `translateX(${o.toFixed(2)}px)`);
+      put("width", `${bx.width.toFixed(2)}px`);
+      put("height", `${bx.height.toFixed(2)}px`);
+      put("bottom", `${lift.toFixed(2)}px`);
+      const state = selected === j ? (t === 1 ? "opened" : "open") : t > 0 ? "closing" : "rest";
+      if (li.dataset.state !== state) li.dataset.state = state;
+      a.shadow.position.set(o + bx.width / 2, FLOOR - 1, -400);
+      a.shadow.scale.set(bx.width + 18 + t * 12, 10 + t * 8, 1);
+      o = a.right; prev = a;
+    }
+    const tail = Math.max(...entries.map(a => FLOOR + a.open.value * 12));
+    const rowW = Math.max(W, o + tail);
+    if (rowW !== lastRowW) { row.style.width = `${rowW}px`; lastRowW = rowW; }
+    const maxSL = Math.max(0, rowW - W);        // = scrollWidth - clientWidth, without reading it
+    let sl = Math.min(sl0, maxSL);
+
+    // keep the selected book in view, easing the native scroll
+    if (followIndex >= 0) {
+      const a = entries[followIndex], pad = Math.max(0, Math.min(36, (W - (a.right - a.left)) / 2));
+      let target = followTarget;
+      if (a.right > target + W - pad) target = a.right - W + pad;
+      if (a.left < target + pad) target = a.left - pad;
+      target = Math.max(0, Math.min(maxSL, target));
+      followTarget = target;
+      const d = target - sl;
+      sl += reduce.matches || Math.abs(d) < 2 ? d : d * (1 - Math.exp(-14 * dt));
+      if (Math.abs(d) > 1) moving = true; else if (!moving) followIndex = -1;
+    }
+    if (sl !== sl0) wrap.scrollLeft = sl;
+
+    camera.position.x = sl; camera.updateMatrixWorld();
+    entries.forEach(a => { a.group.visible = a.shadow.visible = a.right > sl - 80 && a.left < sl + W + 80; });
+
+    if (!warmTimer && selected < 0 && (hovered >= 0 || focused >= 0)) warmTimer = setTimeout(warm, 250);
+    updateNav(sl, maxSL);
+    renderer.render(scene, camera);
+    animating = moving;
+    if (moving) requestFrame(); else idle = true;
+    if (pointer && moving) updateHover(sl);     // books slide when one opens; keep hover under the cursor
+  }
+  requestFrame = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); };
+
+  new ResizeObserver(resize).observe(viewport);
+  new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); if (visible) { last = performance.now(); requestFrame(); } }, { rootMargin: "100px" }).observe(viewport);
+  document.addEventListener("visibilitychange", () => { last = performance.now(); requestFrame(); });
+  reduce.addEventListener("change", requestFrame);
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); root.removeAttribute("data-gl"); delete root.dataset.glReady; cv.remove(); });
+
+  viewport.append(cv);
+  root.dataset.gl = "1";
+  glReady = true;
+  links.forEach(a => a.setAttribute("aria-expanded", "false"));
+  resize();
+  cancelAnimationFrame(raf); raf = 0; frame(performance.now());
+  // Start where the featured book is already in view, so opening it never slides the shelf.
+  const featured = BOOKS.findIndex(b => b.featured);
+  if (featured >= 0) {
+    const a = entries[featured];
+    wrap.scrollLeft = Math.max(0, Math.min(maxScroll(), (a.left + a.right) / 2 - W / 2));
+  } else {
+    wrap.scrollLeft = maxScroll();             // beginning of the RTL shelf (right edge)
+  }
+  followTarget = wrap.scrollLeft;
+  frame(performance.now() + 16);
+
+  // Crossfade flat spines → 3D after the hidden-canvas state has been painted once.
+  requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.glReady = "1"; }));
+
+  // Present the featured book once the shelf is actually on screen.
+  if (featured >= 0) {
+    const io = new IntersectionObserver(es => {
+      if (!es.some(e => e.intersectionRatio >= .5)) return;
+      io.disconnect();
+      setTimeout(() => { if (selected < 0 && pending < 0) selectBook(featured); }, 350);
+    }, { threshold: .5 });
+    io.observe(viewport);
+  }
+}
+
+updateNav();
+requestAnimationFrame(() => { wrap.scrollLeft = maxScroll(); updateNav(); });
+mount().catch(err => { console.error(err); root.removeAttribute("data-gl"); delete root.dataset.glReady; });
+</script>
+</body>
+</html>
