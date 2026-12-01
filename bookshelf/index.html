@@ -341,7 +341,8 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
                    has exactly the same speed curve (fastest at 100 ms, still by ~600 ms). Returning a book reuses
                    the open sound about 3 semitones lower and softer (an "echo" of opening).
      page.wav    — the row gliding sideways for the ‹ › arrows (360 ms)
-     tick-1…4    — four different soft taps for hover / keyboard, rotated so no two in a row match
+     tick-1…4    — hover / keyboard: one soft papery brush (~72 ms, eased in over ~20 ms so it has no tap, peak
+                   ~25 ms) at four pitches (1, 0.93, 1.07, 0.965), rotated so no two in a row match
    Files are decoded once and replayed with Web Audio: instant, and copies can overlap.
    Browsers keep audio locked until the first click or key press, so anything before that is silent. */
 const sfx = (() => {
