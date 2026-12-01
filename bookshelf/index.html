@@ -261,7 +261,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 /* ------------------------------------------------------------------
    DATA — replace with the CMS feed.
    paper/ink: cloth + print colour.  h: spine height in px (353 or 329).
-   cover: optional artwork; books without it get a generated cover.
+   cover: optional full cover (from «أغلفة الكتب للموقع»): 800×1200 for 353px books, 800×1120 for 329px books.
+          Books without one get a generated cover.
    ------------------------------------------------------------------ */
 const C = {
   black:  { paper: "#323130", ink: "#f3efe4" },   // renders ≈ #262626 on the shelf (cloth weave + tone curve darken near-black)
@@ -272,13 +273,13 @@ const C = {
 };
 const POST = id => `https://thmanyah.com/post/${id}`;
 const BOOKS = [
-  { title: "الفلسفة الإفريقية", sub: "التحرر والممارسة", url: POST("1ndgmgf8mp_1jhggnmybp"), ...C.black },
-  { title: "اللا أشياء", sub: "تحولات عالم الحياة", url: POST("1ncaza6jtr_1jhggnmybp"), ...C.cream },
-  { title: "وهم الحضارة الغربية", sub: "ما بعد همجية الإبادة الجماعية في غزة", url: POST("1nbs7dggc4_1jhggnmybp"), ...C.sage, h: 329 },
+  { title: "الفلسفة الإفريقية", author: "سفيان البرّاق", url: POST("1ndgmgf8mp_1jhggnmybp"), ...C.black, h: 329, cover: "assets/covers/african-philosophy.jpg" },
+  { title: "اللا أشياء", author: "إيمان العزوزي", url: POST("1ncaza6jtr_1jhggnmybp"), ...C.cream, cover: "assets/covers/no-things.jpg" },
+  { title: "وهم الحضارة الغربية", author: "إيمان العزوزي", url: POST("1nbs7dggc4_1jhggnmybp"), ...C.sage, h: 329, cover: "assets/covers/western-civilization.jpg" },
   { title: "تيم، سنة حب كاملة", author: "إيمان العزوزي", url: POST("1nb608nvj4_1jhggnmybp"), ...C.peach, cover: "assets/covers/tim.jpg" },
-  { title: "مدام بوفاري، أمي، وأنا", author: "إيمان العزوزي", url: POST("1nakwewecs_1jhggnmybp"), ...C.purple },
-  { title: "الكورونا في عهدة الفلسفة", sub: "تأملات شفائية في الجائحة العالمية", url: POST("1n8wbejppa_1jhggnmybp"), ...C.cream },
-  { title: "اسمي وردة", url: POST("1n8wbpgc8w_1jhggnmybp"), ...C.black, h: 329 },
+  { title: "مدام بوفاري، أمي، وأنا", author: "إيمان العزوزي", url: POST("1nakwewecs_1jhggnmybp"), ...C.purple, h: 329, cover: "assets/covers/bovary.jpg" },
+  { title: "الكورونا في عهدة الفلسفة", author: "سفيان البرّاق", url: POST("1n8wbejppa_1jhggnmybp"), ...C.cream, cover: "assets/covers/corona.jpg" },
+  { title: "اسمي وردة", author: "آمنة العطّاس", url: POST("1n8wbpgc8w_1jhggnmybp"), ...C.black, h: 329, cover: "assets/covers/ward.jpg" },
   { title: "أنتم ووحدي", url: POST("1n57wv9sv4_1jhggnmybp"), ...C.sage },
   { title: "كيف نقرأ «باتمان حلوان»", author: "إبراهيم فرغلي", url: POST("1ne31c5j3t_1jhggnmybp"), ...C.sage, cover: "assets/covers/batman.jpg", featured: true },
   { title: "مدمن على القلق", ...C.peach },
@@ -287,16 +288,17 @@ const BOOKS = [
   { title: "عبودية الكراكيب", ...C.sage },
   { title: "مكتشف المسار المهني", ...C.black },
   { title: "ديوان سيف العشق", ...C.purple },
-  { title: "ترف الانكفاء", url: POST("1m7zfc1pdm_1jhggnmybp"), ...C.peach },
+  { title: "ترف الانكفاء", author: "سفيان البرّاق", url: POST("1m7zfc1pdm_1jhggnmybp"), ...C.peach, h: 329, cover: "assets/covers/withdrawal.jpg" },
   { title: "القبيلة التي تضحك ليلًا", url: POST("1kp2f1znnj_1jhggnmybp"), ...C.cream },
-  { title: "إهانة غير ضرورية", url: POST("26649_1jhggnmybp"), ...C.black },
-  { title: "البحر المحيط", url: POST("1n173wemv5_1jhggnmybp"), ...C.sage, h: 329 },
+  { title: "هوامش أولية على التجربة الألمعية", author: "الزبير عبدالله الأنصاري", ...C.sage, cover: "assets/covers/almaai.jpg" },
+  { title: "إهانة غير ضرورية", author: "نوف سامي وسامي البطاطي", url: POST("26649_1jhggnmybp"), ...C.black, cover: "assets/covers/ihana.jpg" },
+  { title: "البحر المحيط", author: "سري الدين عريف", url: POST("1n173wemv5_1jhggnmybp"), ...C.sage, h: 329, cover: "assets/covers/ocean.jpg" },
   { title: "البحر الكبير", ...C.peach },
   { title: "سِماهوي", ...C.purple },
   { title: "الساحل البشري", ...C.cream },
-  { title: "الخمس عشرة ألف خطوة", url: POST("1n73bqvdx8_1jhggnmybp"), ...C.black },
-  { title: "الريح لا تستثني أحدًا", url: POST("1nf801s1eq_1jhggnmybp"), ...C.peach, h: 329 },
-  { title: "لا يُذكَرون في مجاز", url: POST("1nf805tvb8_1jhggnmybp"), ...C.purple },
+  { title: "الخمس عشرة ألف خطوة", author: "إيمان العزوزي", url: POST("1n73bqvdx8_1jhggnmybp"), ...C.black, cover: "assets/covers/walking.jpg" },
+  { title: "الريح لا تستثني أحدًا", author: "سفيان البرّاق", url: POST("1nf801s1eq_1jhggnmybp"), ...C.peach, h: 329, cover: "assets/covers/wind.jpg" },
+  { title: "لا يُذكَرون في مجاز", author: "إيمان العزوزي", url: POST("1nf805tvb8_1jhggnmybp"), ...C.purple, cover: "assets/covers/majaz.jpg" },
 ];
 const SPINE_DEPTH = 40;           // book thickness / spine width on screen, px
 const MARK = "M4.13429 18C6.459 15.1747 7.39681 12.3451 7.80628 9.42056H8.18492C8.59439 12.3451 9.5322 15.1747 11.8569 18H12.0859L16 10.4213C11.443 7.91517 9.59824 4.46873 8.2994 0H7.70061C6.39736 4.46873 4.55696 7.91517 0 10.4213L3.91414 18H4.13429Z";
@@ -640,24 +642,27 @@ function wrapLines(x, text, max, maxLines) {
   if (cur) lines.push(cur); return lines.slice(0, maxLines);
 }
 
-function spineCanvas(b, depthUnits) {
-  const w = Math.round(TEX_H * depthUnits / BOOK.height), c = canvas(w, TEX_H), x = c.getContext("2d");
-  x.fillStyle = b.paper; x.fillRect(0, 0, w, TEX_H); grainLayer(x, w, TEX_H);
+function spineCanvas(b, depthUnits, hUnits = BOOK.height) {
+  // same texel density for every book; a short book just gets a shorter canvas
+  const TH = Math.round(TEX_H * hUnits / BOOK.height);
+  const w = Math.round(TEX_H * depthUnits / BOOK.height), c = canvas(w, TH), x = c.getContext("2d");
+  x.fillStyle = b.paper; x.fillRect(0, 0, w, TH); grainLayer(x, w, TH);
   const k = TEX_H / 286;
   // Arabic title: reads top → bottom, glyph tops toward the front board (like the Figma spines)
   x.save(); x.translate(w / 2, TEX_H * SPINE_TOP); x.rotate(-Math.PI / 2);
   x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = b.ink;
-  let size = 15 * k; const room = TEX_H - TEX_H * SPINE_TOP - 46 * k;
+  let size = 15 * k; const room = TH - TEX_H * SPINE_TOP - 46 * k;
   const maxSize = w * .5;
   size = Math.min(size, maxSize);
   x.font = `700 ${size}px "Thmanyah Sans"`;
   while (x.measureText(b.title).width > room && size > 6) { size -= 1; x.font = `700 ${size}px "Thmanyah Sans"`; }
   x.fillText(b.title, 0, 0); x.restore();
-  drawMark(x, w / 2, TEX_H - 20 * k, 13 * k, rgba(b.ink, .88));
+  drawMark(x, w / 2, TH - 20 * k, 13 * k, rgba(b.ink, .88));
   return c;
 }
 
-function coverCanvas(b, img) {
+function coverCanvas(b, img, hUnits = BOOK.height) {
+  const TEX_H = Math.round(TEX_W * hUnits / BOOK.width);   // short books have shorter covers (same width)
   const c = canvas(TEX_W, TEX_H), x = c.getContext("2d");
   x.fillStyle = b.paper; x.fillRect(0, 0, TEX_W, TEX_H);
   if (img) {
@@ -686,8 +691,8 @@ function coverCanvas(b, img) {
   return c;
 }
 
-function backCanvas(b) {
-  const c = canvas(TEX_W >> 1, TEX_H >> 1), x = c.getContext("2d"), w = c.width, h = c.height;
+function backCanvas(b, hUnits = BOOK.height) {
+  const c = canvas(TEX_W >> 1, Math.round(TEX_W * hUnits / BOOK.width) >> 1), x = c.getContext("2d"), w = c.width, h = c.height;
   const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, shade(b.paper, 8)); g.addColorStop(1, shade(b.paper, -8));
   x.fillStyle = g; x.fillRect(0, 0, w, h); grainLayer(x, w, h);
   drawMark(x, w / 2, h / 2, 34 * U / 2, rgba(b.ink, .8));
@@ -704,8 +709,8 @@ async function fontsReady() {
 /* ================================================================== */
 /*  Book geometry (spine on the RIGHT — Arabic binding)               */
 /* ================================================================== */
-function buildBook(m, depth) {
-  const { width: w, height: h, board, groove: g, inset } = BOOK;
+function buildBook(m, depth, h = BOOK.height) {
+  const { width: w, board, groove: g, inset } = BOOK;
   const group = new THREE.Group();
 
   const boardGeo = new RoundedBoxGeometry(w, h, board, 2, .01);       // groups: +x −x +y −y +z −z
@@ -846,21 +851,22 @@ async function mount() {
   const shadowGeo = new THREE.PlaneGeometry(1, 1);
 
   const entries = BOOKS.map((b, i) => {
-    const hPx = b.h || 353, baseScale = hPx / BOOK.height, depth = SPINE_DEPTH / baseScale;
+    // every book shares one scale (same cover width and spine thickness); short books are just shorter
+    const hPx = b.h || 353, hUnits = BOOK.height * hPx / 353, baseScale = 353 / BOOK.height, depth = SPINE_DEPTH / baseScale;
     const m = { ...shared, cover: cloth(b.paper, "cover"), back: cloth(b.paper, "back"), edge: cloth(b.paper, "edge"), spine: cloth(0xffffff, "spine") };
-    m.spine.map = tex(spineCanvas(b, depth));
-    const { group, silhouette } = buildBook(m, depth);
+    m.spine.map = tex(spineCanvas(b, depth, hUnits));
+    const { group, silhouette } = buildBook(m, depth, hUnits);
     group.scale.setScalar(baseScale);
     scene.add(group);
     const size = new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(silhouette, 3)).getSize(new THREE.Vector3());
     const shadow = new THREE.Mesh(shadowGeo, shadowMat); shadow.position.z = -400; scene.add(shadow);
     let ready = null;
     const prepare = () => ready ??= loadImage(b.cover).then(img => {
-      m.cover.map = tex(coverCanvas(b, img)); m.cover.color.set(0xffffff); m.cover.needsUpdate = true;
-      m.back.map = tex(backCanvas(b)); m.back.color.set(0xffffff); m.back.needsUpdate = true;
+      m.cover.map = tex(coverCanvas(b, img, hUnits)); m.cover.color.set(0xffffff); m.cover.needsUpdate = true;
+      m.back.map = tex(backCanvas(b, hUnits)); m.back.color.set(0xffffff); m.back.needsUpdate = true;
       renderer.initTexture(m.cover.map);
     });
-    return { b, i, group, silhouette, shadow, m, prepare, baseScale, baseScale0: baseScale, maxTurnWidth: Math.hypot(size.x, size.z) * baseScale, maxTurn0: Math.hypot(size.x, size.z) * baseScale,
+    return { b, i, group, silhouette, shadow, m, prepare, hUnits, baseScale, baseScale0: baseScale, maxTurnWidth: Math.hypot(size.x, size.z) * baseScale, maxTurn0: Math.hypot(size.x, size.z) * baseScale,
              open: { value: 0, velocity: 0 }, hover: { value: 0, velocity: 0 }, left: 0, right: 0 };
   });
 
@@ -969,7 +975,7 @@ async function mount() {
         a.poseKey = poseKey;
       }
       const bx = a.bx;
-      const lift = t * OPEN_LIFT, z = t * OPEN_DEPTH + BOOK.height * scale / 2 * Math.sin(tilt);
+      const lift = t * OPEN_LIFT, z = t * OPEN_DEPTH + a.hUnits * scale / 2 * Math.sin(tilt);
       if (prev) o += gapNow + GAP_OPEN * Math.max(t, prev.open.value);
       const bottom = FLOOR + lift;
       a.left = o; a.right = o + bx.width; a.top = bottom + bx.height;
