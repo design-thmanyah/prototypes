@@ -333,7 +333,7 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ---------- SOUND ----------
    Recorded foley in assets/sounds/, trimmed so each sound starts on its first millisecond:
-     open.wav    — cloth spine sliding out of the row (345 ms)
+     (opening a book is silent on purpose: the movement is the feedback)
      close.wav   — slide back in + soft wooden seat; the knock sits at 130 ms in the file
      page.wav    — the row gliding sideways for the ‹ › arrows (360 ms)
      tick-1…4    — four different soft taps for hover / keyboard, rotated so no two in a row match
@@ -341,7 +341,7 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
    Browsers keep audio locked until the first click or key press, so anything before that is silent. */
 const sfx = (() => {
   const KEY = "thmanyah-shelf-sound";
-  const FILES = { open: "open", close: "close", page: "page", "tick-1": "tick-1", "tick-2": "tick-2", "tick-3": "tick-3", "tick-4": "tick-4" };
+  const FILES = { close: "close", page: "page", "tick-1": "tick-1", "tick-2": "tick-2", "tick-3": "tick-3", "tick-4": "tick-4" };
   const TICKS = ["tick-1", "tick-2", "tick-3", "tick-4"];
   // the close knock should land when the book reaches its slot (~330 ms into the spring; knock is at 130 ms in the file)
   const DELAY = { close: 0.18 };
@@ -362,8 +362,8 @@ const sfx = (() => {
       if (!AC) return;
       ctx = new AC();
       // soft chain: quiet master → warm low-pass (takes the edge off every sound) → gentle compressor
-      master = ctx.createGain(); master.gain.value = 0.35;
-      const warm = ctx.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 3200; warm.Q.value = 0.5;
+      master = ctx.createGain(); master.gain.value = 0.22;
+      const warm = ctx.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 2600; warm.Q.value = 0.5;
       const glue = ctx.createDynamicsCompressor();
       glue.threshold.value = -30; glue.knee.value = 20; glue.ratio.value = 4; glue.attack.value = 0.004; glue.release.value = 0.15;
       master.connect(warm).connect(glue).connect(ctx.destination);
@@ -882,8 +882,6 @@ async function mount() {
     entries[i].prepare().then(() => {
       links[i].removeAttribute("aria-busy");
       if (pending !== i) return;
-      if (selected >= 0 && selected !== i) sfx.play("close", { volume: 0.35 });   // the previous book goes back
-      sfx.play("open", { volume: 0.55 });
       selected = i; followIndex = i; followTarget = wrap.scrollLeft;
       links.forEach((a, j) => a.setAttribute("aria-expanded", String(j === i)));
       announce.textContent = `${BOOKS[i].title}، معروض الآن. اختره مرة أخرى لقراءة المقال.`;
