@@ -79,7 +79,7 @@ fetch("prototypes.json").then(r => r.json()).then(list => {
   list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   document.getElementById("count").textContent = new Intl.NumberFormat("ar").format(list.length) + " نموذج";
   document.getElementById("grid").innerHTML = list.length ? list.map(p => `
-    <li><a class="card" href="${esc(p.slug)}/">
+    <li><a class="card" href="${esc(p.url || p.slug + "/")}"${p.url ? ` target="_blank" rel="noopener"` : ""}>
       <div class="thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : ""}</div>
       <div class="body">
         <h3>${esc(p.title)}</h3>
