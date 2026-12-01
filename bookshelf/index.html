@@ -197,6 +197,24 @@ body {
   .shelf-label-cta, .shelf-return { font-size: 12px; }
 }
 
+
+/* ---------- hover-sound picker (design review only) ---------- */
+.hover-picker { max-width: 1120px; margin: 24px auto 48px; padding: 0 16px; }
+.hover-picker h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.hover-picker p { margin: 0 0 14px; font-size: 13px; line-height: 20px; color: var(--fg-secondary); min-height: 20px; }
+.hover-picker-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hover-picker button {
+  font: inherit; font-size: 13px; line-height: 18px; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-l2); background: transparent; color: var(--fg-primary);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.hover-picker button .n { color: var(--fg-secondary); margin-inline-end: 6px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .hover-picker button:hover { background: var(--surface-l2); } }
+.hover-picker button:active { transform: scale(.97); }
+.hover-picker button[aria-pressed="true"] { background: var(--fg-primary); border-color: var(--fg-primary); color: var(--surface-l1); }
+.hover-picker button[aria-pressed="true"] .n { color: inherit; opacity: .6; }
+.hover-picker button:focus-visible { outline: 2px solid var(--fg-secondary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .hover-picker button { transition: none; } .hover-picker button:active { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .shelf-nav, .shelf-nav:active:not(:disabled) { transform: none; }
 }
@@ -252,6 +270,12 @@ body {
       <button type="button" class="shelf-return" data-shelf-return>أعده إلى الرف</button>
     </div>
   </div>
+</section>
+
+<section class="hover-picker" aria-labelledby="hover-picker-title">
+  <h3 id="hover-picker-title">صوت التمرير فوق الكتاب</h3>
+  <p data-hover-note></p>
+  <ul class="hover-picker-list" data-hover-list></ul>
 </section>
 
 <script type="module">
@@ -343,14 +367,37 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
                    has exactly the same speed curve (fastest at 100 ms, still by ~600 ms). Returning a book reuses
                    the open sound about 3 semitones lower and softer (an "echo" of opening).
      page.wav    — the row gliding sideways for the ‹ › arrows (360 ms)
-     tick-1…4    — hover / keyboard: one soft papery brush (~72 ms, eased in over ~20 ms so it has no tap, peak
-                   ~25 ms) at four pitches (1, 0.93, 1.07, 0.965), rotated so no two in a row match
+     hover/N-1…4 — hover / keyboard, one set per HOVER_SOUNDS entry: four pitches (1, 0.93, 1.07, 0.965),
+                   rotated so no two in a row match
    Files are decoded once and replayed with Web Audio: instant, and copies can overlap.
    Browsers keep audio locked until the first click or key press, so anything before that is silent. */
+/* Hover sounds to compare (picker under the shelf). Each has four pitches in assets/sounds/hover/<n>-1…4.wav,
+   all levelled to the same loudness except where noted. */
+const HOVER_SOUNDS = [
+  { name: "الحالي",       note: "مسحة ورق ناعمة قصيرة (٧٢ms). الصوت الحالي للمقارنة.",                  files: 4 },
+  { name: "القديم",       note: "النقرات الخفيفة الأولى (٩٠ms). أوضح وأحدّ، للمقارنة.",                    files: 4 },
+  { name: "همسة",         note: "المسحة نفسها مكتومة وأهدأ بـ٥dB. تكاد لا تُسمع.",                         files: 4 },
+  { name: "مسحة الغلاف",  note: "المسحة أبطأ (١١٥ms) لترافق التفاتة الكتاب كاملة.",                       files: 4 },
+  { name: "حفيف",         note: "حفيف خافت دافئ قصير جدًا (٥٠ms)، من بداية التسجيل نفسه.",                files: 4 },
+  { name: "قماش",         note: "انزلاق قماش ناعم (٨٥ms) من جسم صوت فتح الكتاب، بلا نقرته.",              files: 4 },
+  { name: "ورق",          note: "ورق يُمسح (٨٥ms) من ذيل صوت تقليب الرف. أوضح قليلًا.",                    files: 4 },
+  { name: "عميق",         note: "المسحة أخفض بأربع درجات: أدفأ وأثقل، كغلاف سميك.",                        files: 4 },
+  { name: "خفيف",         note: "المسحة أعلى وأقصر (٥٣ms) وأهدأ: هوائية وخاطفة.",                          files: 4 },
+  { name: "صامت",         note: "بلا صوت عند التمرير. الأصوات الأخرى (الفتح والإعادة والتقليب) باقية.",   files: 0 },
+];
+const HOVER_SOUND_KEY = "thmanyah-shelf-hover-sound";
+let hoverSound = (() => {
+  const q = parseInt(new URLSearchParams(location.search).get("sound"), 10);
+  if (q >= 1 && q <= HOVER_SOUNDS.length) return q - 1;
+  try { const v = parseInt(localStorage.getItem(HOVER_SOUND_KEY), 10); if (v >= 0 && v < HOVER_SOUNDS.length) return v; } catch {}
+  return 0;
+})();
+
 const sfx = (() => {
   const KEY = "thmanyah-shelf-sound";
-  const FILES = { open: "open", page: "page", "tick-1": "tick-1", "tick-2": "tick-2", "tick-3": "tick-3", "tick-4": "tick-4" };
-  const TICKS = ["tick-1", "tick-2", "tick-3", "tick-4"];
+  const FILES = { open: "open", page: "page" };
+  // hover sound: one of HOVER_SOUNDS (picker under the shelf); four pitches of it, rotated
+  let ticks = [];
   // the close knock should land when the book reaches its slot (~330 ms into the spring; knock is at 130 ms in the file)
   const DELAY = {};
   // soft attack per sound (seconds): rounds off the hard first click of each recording
@@ -361,8 +408,15 @@ const sfx = (() => {
   let ctx = null, master = null, lastTick = 0, lastTickName = "";
 
   // download now (small files), decode once the AudioContext exists
-  const downloads = Object.entries(FILES).map(([name, file]) =>
-    fetch(`assets/sounds/${file}.wav`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) raw[name] = b; }).catch(() => {}));
+  const decode = name => ctx.decodeAudioData(raw[name].slice(0)).then(d => { buffers[name] = d; }).catch(() => {});
+  const load = (name, file) => fetch(`assets/sounds/${file}.wav`).then(r => r.ok ? r.arrayBuffer() : null)
+    .then(b => { if (b) { raw[name] = b; if (ctx) return decode(name); } }).catch(() => {});
+  const downloads = Object.entries(FILES).map(([name, file]) => load(name, file));
+  const setHover = k => {
+    const n = HOVER_SOUNDS[k].files;
+    ticks = Array.from({ length: n }, (_, j) => `h${k + 1}-${j + 1}`);
+    return Promise.all(ticks.map(name => raw[name] ? (ctx && !buffers[name] ? decode(name) : null) : load(name, `hover/${name.slice(1)}`)));
+  };
 
   const unlock = () => {
     if (!ctx) {
@@ -375,9 +429,7 @@ const sfx = (() => {
       const glue = ctx.createDynamicsCompressor();
       glue.threshold.value = -30; glue.knee.value = 20; glue.ratio.value = 4; glue.attack.value = 0.004; glue.release.value = 0.15;
       master.connect(warm).connect(glue).connect(ctx.destination);
-      Promise.all(downloads).then(() => {
-        for (const [name, b] of Object.entries(raw)) ctx.decodeAudioData(b.slice(0)).then(d => { buffers[name] = d; }).catch(() => {});
-      });
+      Promise.all(downloads).then(() => { for (const name of Object.keys(raw)) decode(name); });
     }
     if (ctx.state === "suspended") ctx.resume();
   };
@@ -390,7 +442,7 @@ const sfx = (() => {
       const now = performance.now();
       if (now - lastTick < 90) return;                  // no machine-gun ticks when sweeping fast
       lastTick = now;
-      const pool = TICKS.filter(t => t !== lastTickName && buffers[t]);
+      const pool = ticks.filter(t => t !== lastTickName && buffers[t]);
       name = pool[Math.floor(Math.random() * pool.length)];
       if (!name) return;
       lastTickName = name;
@@ -408,11 +460,12 @@ const sfx = (() => {
     src.start(t);
   };
   return {
-    play,
+    play, setHover,
     get on() { return on; },
     set on(v) { on = !!v; try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {} },
   };
 })();
+sfx.setHover(hoverSound);
 // each spine gets its own slight pitch, so sweeping the shelf sounds like different books
 const tickRate = i => 1 + (((i * 37) % 9) - 4) * 0.012;
 
@@ -533,6 +586,25 @@ soundBtn.addEventListener("click", () => {
   sfx.on = !sfx.on; syncSoundBtn();
   sfx.play("tick", { volume: 0.2 });            // turning sound on confirms itself
 });
+
+/* hover-sound picker: choosing one plays it once; ?sound=N links to a sound */
+const hoverList = document.querySelector("[data-hover-list]"), hoverNote = document.querySelector("[data-hover-note]");
+const syncHoverPicker = () => {
+  hoverList.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === hoverSound)));
+  hoverNote.textContent = HOVER_SOUNDS[hoverSound].note;
+};
+hoverList.innerHTML = HOVER_SOUNDS.map((h, k) =>
+  `<li><button type="button" data-k="${k}"><span class="n">${(k + 1).toLocaleString("ar")}</span>${h.name}</button></li>`).join("");
+hoverList.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  hoverSound = +b.dataset.k;
+  try { localStorage.setItem(HOVER_SOUND_KEY, String(hoverSound)); } catch {}
+  const u = new URL(location.href); u.searchParams.set("sound", hoverSound + 1); history.replaceState(null, "", u);
+  syncHoverPicker();
+  if (!sfx.on) { sfx.on = true; syncSoundBtn(); }
+  sfx.setHover(hoverSound).then(() => sfx.play("tick", { volume: 0.12 }));
+});
+syncHoverPicker();
 prevBtn.addEventListener("click", () => page(1));
 nextBtn.addEventListener("click", () => page(-1));
 label.ret.addEventListener("click", () => { const i = selected; closeBook(); if (i >= 0) links[i].focus({ preventScroll: true }); });
