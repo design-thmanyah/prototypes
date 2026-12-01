@@ -335,8 +335,8 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ---------- SOUND ----------
    Recorded foley in assets/sounds/, trimmed so each sound starts on its first millisecond:
-     open.wav    — take 4, a soft fabric/air slide (285 ms). Its tap at ~150 ms is smoothed out: the level may
-                   rise at most 0.6 dB per ms, so it swells gently to a peak at ~170 ms and fades by ~255 ms
+     open.wav    — a soft fabric brush as the book leaves the row (take 4 of the generated set), trimmed to start
+                   with the movement and peak at 150 ms, near the book's fastest moment (~100 ms)
      (closing)   — no file of its own. The close animation is the same spring as opening, run backwards, so it
                    has exactly the same speed curve (fastest at 100 ms, still by ~600 ms). Returning a book reuses
                    the open sound about 3 semitones lower and softer (an "echo" of opening).
