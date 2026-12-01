@@ -76,6 +76,9 @@ body {
 .shelf-nav:active:not(:disabled) { transform: scale(0.97); }
 .shelf-nav:disabled { opacity: .28; cursor: default; }
 .shelf-nav svg { width: 14px; height: 14px; }
+.shelf-sound svg { width: 16px; height: 16px; }
+.shelf-sound[aria-pressed="true"] .off, .shelf-sound[aria-pressed="false"] .on { display: none; }
+.shelf-sound[aria-pressed="false"] { color: var(--fg-secondary); }
 .shelf-nav:focus-visible, .shelf-return:focus-visible, .shelf-label-cta:focus-visible { outline: 2px solid var(--fg-secondary); outline-offset: 4px; }
 
 /* ---------- viewport ---------- */
@@ -218,6 +221,10 @@ body {
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
         </button>
       </div>
+      <button type="button" class="shelf-nav shelf-sound" data-shelf-sound aria-pressed="true" aria-label="أصوات الرف">
+        <svg class="on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2.2L8 3.2v9.6L4.7 10H2.5z"/><path d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8"/><path d="M12.4 3.8a6 6 0 0 1 0 8.4"/></svg>
+        <svg class="off" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2.2L8 3.2v9.6L4.7 10H2.5z"/><path d="M10.5 6l3.5 4M14 6l-3.5 4"/></svg>
+      </button>
       <a class="books-more" href="https://thmanyah.com">المزيد</a>
     </div>
   </div>
@@ -324,6 +331,115 @@ const nextBtn = root.querySelector("[data-shelf-next]");
 const announce = root.querySelector("[data-shelf-announcement]");
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+/* ---------- SOUND ----------
+   Every sound is synthesised once with OfflineAudioContext (no files to download)
+   and replayed from memory, so playback is instant and copies can overlap.
+     open  — cloth sliding against cloth as the book leaves the row, with a soft lift
+     close — the reverse slide, then a muffled wooden knock as it seats back on the shelf
+     tick  — a light cardboard tap when a spine tips forward (hover / keyboard)
+     page  — a soft air whoosh for the ‹ › arrows
+   Browsers keep audio locked until the first click or key press, so anything before that is silent. */
+const sfx = (() => {
+  const RATE = 44100;
+  const KEY = "thmanyah-shelf-sound";
+  let on = true;
+  try { on = localStorage.getItem(KEY) !== "off"; } catch {}
+  const buffers = {};
+  let ctx = null, master = null, lastTick = 0;
+
+  // deterministic noise so every visit sounds the same
+  const noiseBuf = (oc, seconds) => {
+    const b = oc.createBuffer(1, Math.ceil(seconds * RATE), RATE), d = b.getChannelData(0);
+    let s = 1234567;
+    for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+    return b;
+  };
+  const env = (g, t0, points) => {           // points: [[time, value], …], exponential moves
+    g.gain.setValueAtTime(0.0001, t0);
+    for (const [t, v] of points) g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0001), t0 + t);
+  };
+  const noise = (oc, t0, len, type, freqs, q, points, dest) => {
+    const src = oc.createBufferSource(); src.buffer = noiseBuf(oc, len);
+    const f = oc.createBiquadFilter(); f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(freqs[0][1], t0);
+    for (const [t, hz] of freqs.slice(1)) f.frequency.exponentialRampToValueAtTime(hz, t0 + t);
+    const g = oc.createGain(); env(g, t0, points);
+    src.connect(f).connect(g).connect(dest); src.start(t0); src.stop(t0 + len);
+  };
+  const thump = (oc, t0, hzFrom, hzTo, len, peak, dest) => {
+    const o = oc.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(hzFrom, t0); o.frequency.exponentialRampToValueAtTime(hzTo, t0 + len);
+    const g = oc.createGain(); env(g, t0, [[0.004, peak], [len, 0.0001]]);
+    o.connect(g).connect(dest); o.start(t0); o.stop(t0 + len + 0.01);
+  };
+  const render = (seconds, build) => {
+    const oc = new OfflineAudioContext(1, Math.ceil(seconds * RATE), RATE);
+    build(oc, oc.destination);
+    return oc.startRendering();
+  };
+
+  const recipes = {
+    open: [0.6, (oc, out) => {
+      thump(oc, 0, 150, 95, 0.09, 0.22, out);                                           // lift
+      noise(oc, 0.01, 0.42, "bandpass", [[0, 650], [0.32, 2100]], 0.9,                    // cloth slide
+        [[0.05, 0.30], [0.20, 0.17], [0.40, 0.0001]], out);
+      noise(oc, 0.01, 0.42, "lowpass", [[0, 500], [0.32, 1100]], 0.7,                     // body of the slide
+        [[0.06, 0.12], [0.36, 0.0001]], out);
+    }],
+    close: [0.55, (oc, out) => {
+      noise(oc, 0, 0.32, "bandpass", [[0, 1900], [0.27, 650]], 0.9,                       // slide back in
+        [[0.03, 0.22], [0.16, 0.13], [0.30, 0.0001]], out);
+      thump(oc, 0.26, 120, 68, 0.13, 0.5, out);                                           // seats on the shelf
+      noise(oc, 0.26, 0.05, "lowpass", [[0, 1400], [0.04, 500]], 0.8,                     // wooden knock
+        [[0.002, 0.35], [0.04, 0.0001]], out);
+    }],
+    tick: [0.09, (oc, out) => {
+      noise(oc, 0, 0.04, "bandpass", [[0, 2900], [0.03, 2200]], 1.6,                     // cardboard tap
+        [[0.001, 0.42], [0.028, 0.0001]], out);
+      thump(oc, 0, 230, 160, 0.05, 0.22, out);                                            // tiny body
+    }],
+    page: [0.5, (oc, out) => {
+      noise(oc, 0, 0.48, "bandpass", [[0, 380], [0.18, 1500], [0.44, 520]], 1.1,         // air whoosh
+        [[0.17, 0.2], [0.44, 0.0001]], out);
+    }],
+  };
+  const ready = Promise.all(Object.entries(recipes).map(([n, [s, build]]) =>
+    render(s, build).then(b => { buffers[n] = b; }))).catch(() => {});
+
+  const unlock = () => {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.7; master.connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+  };
+  addEventListener("pointerdown", unlock, { capture: true, passive: true });
+  addEventListener("keydown", unlock, { capture: true });
+
+  const play = (name, { volume = 1, rate = 1 } = {}) => {
+    if (!on || !ctx || ctx.state !== "running" || !buffers[name]) return;
+    if (name === "tick") {                                   // no machine-gun ticks when sweeping fast
+      const now = performance.now();
+      if (now - lastTick < 45) return;
+      lastTick = now;
+    }
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buffers[name];
+    src.playbackRate.value = rate * (0.97 + Math.random() * 0.06);   // never the exact same sound twice
+    g.gain.value = volume;
+    src.connect(g).connect(master); src.start();
+  };
+  return {
+    ready, play,
+    get on() { return on; },
+    set on(v) { on = !!v; try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {} },
+  };
+})();
+// each spine gets its own pitch: thick/tall books sound a little lower
+const tickRate = i => 1 + (((i * 37) % 9) - 4) * 0.018;
+
 /* ---------- DOM (works without WebGL) ---------- */
 const markSVG = `<svg class="shelf-spine-g" viewBox="0 0 16 18"><path d="${MARK}"/></svg>`;
 const links = BOOKS.map((b, i) => {
@@ -422,6 +538,7 @@ function syncLabel() {
 function closeBook() {
   const was = selected >= 0 ? selected : pending;
   if (was < 0) return;
+  if (selected >= 0) sfx.play("close");          // only a book that actually came out goes back with a sound
   selected = pending = followIndex = -1;
   links.forEach(a => a.setAttribute("aria-expanded", "false"));
   announce.textContent = "أُعيد الكتاب إلى الرف.";
@@ -429,8 +546,16 @@ function closeBook() {
 }
 const page = dir => {
   followIndex = -1;
+  sfx.play("page", { volume: 0.6, rate: dir > 0 ? 1.04 : 0.96 });
   wrap.scrollBy({ left: dir * wrap.clientWidth * 0.72, behavior: reduce.matches ? "auto" : "smooth" });
 };
+const soundBtn = root.querySelector("[data-shelf-sound]");
+const syncSoundBtn = () => soundBtn.setAttribute("aria-pressed", String(sfx.on));
+syncSoundBtn();
+soundBtn.addEventListener("click", () => {
+  sfx.on = !sfx.on; syncSoundBtn();
+  sfx.play("tick", { volume: 0.35 });            // turning sound on confirms itself
+});
 prevBtn.addEventListener("click", () => page(1));
 nextBtn.addEventListener("click", () => page(-1));
 label.ret.addEventListener("click", () => { const i = selected; closeBook(); if (i >= 0) links[i].focus({ preventScroll: true }); });
@@ -458,6 +583,7 @@ links.forEach((a, i) => {
             : e.key === "Home" ? 0 : e.key === "End" ? links.length - 1 : -1;
     if (j < 0) return;
     e.preventDefault();
+    if (j !== i && selected !== j) sfx.play("tick", { volume: 0.3, rate: tickRate(j) });
     links[j].focus({ preventScroll: true });
     links[j].scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce.matches ? "auto" : "smooth" });
   });
@@ -788,6 +914,8 @@ async function mount() {
     entries[i].prepare().then(() => {
       links[i].removeAttribute("aria-busy");
       if (pending !== i) return;
+      if (selected >= 0 && selected !== i) sfx.play("close", { volume: 0.7 });   // the previous book goes back
+      sfx.play("open");
       selected = i; followIndex = i; followTarget = wrap.scrollLeft;
       links.forEach((a, j) => a.setAttribute("aria-expanded", String(j === i)));
       announce.textContent = `${BOOKS[i].title}، معروض الآن. اختره مرة أخرى لقراءة المقال.`;
@@ -825,6 +953,7 @@ async function mount() {
     const i = pick(sl);
     if (i === hovered) return;
     hovered = i;
+    if (i >= 0 && i !== selected) sfx.play("tick", { volume: 0.25, rate: tickRate(i) });
     wrap.style.cursor = i >= 0 ? "pointer" : "";
     syncLabel(); requestFrame();
   };
