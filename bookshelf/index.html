@@ -196,6 +196,24 @@ body {
   .shelf-label-meta { font-size: 12px; line-height: 18px; }
   .shelf-label-cta, .shelf-return { font-size: 12px; }
 }
+
+/* ---------- hover-style picker (design review only) ---------- */
+.hover-picker { max-width: 1120px; margin: 24px auto 48px; padding: 0 16px; }
+.hover-picker h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.hover-picker p { margin: 0 0 14px; font-size: 13px; line-height: 20px; color: var(--fg-secondary); min-height: 20px; }
+.hover-picker-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hover-picker button {
+  font: inherit; font-size: 13px; line-height: 18px; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-l2); background: transparent; color: var(--fg-primary);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.hover-picker button .n { color: var(--fg-secondary); margin-inline-end: 6px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .hover-picker button:hover { background: var(--surface-l2); } }
+.hover-picker button:active { transform: scale(.97); }
+.hover-picker button[aria-pressed="true"] { background: var(--fg-primary); border-color: var(--fg-primary); color: var(--surface-l1); }
+.hover-picker button[aria-pressed="true"] .n { color: inherit; opacity: .6; }
+.hover-picker button:focus-visible { outline: 2px solid var(--fg-secondary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .hover-picker button { transition: none; } .hover-picker button:active { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .shelf-nav, .shelf-nav:active:not(:disabled) { transform: none; }
 }
@@ -251,6 +269,12 @@ body {
       <button type="button" class="shelf-return" data-shelf-return>أعده إلى الرف</button>
     </div>
   </div>
+</section>
+
+<section class="hover-picker" aria-labelledby="hover-picker-title">
+  <h3 id="hover-picker-title">حركة التمرير فوق الكتاب</h3>
+  <p data-hover-note></p>
+  <ul class="hover-picker-list" data-hover-list></ul>
 </section>
 
 <script type="module">
@@ -317,6 +341,29 @@ const MAX_TURN_SCALE = 1.2;   // open book grows up to ×1.2
 const OPEN_LIFT = 12;         // px
 const OPEN_DEPTH = 72;        // px toward the camera when open
 const HOVER_TILT = 0.21;      // rad, top tips toward the viewer on hover
+/* Hover styles to compare (picker at the bottom of the page). Each is a pose the hovered book
+   eases into: tilt = top tips toward the viewer, yaw = turns to show a sliver of cover, roll =
+   leans sideways, lift = px up, scale = grows, part = px the neighbours step aside.
+   w / zeta = the spring: speed (higher = quicker) and damping (1 = no overshoot, <1 = bounce). */
+const HOVER_STYLES = [
+  { name: "الحالي",       note: "يميل رأس الكتاب نحوك ١٢°. الحركة الأصلية للمقارنة.",                         tilt: HOVER_TILT, w: 10 },
+  { name: "ميل هادئ",     note: "ميل خفيف ٥° وسريع. للمرور السريع على رف طويل دون إزعاج.",                    tilt: 0.09, w: 16 },
+  { name: "سحب للأعلى",   note: "يرتفع الكتاب ١٤px كأنك تسحبه من الرف. بلا ميل.",                              lift: 14, w: 13 },
+  { name: "لمحة الغلاف",  note: "يلتفت الكتاب قليلًا فيظهر طرف غلافه. للاكتشاف قبل النقر.",                    yaw: 0.34, w: 11 },
+  { name: "ميل ورفع",     note: "ميل ٦° مع ارتفاع ٦px. أوضح من الميل وحده وأهدأ من السحب.",                     tilt: 0.1, lift: 6, w: 13 },
+  { name: "نابض",         note: "ميل ٨° بنابض فيه ارتداد خفيف. مرح وحيّ.",                                     tilt: 0.14, w: 18, zeta: 0.45 },
+  { name: "تكبير",        note: "يكبر الكتاب ٥٪ من قاعدته فيُفسح له جيرانه.",                                   scale: 0.05, w: 14 },
+  { name: "إفساح",        note: "ميل ٦° ويتنحّى الكتابان المجاوران ٨px. يعزل الكتاب المختار.",                  tilt: 0.1, part: 8, w: 13 },
+  { name: "اتكاء",        note: "يتكئ الكتاب جانبًا ٤° على جاره، كما تتكئ الكتب على الرف.",                     roll: 0.07, w: 12 },
+  { name: "ثابت",         note: "بلا حركة: يظهر العنوان ويتغير المؤشر فقط. للمقارنة وللهدوء التام.",            w: 10 },
+].map(s => ({ tilt: 0, yaw: 0, roll: 0, lift: 0, scale: 0, part: 0, zeta: 1, ...s }));
+const HOVER_KEY = "thmanyah-shelf-hover";
+let hoverStyle = (() => {
+  const q = parseInt(new URLSearchParams(location.search).get("hover"), 10);
+  if (q >= 1 && q <= HOVER_STYLES.length) return q - 1;
+  try { const v = parseInt(localStorage.getItem(HOVER_KEY), 10); if (v >= 0 && v < HOVER_STYLES.length) return v; } catch {}
+  return 0;
+})();
 const OPEN_TILT = 0.066;      // rad
 const OPEN_TURN = 0.27;       // rad, how far the open book stays turned
 const GAP = 14, GAP_OPEN = 10, FLOOR = 24;
@@ -523,6 +570,24 @@ const page = dir => {
   sfx.play("page", { volume: 0.3, rate: dir > 0 ? 1.04 : 0.96 });
   wrap.scrollBy({ left: dir * wrap.clientWidth * 0.72, behavior: reduce.matches ? "auto" : "smooth" });
 };
+
+/* hover-style picker: number keys aren't used, so it's buttons only; ?hover=N links to a style */
+const hoverList = document.querySelector("[data-hover-list]"), hoverNote = document.querySelector("[data-hover-note]");
+let onHoverStyle = () => {};
+const syncHoverPicker = () => {
+  hoverList.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === hoverStyle)));
+  hoverNote.textContent = HOVER_STYLES[hoverStyle].note;
+};
+hoverList.innerHTML = HOVER_STYLES.map((h, k) =>
+  `<li><button type="button" data-k="${k}"><span class="n">${(k + 1).toLocaleString("ar")}</span>${h.name}</button></li>`).join("");
+hoverList.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  hoverStyle = +b.dataset.k;
+  try { localStorage.setItem(HOVER_KEY, String(hoverStyle)); } catch {}
+  const u = new URL(location.href); u.searchParams.set("hover", hoverStyle + 1); history.replaceState(null, "", u);
+  syncHoverPicker(); onHoverStyle(); requestFrame();
+});
+syncHoverPicker();
 const soundBtn = root.querySelector("[data-shelf-sound]");
 const syncSoundBtn = () => soundBtn.setAttribute("aria-pressed", String(sfx.on));
 syncSoundBtn();
@@ -785,6 +850,19 @@ function bounds(pts, m) {
 }
 
 /* critically damped spring toward target (ω = 10) */
+// Damped spring with adjustable damping (zeta < 1 overshoots). Sub-stepped for stability.
+function springZ(s, target, dt, w, zeta, snap) {
+  if (zeta >= 1 && w === 10) return spring(s, target, dt, snap);
+  if (snap) { s.value = target; s.velocity = 0; return false; }
+  const n = Math.ceil(dt / 0.004), h = dt / n;
+  for (let k = 0; k < n; k++) {
+    s.velocity += (-w * w * (s.value - target) - 2 * zeta * w * s.velocity) * h;
+    s.value += s.velocity * h;
+  }
+  if (zeta >= 1 && (s.value < 0 || s.value > 1)) { s.value = Math.max(0, Math.min(1, s.value)); s.velocity = 0; }
+  if (Math.abs(s.value - target) < 1e-4 && Math.abs(s.velocity) < 1e-3) { s.value = target; s.velocity = 0; return false; }
+  return true;
+}
 function spring(s, target, dt, snap) {
   if (snap) { s.value = target; s.velocity = 0; return false; }
   const w = 10, x = s.value - target, e = Math.exp(-w * dt), c = s.velocity + w * x;
@@ -962,24 +1040,27 @@ async function mount() {
     for (let j = n - 1; j >= 0; j--) {
       const a = entries[j];
       moving = spring(a.open, selected === j ? 1 : 0, dt, reduce.matches) || moving;
-      moving = spring(a.hover, (hovered === j || kbFocus === j) && selected !== j ? 1 : 0, dt, reduce.matches) || moving;
+      const hs = HOVER_STYLES[hoverStyle];
+      moving = springZ(a.hover, (hovered === j || kbFocus === j) && selected !== j ? 1 : 0, dt, hs.w, hs.zeta, reduce.matches) || moving;
       const t = a.open.value, hv = reduce.matches ? 0 : a.hover.value;
+      const he = hv * (1 - t);                     // hover amount, faded out as the book opens
       const turn = Math.max(1, Math.min(MAX_TURN_SCALE, (W - 64) / a.maxTurnWidth));
-      const tilt = hv * (1 - t) * HOVER_TILT;
+      const tilt = he * hs.tilt, yaw = he * hs.yaw, roll = he * hs.roll;
       const g = a.group;
-      const scale = a.baseScale * (1 + (turn - 1) * t);
-      const poseKey = `${scale}|${tilt}|${t}`;
+      const scale = a.baseScale * (1 + (turn - 1) * t) * (1 + he * hs.scale);
+      const poseKey = `${scale}|${tilt}|${yaw}|${roll}|${t}`;
       if (poseKey !== a.poseKey) {                 // only re-project books whose pose changed
         g.position.set(0, 0, 0);
         g.scale.setScalar(scale);
-        g.rotation.set(tilt + t * OPEN_TILT, -(Math.PI / 2 + (OPEN_TURN - Math.PI / 2) * t), 0);
+        g.rotation.set(tilt + t * OPEN_TILT, -(Math.PI / 2 + (OPEN_TURN - Math.PI / 2) * t) + yaw, roll);
         g.updateMatrix();
         a.bx = bounds(a.silhouette, g.matrix);
         a.poseKey = poseKey;
       }
       const bx = a.bx;
-      const lift = t * OPEN_LIFT, z = t * OPEN_DEPTH + a.hUnits * scale / 2 * Math.sin(tilt);
-      if (prev) o += gapNow + GAP_OPEN * Math.max(t, prev.open.value);
+      const lift = t * OPEN_LIFT + he * hs.lift, z = t * OPEN_DEPTH + a.hUnits * scale / 2 * Math.sin(tilt);
+      if (prev) o += gapNow + GAP_OPEN * Math.max(t, prev.open.value) + hs.part * Math.max(he, prev.he);
+      a.he = he;
       const bottom = FLOOR + lift;
       a.left = o; a.right = o + bx.width; a.top = bottom + bx.height;
       g.position.set(o - bx.left, bottom - bx.bottom, z);
@@ -1037,6 +1118,15 @@ async function mount() {
   viewport.append(cv);
   root.dataset.gl = "1";
   glReady = true;
+  // a style that turns the book shows its cover: build covers ahead, one per idle slot
+  onHoverStyle = () => {
+    entries.forEach(a => { a.poseKey = ""; });
+    if (!HOVER_STYLES[hoverStyle].yaw) return;
+    const todo = entries.filter(a => !a.warm);
+    const next = () => { const a = todo.shift(); if (!a) return; a.warm = true; a.prepare().then(() => idleCall(next, { timeout: 600 })); };
+    idleCall(next, { timeout: 600 });
+  };
+  onHoverStyle();
   links.forEach(a => a.setAttribute("aria-expanded", "false"));
   resize();
   cancelAnimationFrame(raf); raf = 0; frame(performance.now());
