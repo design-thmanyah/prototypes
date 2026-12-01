@@ -987,22 +987,30 @@ async function mount() {
       const lift = t * OPEN_LIFT, z = t * OPEN_DEPTH;
       if (prev) o += gapNow + GAP_OPEN * Math.max(t, prev.open.value);
       const bottom = FLOOR + lift;
-      a.left = o; a.right = o + bx.width; a.top = bottom + bx.height;
-      g.position.set(o - bx.left, bottom - bx.bottom, z);
+      a.left = o; a.right = o + bx.width; a.top = bottom + bx.height; a.lift = lift; a.z = z;
+      o = a.right; prev = a;
+    }
+    // When the books don't fill the shelf, push them to its right edge (the start of an RTL shelf).
+    const tail = Math.max(...entries.map(a => FLOOR + a.open.value * 12));
+    const shift = Math.max(0, W - (o + tail));
+    o += shift;
+    for (let j = n - 1; j >= 0; j--) {
+      const a = entries[j], g = a.group, bx = a.bx, t = a.open.value, lift = a.lift;
+      a.left += shift; a.right += shift;
+      const x = a.left, bottom = FLOOR + lift;
+      g.position.set(x - bx.left, bottom - bx.bottom, a.z);
       g.updateMatrix();
       const li = items[j], css = a.css ??= {};
       const put = (k, v) => { if (css[k] !== v) { li.style[k] = v; css[k] = v; } };
-      put("transform", `translateX(${o.toFixed(2)}px)`);
+      put("transform", `translateX(${x.toFixed(2)}px)`);
       put("width", `${bx.width.toFixed(2)}px`);
       put("height", `${bx.height.toFixed(2)}px`);
       put("bottom", `${lift.toFixed(2)}px`);
       const state = selected === j ? (t === 1 ? "opened" : "open") : t > 0 ? "closing" : "rest";
       if (li.dataset.state !== state) li.dataset.state = state;
-      a.shadow.position.set(o + bx.width / 2, FLOOR - 1, -400);
+      a.shadow.position.set(x + bx.width / 2, FLOOR - 1, -400);
       a.shadow.scale.set(bx.width + 18 + t * 12, 10 + t * 8, 1);
-      o = a.right; prev = a;
     }
-    const tail = Math.max(...entries.map(a => FLOOR + a.open.value * 12));
     const rowW = Math.max(W, o + tail);
     if (rowW !== lastRowW) { row.style.width = `${rowW}px`; lastRowW = rowW; }
     const maxSL = Math.max(0, rowW - W);        // = scrollWidth - clientWidth, without reading it
