@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زجاج ثمانية المصنفر</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  .panel { position: fixed; inset-block-end: 24px; inset-inline: 0; margin-inline: auto; width: min(360px, calc(100vw - 32px));
+    padding: 14px 18px; border-radius: 16px; background: rgba(8, 20, 14, .72); backdrop-filter: blur(16px);
+    border: 1px solid rgba(120, 255, 170, .12); color: #d9f5e4; font: 14px/1.2 "Thmanyah Sans", system-ui, sans-serif;
+    display: grid; gap: 12px; box-sizing: border-box; }
+  .row { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 12px; }
+  #play { justify-self: center; font: inherit; color: #04130b; background: #3fdc84; border: 0; border-radius: 999px;
+    padding: 8px 18px; cursor: pointer; transition: transform .12s ease-out; }
+  #play:active { transform: scale(.96); }
+  .ends { display: flex; justify-content: space-between; margin: -6px 0 0; padding-inline: 76px 52px; font-size: 11px; color: #6fa888; }
+  .row output { font-variant-numeric: tabular-nums; text-align: end; color: #8fd8ad; direction: ltr; }
+  input[type=range] { width: 100%; accent-color: #3fdc84; }   /* fills right-to-left, like the page */
+  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Regular.otf"); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="panel">
+  <label class="row"><span>السماكة</span><input id="thick" type="range" min="0.2" max="1.6" step="0.01" value="0.8"><output id="thick-v"></output></label>
+  <label class="row"><span>الصنفرة</span><input id="frost" type="range" min="0" max="100" step="1" value="15" aria-valuetext="0 شفاف، 100 مصنفر"><output id="frost-v"></output></label>
+  <div class="ends"><span>شفاف</span><span>مصنفر</span></div>
+  <button id="play" type="button">أعد الحركة</button>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+// ── Renderer ────────────────────────────────────────────────────────────────
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camera.position.set(0, 0, 7.6);
+
+// ── Background: deep green glow top-left falling off to black ─────────────
+function makeBackground() {
+  const w = 1024, h = 1024;
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, w, h);
+  const rg = g.createRadialGradient(w * 0.12, h * 0.2, 0, w * 0.12, h * 0.2, w * 1.05);
+  rg.addColorStop(0.0, "#0e3a22");
+  rg.addColorStop(0.35, "#082616");
+  rg.addColorStop(0.7, "#02100a");
+  rg.addColorStop(1.0, "#000000");
+  g.fillStyle = rg;
+  g.fillRect(0, 0, w, h);
+  // light grain so the gradient doesn't band
+  const img = g.getImageData(0, 0, w, h);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 3;
+    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+scene.background = makeBackground();
+
+// ── Environment (reflections) ────────────────────────────────────────────────
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+// ── Lights ───────────────────────────────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0x0b2a18, 0.2));
+const key = new THREE.DirectionalLight(0xbfffd6, 2.4);   // soft cool-green key, upper left
+key.position.set(-4, 5, 4);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x3dff8a, 2.2);  // green bounce from lower left — lights the side walls
+fill.position.set(-5, -3, 2);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0x9affc2, 1.6);   // rim from behind right
+rim.position.set(5, 2, -4);
+scene.add(rim);
+
+// ── The glass: built from badge.svg ─────────────────────────────────────────
+// badge.svg is the TDS «Subscription, Brand» icon exported from Figma, untouched.
+// Path 1 is the badge outline, path 3 the ٨. Everything below comes from those paths.
+const badgeSvg = new SVGLoader().parse(await (await fetch("badge.svg")).text());
+const [outlinePath, , iconPath] = badgeSvg.paths;
+const SIZE = 2.5;                          // badge width in scene units
+const outlineShape = SVGLoader.createShapes(outlinePath)[0];
+const N = 1440;
+const raw = outlineShape.getSpacedPoints(N).slice(0, N);   // even spacing along the outline
+let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+for (const p of raw) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
+const CX = (minX + maxX) / 2, CY = (minY + maxY) / 2;
+const U = SIZE / (maxX - minX);            // svg unit → scene unit, same on both axes
+// svg → scene: centre it, scale uniformly, flip y (svg y points down)
+const toScene = (x, y) => [(x - CX) * U, -(y - CY) * U];
+let outline = raw.map((p) => toScene(p.x, p.y));
+// make it counter-clockwise so (dy, -dx) is the outward normal
+let area = 0;
+for (let i = 0; i < N; i++) { const [x0, y0] = outline[i], [x1, y1] = outline[(i + 1) % N]; area += x0 * y1 - x1 * y0; }
+if (area < 0) outline.reverse();
+const normals = outline.map((_, i) => {
+  // tangent over a few neighbours so the normals stay smooth along the curves
+  const [xa, ya] = outline[(i - 2 + N) % N], [xb, yb] = outline[(i + 2) % N];
+  const dx = xb - xa, dy = yb - ya, l = Math.hypot(dx, dy) || 1;
+  return [dy / l, -dx / l];
+});
+// one ring of the outline pulled in by `inset`; rings share indices, so they line up
+function ring(inset) {
+  return outline.map(([x, y], i) => ({ x: x - normals[i][0] * inset, y: y - normals[i][1] * inset, nx: normals[i][0], ny: normals[i][1] }));
+}
+
+// Cross-section of the badge, (inset from the outline, height). Every corner is a
+// small 45° chamfer: crisp edges that still catch a thin line of light.
+let H = 0.8;             // total thickness — the slider changes it
+const RIM = (19.6564 - 18.5654) * U;   // rim width, from path 2 in badge.svg (1.09 svg units)
+const RECESS = 0.07;     // how far the face sits below the rim
+const CH = 0.02;         // chamfer
+const profile = (H) => [
+  [CH, 0], [0, CH], [0, H - CH], [CH, H], [RIM - CH, H], [RIM, H - CH], [RIM, H - RECESS],
+];
+// the outline rings don't depend on thickness, so they're traced once and reused
+const ringCache = new Map();
+const ringAt = (inset) => ringCache.get(inset) ?? (ringCache.set(inset, ring(inset)), ringCache.get(inset));
+function buildBadge(H) {
+  const PROFILE = profile(H);
+  const pos = [], nor = [], idx = [];
+  const tri = (a, b, c, n) => {
+    // keep the winding consistent with the intended normal (DoubleSide relies on it)
+    const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2];
+    const ux = pos[b * 3] - ax, uy = pos[b * 3 + 1] - ay, uz = pos[b * 3 + 2] - az;
+    const vx = pos[c * 3] - ax, vy = pos[c * 3 + 1] - ay, vz = pos[c * 3 + 2] - az;
+    const d = (uy * vz - uz * vy) * n.x + (uz * vx - ux * vz) * n.y + (ux * vy - uy * vx) * n.z;
+    d >= 0 ? idx.push(a, b, c) : idx.push(a, c, b);
+  };
+  // side bands: smooth around the outline, hard at every chamfer line
+  for (let s = 0; s < PROFILE.length - 1; s++) {
+    const [ia, za] = PROFILE[s], [ib, zb] = PROFILE[s + 1];
+    const A = ringAt(ia), B = ringAt(ib);
+    let u = -(ib - ia), v = zb - za; const l = Math.hypot(u, v); u /= l; v /= l;
+    const base = pos.length / 3;
+    for (let i = 0; i < N; i++) {
+      for (const [p, z] of [[A[i], za], [B[i], zb]]) {
+        pos.push(p.x, p.y, z);
+        // profile normal (v, -u) turned around the outline's own normal
+        nor.push(p.nx * v, p.ny * v, -u);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N, a = base + i * 2, b = base + i * 2 + 1, c = base + j * 2, d = base + j * 2 + 1;
+      const n = new THREE.Vector3(nor[a * 3], nor[a * 3 + 1], nor[a * 3 + 2]);
+      tri(a, c, b, n); tri(b, c, d, n);
+    }
+  }
+  // flat caps: bottom, and the recessed face inside the rim
+  for (const [inset, z, nz] of [[PROFILE[0][0], 0, -1], [RIM, H - RECESS, 1]]) {
+    const R = ringAt(inset), base = pos.length / 3, n = new THREE.Vector3(0, 0, nz);
+    pos.push(0, 0, z); nor.push(0, 0, nz);
+    for (const p of R) { pos.push(p.x, p.y, z); nor.push(0, 0, nz); }
+    for (let i = 0; i < N; i++) tri(base, base + 1 + i, base + 1 + ((i + 1) % N), n);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
+  g.translate(0, 0, -H / 2);
+  return g;
+}
+const glassGeo = buildBadge(H);
+
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xdcfde8,
+  transmission: 1,
+  emissive: new THREE.Color(0x1fae5a),
+  emissiveIntensity: 1,
+  roughness: 0.1,           // light frost — more blur than this turns the see-through blocky
+  thickness: H,
+  ior: 1.33,
+  attenuationColor: new THREE.Color(0x2fa865),
+  attenuationDistance: 3,
+  specularIntensity: 0.6,
+  specularColor: new THREE.Color(0xd8ffe6),
+  envMapIntensity: 0.8,
+  side: THREE.DoubleSide,   // back walls render into the transmission pass, so you see the inside
+});
+// Volume glow: the glass lights up green where you look through more of it (grazing
+// angles, side walls, bevels) and stays clear where you look straight in.
+const frost = { value: 0 };   // see-through blur as a mip level: 0 = sharp, each +1 halves the resolution
+const glow = { base: { value: 0.02 }, edge: { value: 2.6 }, power: { value: 3.2 } };
+glassMat.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, { glowBase: glow.base, glowEdge: glow.edge, glowPow: glow.power, frostLod: frost });
+  sh.fragmentShader = sh.fragmentShader
+    .replace("void main() {", "uniform float glowBase, glowEdge, glowPow;\nvoid main() {")
+    // see-through blur from the Frost slider, not from surface roughness: three.js would
+    // otherwise read a lower-res mip of the scene behind, which is what looked low-res
+    .replace("float lod = log2( transmissionSamplerSize.x ) * applyIorToRoughness( roughness, ior );", "float lod = frostLod;")
+    .replace("uniform vec2 transmissionSamplerSize;", "uniform vec2 transmissionSamplerSize;\nuniform float frostLod;")
+    .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      float facing = clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0);
+      totalEmissiveRadiance *= glowBase + glowEdge * pow(1.0 - facing, glowPow);`);
+};
+const glass = new THREE.Mesh(glassGeo, glassMat);
+
+// ── The ٨ inside ─────────────────────────────────────────────────────────────
+// the badge's own ٨ (path 3), kept at its exact size and position in the badge
+const iconShapes = SVGLoader.createShapes(iconPath);
+const ICON_DEPTH = 0.08;
+const iconGeo = new THREE.ExtrudeGeometry(iconShapes, {
+  depth: ICON_DEPTH, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.06, bevelSegments: 1, curveSegments: 48,   // bevelSize is in svg units (scaled later)
+});
+// same svg → scene mapping as the outline, so the ٨ keeps its place in the badge
+iconGeo.translate(-CX, -CY, -ICON_DEPTH / 2);
+iconGeo.scale(U, -U, -1);   // two flips keep the faces pointing outward
+iconGeo.computeVertexNormals();
+const iconMat = new THREE.MeshPhysicalMaterial({
+  color: 0x2e383e,
+  roughness: 0.32,
+  metalness: 0.92,
+  clearcoat: 1,
+  clearcoatRoughness: 0.15,
+  envMapIntensity: 1.6,
+  side: THREE.DoubleSide,
+});
+const icon = new THREE.Mesh(iconGeo, iconMat);
+const placeIcon = () => { icon.position.z = H / 2 - RECESS - ICON_DEPTH / 2 - 0.05; };   // just under the face, inside the glass
+placeIcon();
+
+const model = new THREE.Group();
+model.add(icon, glass);
+scene.add(model);
+
+// Base pose, matched to the reference: top face tipped toward the camera, turned to the left.
+const BASE = new THREE.Euler(-0.1, -0.22, 0, "YXZ");   // nearly face-on, so the badge keeps its true proportions
+const pose = { x: 0, y: 0 };      // drag offset
+const target = { x: 0, y: 0 };
+let dragging = false, last = null;
+// ── Sliders ──────────────────────────────────────────────────────────────────
+function setThickness(h) {
+  H = h;
+  const old = glass.geometry;
+  glass.geometry = buildBadge(H);
+  old.dispose();
+  glassMat.thickness = H;
+  placeIcon();
+}
+const bind = (id, fmt, apply) => {
+  const input = document.getElementById(id), out = document.getElementById(id + "-v");
+  const update = () => { const v = parseFloat(input.value); out.textContent = fmt(v); apply(v); };
+  input.addEventListener("input", update);
+  update();
+};
+let pendingH = null;   // rebuild at most once per frame while dragging
+bind("thick", (v) => v.toFixed(2), (v) => { if (v !== H) pendingH = v; });
+// One frost amount drives everything that makes glass look frosted:
+// blur through it, a matte surface (wider, softer highlights) and milky scattered light.
+bind("frost", (v) => `${v}%`, (v) => {
+  const f = v / 100;
+  frost.value = f * 4.5;
+  glassMat.roughness = 0.06 + f * 0.5;
+  glow.base.value = 0.02 + f * 0.22;
+});
+
+
+canvas.addEventListener("pointerdown", (e) => { dragging = true; last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  target.y += (e.clientX - last[0]) * 0.006;
+  target.x += (e.clientY - last[1]) * 0.006;
+  last = [e.clientX, e.clientY];
+});
+const release = () => { dragging = false; };
+canvas.addEventListener("pointerup", release);
+canvas.addEventListener("pointercancel", release);
+
+// ── Resize ───────────────────────────────────────────────────────────────────
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // keep the object the same share of the frame on narrow screens
+  camera.position.z = w / h < 1 ? 7.6 / (w / h) * 0.85 : 7.6;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+resize();
+
+// ── Loop ─────────────────────────────────────────────────────────────────────
+const params = new URLSearchParams(location.search);
+const still = params.has("still");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || still;
+const clock = new THREE.Clock();
+
+// ── Entrance spin ────────────────────────────────────────────────────────────
+// Plays when the bottom sheet opens. Spec for handoff:
+//   delay      120 ms after the sheet starts to rise (the spin's fast part lands as the sheet settles)
+//   rotation   360° around the vertical axis, underdamped spring: damping ratio 0.8, natural
+//              frequency 5 rad/s (= stiffness 25, damping 8, mass 1). Half-turn at 0.30 s,
+//              peak speed ~2 turns/s, overshoots 5.5° at 1.05 s, settled (< 0.5°) by 1.65 s
+//   lean       tilts back with spin speed (up to ~9°) — reads as a coin, not a turntable
+//   scale      0.84 → 1, spring damping 0.62 at 9 rad/s: a small pop as it arrives
+//   reduced motion: no spin, appears in place
+const SPIN = { delay: 0.12, zeta: 0.8, omega: 5 };
+const POP = { zeta: 0.62, omega: 9, from: 0.84 };
+function spring(t, zeta, omega) {               // 0 → 1, underdamped (zeta < 1)
+  if (t <= 0) return 0;
+  const wd = omega * Math.sqrt(1 - zeta * zeta);
+  return 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + (zeta * omega / wd) * Math.sin(wd * t));
+}
+let spinStart = -Infinity;
+const playSpin = () => { if (!reduce) spinStart = clock.getElapsedTime() + SPIN.delay; };
+document.getElementById("play").addEventListener("click", playSpin);
+addEventListener("keydown", (ev) => { if (ev.code === "Space" && ev.target === document.body) { ev.preventDefault(); playSpin(); } });
+if (!still) playSpin();   // as if the sheet had just opened
+
+const q = new THREE.Quaternion(), qd = new THREE.Quaternion(), e = new THREE.Euler();
+function frame() {
+  if (pendingH !== null) { setThickness(pendingH); pendingH = null; }
+  const t = clock.getElapsedTime();
+  if (!dragging) { target.x *= 0.96; target.y *= 0.96; }   // ease back to the reference pose
+  pose.x += (target.x - pose.x) * 0.12;
+  pose.y += (target.y - pose.y) * 0.12;
+  const st = t - spinStart;
+  const spin = spring(st, SPIN.zeta, SPIN.omega);
+  const spinVel = (spring(st + 1 / 240, SPIN.zeta, SPIN.omega) - spin) * 240;   // turns per second
+  const pop = st > 0 ? POP.from + (1 - POP.from) * spring(st, POP.zeta, POP.omega) : (st > -SPIN.delay ? POP.from : 1);
+  model.scale.setScalar(pop);
+  // idle sway fades out for the spin and back in once it has settled
+  const settle = Math.min(Math.max((st - 1.5) / 0.8, 0), 1);
+  const sway = reduce ? 0 : (Number.isFinite(spinStart) ? settle * settle * (3 - 2 * settle) : 1);
+  q.setFromEuler(BASE);
+  e.set(pose.x + Math.sin(t * 0.5) * 0.05 * sway - Math.min(spinVel, 1) * 0.16,
+        pose.y + Math.sin(t * 0.37) * 0.09 * sway + spin * Math.PI * 2, 0, "XYZ");
+  qd.setFromEuler(e);
+  model.quaternion.copy(qd).multiply(q);
+  model.position.y = Math.sin(t * 0.8) * 0.04 * sway;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

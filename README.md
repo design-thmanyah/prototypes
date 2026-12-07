@@ -54,6 +54,7 @@ cd src/thmanyah-ui && npx vite build export-plan-stats-v2 --config export-plan-s
 
 | Prototype | Folder |
 |---|---|
+| زجاج ثمانية المصنفر (3D frosted-glass ٨ icon, drag to turn) | [`frosted-glass/`](frosted-glass/) |
 | كتب ثمانية — رف الكتب (3D bookshelf, desktop + mobile) | [`bookshelf/`](bookshelf/) |
 | أرقامك في الاشتراك · النسخة المعتمدة (CompletionCard settings entry, feature cards animated on the TDS player, manage page) | [`plan-stats-v2/`](plan-stats-v2/) |
 | أرقامك في الاشتراك (subscription page stats, plus the entry point at `entry.html`) | [`plan-stats/`](plan-stats/) |
