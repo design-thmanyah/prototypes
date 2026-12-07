@@ -1,0 +1,235 @@
+/* TDS Card (App Components › Card: Thumbnail 3974:12149, Video State
+   7030:3452, Content 3974:13051, Moment 339:19596, Show 339:33767, League
+   339:33880, Club 363:83399, Top 10 3974:13885) */
+
+@layer stageshow {
+  /* Every artwork slot: #1a1a1a, the 12% hairline, clipped */
+  .thm-art {
+    position: relative;
+    overflow: hidden;
+    background: var(--ss-raised);
+  }
+  .thm-art__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* The hairline sits over the art, not under it */
+  .thm-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+    pointer-events: none;
+  }
+
+  .thm-thumb {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--thm-corner, 24px);
+  }
+  .thm-thumb[data-dim] .thm-art__img { filter: brightness(0.6); }
+  .thm-thumb__badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    z-index: 1;
+    display: flex;
+  }
+
+  .thm-vbadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 24px;
+    padding: 6px 6px 6px 8px;
+    border-radius: var(--ss-radius-pill);
+    background: rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 0 0 0.5px var(--ss-line);
+    color: #fff;
+    font: 500 10px/12px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-vbadge[data-kind="play"] {
+    width: 20px;
+    height: 20px;
+    padding: 4px;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    box-shadow: none;
+  }
+  .thm-vbadge[data-kind="live"] {
+    gap: 4px;
+    padding: 6px 6px 6px 12px;
+    background: var(--thm-live);
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.1), 0 1px 8px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.03);
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .thm-vbadge[data-kind="upcoming"] { gap: 4px; padding-inline: 8px; }
+  .thm-vbadge__rail {
+    position: relative;
+    width: 30px;
+    height: 4px;
+    margin-inline: 4px;
+    border-radius: 99px;
+    background: var(--ss-ink-5);
+    overflow: hidden;
+  }
+  .thm-vbadge__rail > span {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    border-radius: 99px;
+    background: #fff;
+  }
+
+  .thm-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-inline: 2px;
+    font-family: var(--ss-font);
+  }
+  .thm-content__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .thm-content__title {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font: 500 16px/20px var(--ss-font);
+    color: var(--ss-text-strong);
+  }
+  .thm-content[data-compact] .thm-content__title { -webkit-line-clamp: 1; }
+  .thm-content__more { flex: none; color: var(--ss-text-strong); }
+  .thm-content__description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font: 400 14px/20px var(--ss-font);
+    color: var(--ss-text-faint);
+  }
+  .thm-content__meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    font: 400 14px/20px var(--ss-font);
+    color: var(--ss-text);
+  }
+  .thm-content__meta-item { display: inline-flex; align-items: center; gap: 4px; }
+  .thm-content__sep { color: var(--ss-text-strong); font-weight: 700; }
+
+  .thm-moment {
+    aspect-ratio: 9 / 16;
+    border-radius: var(--ss-radius-lg);
+  }
+  .thm-moment__text {
+    position: absolute;
+    inset: auto 12px 12px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .thm-moment::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 0;
+    z-index: 1;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
+  }
+  .thm-moment__views { font: 400 12px/16px var(--ss-font); }
+  .thm-moment__title { font: 500 14px/18px var(--ss-font); }
+
+  .thm-show {
+    aspect-ratio: 4 / 5;
+    border-radius: 18px;
+  }
+  .thm-show[data-web] { border-radius: 24px; }
+
+  .thm-league {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .thm-league__art {
+    aspect-ratio: 2 / 3;
+    border-radius: var(--ss-radius-lg);
+  }
+  .thm-league__caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 16px;
+    text-align: center;
+  }
+  .thm-league__name {
+    font: 500 14px/18px var(--ss-font);
+    font-feature-settings: "ss01" 1;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+  }
+  .thm-league__season { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+
+  .thm-club {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ss-font);
+  }
+  .thm-club__disc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    padding: 16px;
+    border-radius: 50%;
+    background: var(--ss-raised);
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+  }
+  .thm-club__disc > img { width: 44px; height: 44px; object-fit: contain; }
+  .thm-club[data-size="md"] .thm-club__disc { width: 112px; height: 112px; }
+  .thm-club[data-size="md"] .thm-club__disc > img { width: 80px; height: 80px; }
+  .thm-club[data-selected] .thm-club__disc { box-shadow: inset 0 0 0 2px #fff; }
+  .thm-club__name {
+    font: 500 14px/18px var(--ss-font);
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+  }
+  .thm-club[data-grid] {
+    justify-content: center;
+    gap: 24px;
+    width: 173px;
+    height: 173px;
+    border-radius: var(--ss-radius-lg);
+    background: var(--ss-raised);
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+  }
+  .thm-club[data-grid] .thm-club__disc { width: 86px; height: 86px; padding: 0; background: none; box-shadow: none; }
+  .thm-club[data-grid] .thm-club__disc > img { width: 86px; height: 86px; }
+
+  .thm-rank {
+    font: 700 110px/0.8 var(--ss-font);
+    color: rgba(255, 255, 255, 0.2);
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.6);
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+  }
+  .thm-rank[data-size="xs"] { font-size: 70px; }
+  .thm-rank[data-size="sm"] { font-size: 80px; }
+  .thm-rank[data-size="lg"] { font-size: 130px; }
+}

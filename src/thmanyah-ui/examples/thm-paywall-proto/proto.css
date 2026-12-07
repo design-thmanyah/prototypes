@@ -1,0 +1,33 @@
+/* What the prototype adds to thm-paywall's look: only what a real viewer
+   touches that the film never needed */
+
+/* The play/pause control in the player's bar, a real button */
+.pwp-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px;
+  border-radius: 50%;
+}
+
+/* A paused player dims its pitch, so the tap reads at a glance */
+.pwp-player[data-paused] .pwp-pitch {
+  filter: brightness(0.6);
+  transition: filter 0.2s ease;
+}
+
+/* The grabber is a real handle: a larger hit area than its 4px bar */
+.pwp-grabber {
+  position: relative;
+}
+.pwp-grabber::after {
+  content: '';
+  position: absolute;
+  inset: -12px -24px;
+}
+
+/* A plan card answers a press */
+.pwp-plan:active {
+  transform: scale(0.99);
+}

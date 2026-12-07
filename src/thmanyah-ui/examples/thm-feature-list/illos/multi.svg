@@ -1,0 +1,11 @@
+<svg viewBox="0 22.5 120 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Two in one: one screen, a main match and a smaller one (illos-src/gen.mjs) -->
+<defs>
+  <g id="s0"><rect x="15" y="31" width="90" height="58" rx="6"/></g>
+</defs>
+<g transform="translate(60 60) rotate(-6) scale(1) translate(-60 -60)" stroke-linejoin="round" stroke-linecap="round">
+  <g fill="#AFE4B6" stroke="#AFE4B6" stroke-width="0.6"><use href="#s0" transform="translate(-0.33 0.60)"/><use href="#s0" transform="translate(-0.67 1.20)"/><use href="#s0" transform="translate(-1.00 1.80)"/><use href="#s0" transform="translate(-1.33 2.40)"/><use href="#s0" transform="translate(-1.67 3.00)"/><use href="#s0" transform="translate(-2.00 3.60)"/></g><use href="#s0" transform="translate(-2 3.6)" fill="#AFE4B6" stroke="black" stroke-width="0.6"/><use href="#s0" fill="#00BC6D" stroke="black" stroke-width="0.6"/>
+  <rect x="44" y="35" width="57" height="50" rx="2.5" fill="white" stroke="black" stroke-width="0.6"/><path d="M72.5 35.8 L72.5 84.2" stroke="#00BC6D" stroke-width="1.8" fill="none"/><circle cx="72.5" cy="60" r="10" stroke="#00BC6D" stroke-width="1.8" fill="none"/>
+  <rect x="19" y="61" width="22" height="15" rx="2.5" fill="white" stroke="black" stroke-width="0.6"/><path d="M30 61.8 L30 75.2" stroke="#00BC6D" stroke-width="1.8" fill="none"/><circle cx="30" cy="68.5" r="3" stroke="#00BC6D" stroke-width="1.8" fill="none"/>
+</g>
+</svg>

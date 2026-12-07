@@ -1,0 +1,61 @@
+/* TDS Mobile Highlighted Section (3:33751) and its mini standings */
+
+@layer stageshow {
+  .thm-m-hsec {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 16px;
+    padding-bottom: 16px;
+    color: #fff;
+    font-family: var(--ss-font);
+  }
+  .thm-m-hsec__art { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--ss-raised); }
+  .thm-m-hsec__art > img { width: 100%; height: 100%; object-fit: cover; }
+  .thm-m-hsec__art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.6) 40%, #000 72%); }
+  .thm-m-hsec__title { padding-inline: 16px; font: 700 24px/28px var(--ss-font); font-feature-settings: "ss01"; }
+  .thm-m-hsec__body { display: flex; flex-direction: column; }
+
+  .thm-m-table { display: flex; flex-direction: column; padding-inline: 16px; font-family: var(--ss-font); }
+  .thm-m-table__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px 1fr 32px 56px 34px 34px;
+    align-items: center;
+    height: 36px;
+    font: 400 14px/20px var(--ss-font);
+    text-align: center;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+  }
+  .thm-m-table__row[data-head] { height: 28px; font-size: 12px; line-height: 16px; color: var(--ss-text-faint); }
+  .thm-m-table__row[data-tap]:active { background: var(--ss-ink-1); }
+  .thm-m-table__row[data-on]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -8px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 2px;
+    background: #00bc6d;
+  }
+  .thm-m-table__rank { position: relative; }
+  .thm-m-table__rank[data-up]::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    margin-left: -3px;
+    border: 3px solid transparent;
+    border-top: 0;
+    border-bottom: 4px solid #00bc6d;
+  }
+  .thm-m-table__team { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: start; }
+  .thm-m-table__team > img { width: 16px; height: 16px; object-fit: contain; flex: none; }
+  .thm-m-table__name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thm-m-table__form { flex: none; height: 18px; padding-inline: 6px; border-radius: 9px; background: var(--ss-ink-2); font: 500 11px/18px var(--ss-font); color: var(--ss-text); }
+  .thm-m-table__pts { font-weight: 700; }
+}

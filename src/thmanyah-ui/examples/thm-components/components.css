@@ -1,0 +1,96 @@
+/* A specimen sheet: tiles in two columns, one TDS part (or family) each.
+   A catalog, not a composition to copy. */
+.tds-grid {
+  position: absolute;
+  inset: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 16px;
+}
+.tds-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--ss-raised);
+  box-shadow: var(--ss-shadow-card);
+}
+.tds-tile[data-wide] { grid-column: 1 / -1; }
+.tds-label {
+  font: 500 12px/16px var(--ss-font);
+  color: var(--ss-text-faint);
+}
+.tds-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tds-tile[data-pair] .tds-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.tds-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tds-row--end { align-items: flex-end; }
+.tds-top {
+  display: inline-flex;
+  align-items: flex-end;
+}
+.tds-top .thm-rank { margin-inline-end: -14px; position: relative; z-index: 1; }
+.tds-faint { color: var(--ss-text-faint); }
+.tds-video {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  height: 300px;
+  padding: 24px 32px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.1) 30%, rgba(0, 0, 0, 0.1) 60%, rgba(0, 0, 0, 0.8)), #13261b;
+}
+.tds-video--short { height: auto; justify-content: flex-end; }
+.tds-tile .thm-match[data-size="tablet"] { align-self: center; }
+.tds-toasts .ss-toast { position: static; opacity: 1; transform: none; }
+.tds-logo {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  font: 700 11px/16px var(--ss-font);
+}
+.tds-stack { display: flex; flex-direction: column; gap: 8px; }
+.tds-note { font: 400 12px/16px var(--ss-font); }
+.tds-row--center { justify-content: center; }
+.tds-results { display: flex; flex-wrap: wrap; gap: 8px; }
+.tds-result {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ss-ink-1);
+  color: var(--ss-text-strong);
+  font: 500 13px/18px var(--ss-font);
+}
+/* The prototype's own toast, portaled to the page: the TDS white pill */
+.tds-toast-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 1000;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font: 400 14px/20px "Thmanyah Sans", system-ui, sans-serif;
+  direction: rtl;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: none;
+}
+.tds-toast-dock[data-show] { opacity: 1; transform: translate(-50%, 0); }

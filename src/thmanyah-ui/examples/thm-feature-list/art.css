@@ -1,0 +1,129 @@
+/* The feature art (art.tsx). A 224 × 140 canvas drawn at half size: every
+   value below is in canvas pixels. The materials are three: the match (grass,
+   stand, light), the house glass (TDS Liquid Glass: 44,44,46 at 55%, a 20
+   blur, a 12% hairline) and the player's own parts. */
+
+.tfa { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #0b0b0c; }
+.tfa-canvas { position: absolute; top: 0; left: 0; width: 224px; height: 140px; overflow: hidden; transform: scale(var(--tfa-s, 0.5)); transform-origin: 0 0; }
+
+/* ——— The match ——— */
+.tfa-pitch { position: absolute; inset: 0; overflow: hidden; background: #2b5f31; }
+/* The main camera: the grass runs away to the stand, its mowing stripes
+   closing in with the distance */
+.tfa-plane { position: absolute; left: 50%; top: 28%; width: 150%; height: 95%; background: repeating-linear-gradient(90deg, #2f6a35 0 5%, #377a3d 5% 10%); transform: translateX(-50%) perspective(70px) rotateX(48deg); transform-origin: 50% 0; }
+.tfa-lines { position: absolute; inset: 3% 6% 0; width: 88%; height: 97%; opacity: 0.55; }
+.tfa-stand { position: absolute; inset: 0 0 auto; z-index: 1; height: 29%; background: linear-gradient(#07090b, #14181c); }
+/* The crowd: two offset dot screens, thinning toward the roof */
+.tfa-stand::before { content: ""; position: absolute; inset: 0 0 7px; background-image: radial-gradient(rgba(255, 255, 255, 0.24) 0.8px, transparent 1.3px), radial-gradient(rgba(255, 255, 255, 0.12) 0.8px, transparent 1.3px); background-size: 5px 4px, 6px 5px; background-position: 0 0, 2px 2px; -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
+/* The boards along the touchline */
+.tfa-boards { position: absolute; inset: auto 0 0; height: 6px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.5) 0 2px, rgba(255, 255, 255, 0.14) 2px 30px, rgba(255, 255, 255, 0.06) 30px 34px); }
+/* The tactical camera: straight down, the whole pitch in frame */
+.tfa-pitch[data-cam="top"] .tfa-plane { inset: -6%; top: -6%; left: -6%; width: 112%; height: 112%; background: repeating-linear-gradient(90deg, #2f6a35 0 10%, #377a3d 10% 20%); transform: none; }
+.tfa-pitch[data-cam="top"] .tfa-lines { inset: 12% 9%; width: 82%; height: 76%; }
+
+/* Players: a shirt and a shadow from the main camera, a disc from above */
+.tfa-player { position: absolute; z-index: 2; width: 4px; height: 8px; border-radius: 2px 2px 1px 1px; translate: -50% -100%; scale: var(--d, 1); transform-origin: 50% 100%; animation: tfa-drift 5s ease-in-out infinite alternate; }
+.tfa-player::after { content: ""; position: absolute; left: 50%; bottom: -2px; width: 8px; height: 3px; border-radius: 50%; background: rgba(0, 0, 0, 0.35); translate: -50% 0; z-index: -1; }
+.tfa-player[data-kit="home"] { background: linear-gradient(#fff 60%, #c9ccd2 60%); }
+.tfa-player[data-kit="away"] { background: linear-gradient(#24356b 60%, #121a33 60%); }
+.tfa-player:nth-child(2n) { animation-duration: 6.5s; animation-direction: alternate-reverse; }
+.tfa-player:nth-child(3n) { animation-duration: 4.2s; }
+.tfa-pitch[data-cam="top"] .tfa-player { scale: 1; width: 6px; height: 6px; border-radius: 50%; translate: -50% -50%; box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.4); }
+.tfa-pitch[data-cam="top"] .tfa-player::after { display: none; }
+.tfa-pitch[data-cam="top"] .tfa-player[data-kit="home"] { background: #fff; }
+.tfa-pitch[data-cam="top"] .tfa-player[data-kit="away"] { background: #24356b; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.tfa-ball { position: absolute; z-index: 2; width: 3.5px; height: 3.5px; border-radius: 50%; background: #fff; box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.3); translate: -50% -50%; animation: tfa-roll 3.4s ease-in-out infinite alternate; }
+/* The floodlit air: light from above, the frame's edges falling off */
+.tfa-air { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(120% 80% at 50% 10%, rgba(255, 255, 255, 0.1), transparent 60%), radial-gradient(140% 120% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.45)); }
+
+/* ——— The house glass and the player's parts ——— */
+.tfa-glass { position: absolute; z-index: 5; background: rgba(44, 44, 46, 0.55); -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(0, 0, 0, 0.35); color: #fff; }
+.tfa-chip { position: absolute; z-index: 5; display: grid; place-items: center; }
+.tfa-scrim { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.tfa-scrim[data-side="start"] { background: linear-gradient(270deg, rgba(0, 0, 0, 0.55), transparent 75%); }
+.tfa-scrim[data-side="bottom"] { background: linear-gradient(transparent 35%, rgba(0, 0, 0, 0.72)); }
+/* The quality badge, as the house draws it: an outline, not a fill */
+.tfa-badge { display: grid; place-items: center; height: 26px; padding: 0 7px; border-radius: 6px; box-shadow: inset 0 0 0 2px #fff; font: 700 17px/1 var(--ss-font); color: #fff; letter-spacing: 0.02em; }
+/* The HDR tag, selected: white with black type */
+.tfa-tag { display: grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #fff; font: 700 16px/1 var(--ss-font); color: #000; letter-spacing: 0.02em; }
+/* The rail runs left to right, as every Thmanyah player does */
+.tfa-rail { position: absolute; inset: auto 16px 18px; z-index: 5; height: 44px; }
+.tfa-rail__track { position: absolute; inset: auto 0 0; height: 5px; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }
+.tfa-rail__fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: #fff; }
+.tfa-rail__fill::after { content: ""; position: absolute; top: 50%; right: -6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; translate: 0 -50%; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+
+/* ——— 4K ——— */
+.tfa-k4__low { position: absolute; inset: 0; z-index: 4; clip-path: inset(0 55% 0 0); animation: tfa-k4-clip 6s ease-in-out infinite; }
+.tfa-k4__low > .tfa-pitch { filter: blur(2.4px) saturate(0.8) brightness(0.92); transform: scale(1.04); }
+.tfa-k4__grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.22) 1px, transparent 1px); background-size: 8px 8px; }
+.tfa-seam { position: absolute; top: 0; bottom: 0; left: 45%; z-index: 5; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, 0.4); animation: tfa-k4-seam 6s ease-in-out infinite; }
+.tfa-seam > i { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; border-radius: 50%; background: #fff; translate: -50% -50%; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+.tfa-seam > i::before, .tfa-seam > i::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; border: 3px solid transparent; translate: 0 -50%; }
+.tfa-seam > i::before { left: 1px; border-right-color: #000; }
+.tfa-seam > i::after { right: 1px; border-left-color: #000; }
+.tfa-k4__badge { top: 12px; right: 12px; padding: 5px; border-radius: 10px; }
+.tfa-k4__badge { background: rgba(44, 44, 46, 0.55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+
+/* ——— HDR ——— */
+.tfa-hdr__pitch { animation: tfa-hdr-range 5s ease-in-out infinite; }
+.tfa-hdr__lights > i { position: absolute; top: 5px; z-index: 4; width: 22px; height: 10px; translate: -50% 0; border-radius: 2px; background: #0a0c0e; background-image: radial-gradient(#fff 1.1px, transparent 1.6px); background-size: 5.5px 5px; background-position: 0.5px 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); animation: tfa-lamps 5s ease-in-out infinite; }
+.tfa-hdr__lights > i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 90px; height: 70px; border-radius: 50%; background: radial-gradient(rgba(255, 252, 240, 0.55), transparent 65%); translate: -50% -45%; animation: tfa-glow 5s ease-in-out infinite; pointer-events: none; }
+.tfa-hdr__pool { position: absolute; inset: 0; z-index: 3; background: radial-gradient(70% 55% at 50% 70%, rgba(255, 250, 230, 0.2), transparent 70%); mix-blend-mode: screen; animation: tfa-glow 5s ease-in-out infinite; }
+.tfa-hdr__tag { right: 12px; bottom: 12px; }
+
+/* ——— Commentary ——— */
+.tfa-menu { top: 16px; right: 14px; display: flex; flex-direction: column; gap: 10px; width: 150px; padding: 12px 14px 14px; border-radius: 18px; }
+.tfa-menu__title { display: flex; align-items: center; gap: 4px; font: 500 13px/16px var(--ss-font); color: rgba(255, 255, 255, 0.6); }
+.tfa-menu__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 26px; font: 500 18px/24px var(--ss-font); white-space: nowrap; }
+.tfa-menu__row > svg { flex: none; }
+.tfa-menu__row--a > svg { animation: tfa-tick-a 6s ease-in-out infinite; }
+.tfa-menu__row--b > svg { animation: tfa-tick-b 6s ease-in-out infinite; }
+
+/* ——— Events ——— */
+.tfa-events__fill { width: 0; animation: tfa-run 4s linear infinite; }
+.tfa-moment { position: absolute; bottom: 12px; z-index: 1; display: grid; place-items: center; translate: -50% 0; animation: tfa-pass 4s ease-out infinite; }
+.tfa-moment::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 2px; height: 8px; margin-left: -1px; border-radius: 1px; background: rgba(255, 255, 255, 0.6); }
+.tfa-moment[data-kind="goal"] { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #000; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+.tfa-moment[data-kind="card"] > i { width: 14px; height: 19px; border-radius: 2px; background: #ffdd4a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+.tfa-moment[data-kind="chance"] > i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 3px #fff; }
+.tfa-moment[data-kind="card"], .tfa-moment[data-kind="chance"] { width: 28px; height: 28px; }
+
+/* ——— Rewind ——— */
+.tfa-rw__btn { top: 22px; left: 50%; display: grid; place-items: center; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; animation: tfa-rw-turn 5s var(--tfg-ease-out, ease-out) infinite; }
+.tfa-rw__rail { bottom: 14px; height: 40px; }
+.tfa-rw__rail .tfa-rail__track { bottom: 26px; }
+.tfa-rw__fill { width: 80%; animation: tfa-rw-back 5s var(--tfg-ease-out, ease-out) infinite; }
+.tfa-rw__live { position: absolute; left: 0; bottom: 0; display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 8px 0 7px; border-radius: 999px; background: #fff; color: #000; font: 500 11px/1 var(--ss-font); }
+
+/* ——— The devices ——— */
+.tfa-room { position: absolute; inset: 0; background: radial-gradient(90% 80% at 42% 30%, #1d2124, #0a0b0c 72%); }
+.tfa-room::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(rgba(255, 255, 255, 0.03), transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.tfa-screen { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 2px; }
+.tfa-tv { position: absolute; top: 14px; left: 18px; width: 150px; height: 86px; box-sizing: border-box; padding: 3px; border-radius: 5px; background: #040404; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 46px rgba(80, 160, 90, 0.22); }
+.tfa-tv__stand { position: absolute; top: 100px; left: 73px; width: 40px; height: 8px; border-radius: 0 0 3px 3px; background: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08)); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+.tfa-phone { position: absolute; right: 14px; bottom: 12px; width: 94px; height: 48px; box-sizing: border-box; padding: 4px 6px; border-radius: 11px; background: #040404; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22), 0 12px 24px rgba(0, 0, 0, 0.6), 0 0 30px rgba(80, 160, 90, 0.18); }
+.tfa-phone > .tfa-screen { border-radius: 6px; }
+.tfa-phone--big { top: 50%; right: auto; bottom: auto; left: 50%; width: 196px; height: 98px; padding: 6px 9px; border-radius: 20px; translate: -50% -50%; }
+.tfa-phone--big > .tfa-screen { border-radius: 12px; }
+.tfa-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #000; }
+.tfa-split > .tfa-pitch { position: relative; }
+.tfa-pitch--b .tfa-ball { animation-delay: -1.7s; }
+
+@keyframes tfa-drift { to { translate: calc(-50% + 3px) calc(-100% - 1px); } }
+@keyframes tfa-roll { to { transform: translate(10px, -4px); } }
+@keyframes tfa-k4-clip { 50% { clip-path: inset(0 30% 0 0); } }
+@keyframes tfa-k4-seam { 50% { left: 70%; } }
+@keyframes tfa-hdr-range { 0%, 12% { filter: brightness(0.6) saturate(0.45) contrast(0.85); } 45%, 80% { filter: brightness(1.08) saturate(1.3) contrast(1.06); } 100% { filter: brightness(0.6) saturate(0.45) contrast(0.85); } }
+@keyframes tfa-lamps { 0%, 12% { opacity: 0.45; } 45%, 80% { opacity: 1; } 100% { opacity: 0.45; } }
+@keyframes tfa-glow { 0%, 12% { opacity: 0.1; } 45%, 80% { opacity: 1; } 100% { opacity: 0.1; } }
+@keyframes tfa-tick-a { 0%, 42% { opacity: 1; } 50%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes tfa-tick-b { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tfa-run { from { width: 0; } to { width: 100%; } }
+@keyframes tfa-pass { 0% { scale: 1.3; } 14% { scale: 1; } }
+@keyframes tfa-rw-turn { 0%, 30% { rotate: 0deg; } 38% { rotate: -40deg; } 50%, 100% { rotate: 0deg; } }
+@keyframes tfa-rw-back { 0%, 30% { width: 80%; } 40%, 62% { width: 50%; } 100% { width: 80%; } }
+
+/* Held still: reduced motion, and a feature he can't use here */
+@media (prefers-reduced-motion: reduce) {
+  .tfa * { animation: none !important; }
+}

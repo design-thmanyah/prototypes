@@ -1,0 +1,130 @@
+/* TDS Mobile tokens: the variables the Mobile Library (Figma
+   5vngUY5fk3Vppg8vlkDLQy) binds, read with get_variable_defs on 2026-11-30.
+   Colors, type, spacing and radius come from the TDS Master File's
+   collections (🎨 Color, ⚙️ Device, 📐 Spacing, ▫️ Radius); device values
+   come from the library's own 📱 Device collection (modes iPhone, iPad).
+
+   Where these differ from src/thmanyah.css (the web look), the difference
+   is noted beside the token; thmanyah.css is left as it is.
+
+   Every value is a custom property on :root so a part can be restyled from
+   outside. Mobile parts read --thm-m-*; nothing here overrides --ss-*. */
+
+@layer stageshow {
+  :root {
+    /* 🎨 Color (dark mode, the app) */
+    --thm-m-bg-primary: #000000; /* background/bg-primary */
+    --thm-m-bg-raised: #1a1a1a; /* background/bg-surface-raised */
+    --thm-m-bg-secondary: rgba(255, 255, 255, 0.12); /* background/bg-secondary */
+    --thm-m-bg-tertiary: rgba(255, 255, 255, 0.2); /* background/bg-tertiary */
+    --thm-m-bg-quaternary: rgba(255, 255, 255, 0.4); /* background/bg-quaternary (thmanyah.css --ss-ink-5 says 0.4; the library resolves #ffffff66 = 0.4) */
+    --thm-m-bg-solid: #ffffff; /* background/bg-primary-solid */
+    --thm-m-brand: #00bc6d; /* background/bg-brand: subscribe only */
+    --thm-m-gold: #ffba00; /* background/accent/bg-gold: premium only */
+    --thm-m-red: #ef4632; /* background/accent/bg-red: LIVE only */
+    --thm-m-yellow: #ffdd4a; /* icon/accent/icon-yellow (cards) */
+
+    --thm-m-text-primary: #ffffff; /* text/text-primary */
+    --thm-m-text-secondary: rgba(255, 255, 255, 0.85); /* text/text-secondary (thmanyah.css flattens to #d9d9d9) */
+    --thm-m-text-tertiary: rgba(255, 255, 255, 0.75); /* text/text-tertiary (thmanyah.css flattens to #bfbfbf) */
+    --thm-m-text-placeholder: rgba(255, 255, 255, 0.5); /* text/text-placeholder (thmanyah.css: #808080) */
+    --thm-m-text-disabled: rgba(255, 255, 255, 0.4); /* btn-disabled-fg */
+    --thm-m-text-error: #d93620; /* btn-danger-fg */
+    --thm-m-icon-tertiary: rgba(255, 255, 255, 0.75);
+
+    --thm-m-border-primary: #ffffff; /* border/border-primary */
+    --thm-m-border-secondary: rgba(255, 255, 255, 0.2); /* border/border-secondary */
+    --thm-m-border-tertiary: rgba(255, 255, 255, 0.12); /* border/border-tertiary */
+
+    --thm-m-alpha-black-40: rgba(0, 0, 0, 0.4);
+    --thm-m-alpha-black-45: rgba(0, 0, 0, 0.45);
+    --thm-m-alpha-black-50: rgba(0, 0, 0, 0.5);
+    --thm-m-alpha-black-60: rgba(0, 0, 0, 0.6);
+    --thm-m-alpha-black-70: rgba(0, 0, 0, 0.7);
+    --thm-m-overlay: rgba(0, 0, 0, 0.65); /* _Overlay 65% */
+
+    /* Button fills and inks (components/button/*) */
+    --thm-m-btn-primary-bg: #00bc6d;
+    --thm-m-btn-primary-fg: #000000;
+    --thm-m-btn-gold-bg: #ffba00;
+    --thm-m-btn-gold-fg: #000000;
+    --thm-m-btn-secondary-bg: #ffffff;
+    --thm-m-btn-secondary-fg: #000000;
+    --thm-m-btn-tertiary-bg: rgba(255, 255, 255, 0.12);
+    --thm-m-btn-tertiary-fg: #ffffff;
+    --thm-m-btn-ghost-fg: #ffffff;
+    --thm-m-btn-danger-bg: rgba(239, 70, 50, 0.12);
+    --thm-m-btn-danger-fg: #d93620;
+    --thm-m-btn-disabled-bg: rgba(255, 255, 255, 0.12);
+    --thm-m-btn-disabled-fg: rgba(255, 255, 255, 0.4);
+
+    /* ⚙️ Device type scale (iPhone mode). Size / line height, Thmanyah Sans.
+       The family is spelled out: --ss-font lives on the stage, not on :root,
+       and a token computed at :root cannot see it */
+    --thm-m-font: "Thmanyah Sans", system-ui, -apple-system, sans-serif;
+    --thm-m-display-md: 700 40px/46px var(--thm-m-font);
+    --thm-m-display-sm: 700 32px/38px var(--thm-m-font);
+    --thm-m-headline-lg: 700 24px/28px var(--thm-m-font);
+    --thm-m-headline-md: 500 20px/24px var(--thm-m-font);
+    --thm-m-title-lg: 700 18px/22px var(--thm-m-font);
+    --thm-m-title-md: 500 16px/20px var(--thm-m-font);
+    --thm-m-title-sm: 500 14px/18px var(--thm-m-font);
+    --thm-m-body-sm: 400 13px/18px var(--thm-m-font);
+    --thm-m-body-xs: 400 12px/16px var(--thm-m-font);
+    --thm-m-label-lg: 500 16px/24px var(--thm-m-font);
+    --thm-m-label-md: 500 14px/20px var(--thm-m-font);
+    --thm-m-label-sm: 500 13px/18px var(--thm-m-font);
+    --thm-m-label-xs: 500 12px/16px var(--thm-m-font);
+    --thm-m-label-xxs: 500 10px/12px var(--thm-m-font);
+
+    /* 📐 Spacing */
+    --thm-m-space-2: 2px;
+    --thm-m-space-4: 4px;
+    --thm-m-space-6: 6px;
+    --thm-m-space-8: 8px;
+    --thm-m-space-12: 12px;
+    --thm-m-space-16: 16px;
+    --thm-m-space-20: 20px;
+    --thm-m-space-24: 24px;
+    --thm-m-space-36: 36px;
+    --thm-m-space-64: 64px;
+
+    /* ▫️ Radius */
+    --thm-m-radius-md: 12px;
+    --thm-m-radius-lg: 16px;
+    --thm-m-radius-2xl: 20px;
+    --thm-m-radius-3xl: 24px;
+    --thm-m-radius-5xl: 32px;
+    --thm-m-radius-full: 512px;
+
+    /* 📱 Device (iPhone mode; [data-device="ipad"] below) */
+    --thm-m-margin: 16px; /* layout/margin */
+    --thm-m-status-bar: 62px; /* status-bar/height */
+    --thm-m-sheet-inset: 8px; /* sheet/inset */
+    --thm-m-sheet-radius-top: 38px; /* sheet/radius-top */
+    --thm-m-sheet-radius-bottom: 58px; /* sheet/radius-bottom */
+    --thm-m-home-indicator: 144px; /* home-indicator/width */
+    --thm-m-screen-radius: 58px; /* Devices page */
+
+    /* 🧊 Liquid Glass (Materials page) */
+    --thm-m-glass-blur: 20px; /* Regular Medium; Large is 35 */
+    --thm-m-glass-blur-large: 35px;
+    --thm-m-glass-fill: rgba(0, 0, 0, 0.4); /* black 60% inside a 67% layer */
+    --thm-m-glass-fill-large: rgba(0, 0, 0, 0.54); /* black 80% inside 67% */
+    --thm-m-glass-sheen: rgba(255, 255, 255, 0.04); /* white 6% inside 67% */
+    --thm-m-glass-rim: rgba(255, 255, 255, 0.1);
+    --thm-m-glass-light: 0.2; /* GLASS light intensity (Tertiary, Regular) */
+    --thm-m-glass-shadow: 0 1px 8px rgba(0, 0, 0, 0.12), 0 0 2px rgba(0, 0, 0, 0.1);
+    --thm-m-glass-solid: #161616; /* prefers-reduced-transparency */
+  }
+
+  [data-device="ipad"] {
+    --thm-m-margin: 20px;
+    --thm-m-status-bar: 32px;
+    --thm-m-sheet-inset: 0px;
+    --thm-m-sheet-radius-top: 32px;
+    --thm-m-sheet-radius-bottom: 32px;
+    --thm-m-home-indicator: 273px;
+    --thm-m-screen-radius: 32px;
+  }
+}

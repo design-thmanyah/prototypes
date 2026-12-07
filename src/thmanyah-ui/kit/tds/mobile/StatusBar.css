@@ -1,0 +1,76 @@
+/* TDS Mobile status bars: _Status Bar - iPhone (1060:15397), - iPad
+   (4321:3082), - iPhone Duo (3401:8305). System chrome: SF, left to right */
+
+@layer stageshow {
+  .thm-m-sbar {
+    position: relative;
+    box-sizing: border-box;
+    color: #fff;
+    font-family: -apple-system, "SF Pro", "SF Pro Text", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .thm-m-sbar__glyph { display: block; flex: none; overflow: visible; }
+  .thm-m-sbar__time { font-weight: 600; font-size: 17px; line-height: 22px; }
+
+  /* iPhone, island: 9 | clock column | 125 island | levels column */
+  .thm-m-sbar[data-device="iphone"] {
+    display: grid;
+    grid-template-columns: 1fr 125px 1fr;
+    align-items: start;
+    height: 62px;
+    padding-left: 9px;
+  }
+  .thm-m-sbar[data-device="iphone"] .thm-m-sbar__side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 13px;
+    margin-top: 26px;
+  }
+  .thm-m-sbar[data-device="iphone"] [data-side="time"] { padding-right: 6px; }
+  .thm-m-sbar[data-device="iphone"] [data-side="levels"] { gap: 7px; padding-right: 9px; }
+  .thm-m-sbar__island {
+    width: 125px;
+    height: 37px;
+    margin-top: 14px;
+    border-radius: 100px;
+    background: #000;
+  }
+  /* iPhone, no island: two 104 columns, 16 in, 21 from the top */
+  .thm-m-sbar[data-device="iphone"]:not([data-island]) {
+    display: flex;
+    justify-content: space-between;
+    padding: 21px 16px 19px;
+  }
+  .thm-m-sbar[data-device="iphone"]:not([data-island]) .thm-m-sbar__side { width: 104px; height: 22px; margin-top: 0; padding-right: 0; }
+  .thm-m-sbar[data-device="iphone"]:not([data-island]) [data-side="time"] { padding-top: 2px; }
+  .thm-m-sbar[data-device="iphone"]:not([data-island]) [data-side="levels"] { padding-top: 1px; }
+
+  /* iPad: 1194 × 42 */
+  .thm-m-sbar[data-device="ipad"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 42px;
+    padding: 10px 33px 8px;
+  }
+  .thm-m-sbar[data-device="ipad"] .thm-m-sbar__side { display: flex; align-items: center; gap: 8px; height: 24px; }
+  .thm-m-sbar[data-device="ipad"] .thm-m-sbar__side:last-child { gap: 4px; }
+  .thm-m-sbar[data-device="ipad"] .thm-m-sbar__time,
+  .thm-m-sbar__date,
+  .thm-m-sbar__pct { font-weight: 600; font-size: 12px; line-height: 16px; }
+  .thm-m-sbar__pct { font-weight: 500; }
+
+  /* iPhone Duo: the clock in SF Rounded beside (98 × 48) or over (48 × 83) the ring */
+  .thm-m-sbar[data-device="duo"] { display: flex; align-items: center; flex: none; }
+  .thm-m-sbar[data-device="duo"] .thm-m-sbar__time {
+    font: 700 16px/19px ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  }
+  .thm-m-sbar[data-device="duo"][data-type="horizontal"] { gap: 3px; width: 98px; height: 48px; padding: 1px 1px 1px 2px; }
+  .thm-m-sbar[data-device="duo"][data-type="horizontal"] .thm-m-sbar__time { width: 46px; text-align: right; }
+  .thm-m-sbar[data-device="duo"][data-type="vertical"] { flex-direction: column; gap: 6px; width: 48px; height: 83px; padding: 11px 0 1px; }
+  .thm-m-sbar[data-device="duo"][data-type="vertical"] .thm-m-sbar__time { width: 48px; text-align: center; }
+}

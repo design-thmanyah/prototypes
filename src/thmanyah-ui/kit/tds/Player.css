@@ -1,0 +1,153 @@
+/* TDS Player (Thmanyah Components › Player: Player 2023:51486, Progress Bar
+   4268:2221, Player Header 1120:65141, Playback Controls 1120:71891,
+   Subtitles 2023:44797). The components carry no fill: they sit on the video. */
+
+@layer stageshow {
+  .thm-rail {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 12px;
+  }
+  .thm-rail__track {
+    position: relative;
+    flex: 1;
+    height: 2px;
+    border-radius: 9px;
+    background: var(--ss-ink-5);
+    overflow: hidden;
+  }
+  .thm-rail__buffer,
+  .thm-rail__fill {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    border-radius: 9px;
+  }
+  .thm-rail__buffer { background: rgba(255, 255, 255, 0.5); }
+  .thm-rail__fill { background: #fff; }
+  /* Live: a taller hit area, the thumb grows while pressed */
+  .thm-rail[data-live] { cursor: pointer; touch-action: none; }
+  .thm-rail[data-live]:active .thm-rail__thumb { transform: scale(1.25); }
+  .thm-rail__thumb {
+    transition: transform 0.15s ease;
+    position: absolute;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .thm-pbar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-pbar__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 20px;
+  }
+  .thm-pbar__start,
+  .thm-pbar__end {
+    display: flex;
+    flex: none;
+    width: 128px;
+    align-items: center;
+    gap: 8px;
+  }
+  .thm-pbar__end { justify-content: flex-end; }
+  .thm-pbar__settings {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .thm-pbar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 14px/20px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-pbar__time {
+    font: 400 12px/16px var(--ss-font);
+    color: var(--ss-text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .thm-pbar__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 14px/20px var(--ss-font);
+  }
+  .thm-pbar__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--thm-live);
+  }
+  /* Back to live: a small white pill, not a red one */
+  .thm-pbar__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: var(--ss-radius-pill);
+    background: #fff;
+    color: #000;
+    font: 500 10px/12px var(--ss-font);
+    white-space: nowrap;
+  }
+
+  .thm-transport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 64px;
+    color: #fff;
+  }
+  .thm-transport > span { display: inline-flex; }
+
+  .thm-phead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    font-family: var(--ss-font);
+  }
+  .thm-phead__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 16px/20px var(--ss-font);
+    font-feature-settings: "ss01" 1;
+  }
+  .thm-phead__back { display: inline-flex; }
+  .thm-phead__title > .ss-icon { margin-inline-start: -4px; }
+  .thm-phead__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .thm-phead__actions > span { display: inline-flex; }
+
+  .thm-caption {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+  .thm-caption__box {
+    max-width: 650px;
+    padding: 4px 8px;
+    border-radius: var(--ss-radius-sm);
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font: 400 16px/24px var(--ss-font);
+  }
+}

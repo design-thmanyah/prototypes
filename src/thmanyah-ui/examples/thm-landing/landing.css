@@ -1,0 +1,121 @@
+/* The page around the stage is the landing page's own white: the ground,
+   so no plate behind the window */
+.tl .ss-stage {
+  overflow: hidden;
+  background: var(--ss-well);
+}
+
+/* Inset top and at the start (the right), off the end and the bottom */
+.tl-win {
+  position: absolute;
+  top: 40px;
+  inset-inline-start: 40px;
+  width: 760px;
+}
+
+.tl .ss-stage[data-layout='compact'] .tl-win {
+  top: 16px;
+  inset-inline-start: 16px;
+  width: 380px;
+}
+
+.tl-page {
+  min-height: 420px;
+  padding: 0 32px;
+  padding-inline: 32px 72px;
+  background: var(--ss-surface);
+}
+
+.tl .ss-stage[data-layout='compact'] .tl-page {
+  /* The window runs 38px past the end; the content stops a gutter short */
+  padding-inline: 18px 54px;
+}
+
+.tl-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 60px;
+  border-bottom: 1px solid var(--ss-line-faint);
+}
+
+.tl-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ss-text-strong);
+  /* The label's height */
+  font-size: 22px;
+}
+
+.tl-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+/* The download pill sits at the nav's end */
+.tl-get {
+  margin-inline-start: auto;
+}
+
+.tl-hero {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-block: 40px 30px;
+}
+
+.tl .ss-stage[data-layout='compact'] .tl-hero {
+  gap: 10px;
+  padding-block: 28px 24px;
+}
+
+.tl-head {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.3;
+}
+
+.tl .ss-stage[data-layout='compact'] .tl-head {
+  font-size: 30px;
+}
+
+.tl-line {
+  margin: 0;
+  color: var(--ss-text);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.tl .ss-stage[data-layout='compact'] .tl-line {
+  font-size: 14px;
+}
+
+.tl-ctas {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* A shelf of covers, the page's color, running off the foot */
+.tl-shelf {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+
+.tl .ss-stage[data-layout='compact'] .tl-shelf {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.tl-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  /* A TDS media card */
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}

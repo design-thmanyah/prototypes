@@ -1,0 +1,45 @@
+/* TDS Mobile Alert (􀇾 Alert, 3531:16): Alert 3531:3126 */
+
+@layer stageshow {
+  .thm-m-alertwrap {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    font-family: var(--ss-font);
+    color: var(--thm-m-text-primary);
+  }
+  .thm-m-alertwrap[data-open] { pointer-events: auto; }
+  /* The card: a <Glass material="large" radius={36}>, 300 wide, 14 padding */
+  .thm-m-alert {
+    display: flex;
+    flex-direction: column;
+    width: min(300px, calc(100% - 48px));
+    padding: 14px;
+    box-sizing: border-box;
+    opacity: 0;
+    transform: scale(1.1);
+    transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .thm-m-alertwrap[data-open] .thm-m-alert { opacity: 1; transform: none; }
+  /* From its source: it grows out of the control that presented it on a
+     springy curve, and shrinks back into it */
+  .thm-m-alert[data-from] {
+    transform: scale(0.18);
+    transition: opacity 0.22s ease, transform 0.5s cubic-bezier(0.34, 1.25, 0.64, 1);
+  }
+  .thm-m-alertwrap[data-open] .thm-m-alert[data-from] { transform: none; }
+  .thm-m-alert__text { display: flex; flex-direction: column; gap: 10px; padding: 8px 8px 24px; text-align: start; }
+  .thm-m-alert__title { font: var(--thm-m-headline-md); font-feature-settings: "ss01"; }
+  .thm-m-alert__msg { font: 400 14px/20px var(--ss-font); color: var(--thm-m-text-secondary); }
+  .thm-m-alert__buttons { display: flex; flex-direction: column; gap: 8px; }
+  .thm-m-alert__buttons[data-layout="side-by-side"] { flex-direction: row; }
+  .thm-m-alert__buttons[data-layout="side-by-side"] > * { flex: 1 1 0; min-width: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thm-m-alert,
+    .thm-m-alert[data-from] { transform: none; }
+  }
+}

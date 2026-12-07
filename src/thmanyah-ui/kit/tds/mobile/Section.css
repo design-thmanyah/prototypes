@@ -1,0 +1,30 @@
+/* TDS Mobile Section (4088:3210) */
+
+@layer stageshow {
+  .thm-m-sect {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: #fff;
+    font-family: var(--ss-font);
+    text-align: start;
+    min-width: 0;
+  }
+  .thm-m-sect__title { margin: 0; font: 700 16px/20px var(--ss-font); color: #fff; }
+  .thm-m-sect[data-style="highlighted"] { padding: 0 16px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000); }
+  .thm-m-sect[data-style="highlighted"] .thm-m-sect__title { font: 700 24px/28px var(--ss-font); font-feature-settings: "ss01"; height: 20px; display: flex; align-items: center; }
+  .thm-m-sect__art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(#000, transparent); }
+  .thm-m-sect__tabs { display: flex; gap: 8px; }
+  .thm-m-sect__content {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline-end: calc(-1 * var(--thm-m-sect-bleed, 0px));
+    padding-inline-end: var(--thm-m-sect-bleed, 0px);
+  }
+  .thm-m-sect__content::-webkit-scrollbar { display: none; }
+}

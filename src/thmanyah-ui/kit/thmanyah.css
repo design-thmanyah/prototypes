@@ -1,0 +1,481 @@
+/* Thmanyah look: the house design language every stage in this skill wears
+   by default, taken from the Thmanyah Design System (TDS Master File in
+   Figma: 🎨 Color, Typography, Spacing/radius and the core components). The
+   team's shadcn kit (preset b1VlJS2S) supplies the structure; TDS supplies
+   every value. Imported by stage.tsx right after stage.css.
+
+   What makes it Thmanyah, in order of how fast the eye catches it:
+   - A pure black page. One solid gray (#1a1a1a, cards); every other layer
+     is white at 6, 12, 20, 40 or 50%: glass on black, no gray ramp.
+   - The primary action is a white pill with black text. Green (#00bc6d)
+     is only the subscribe CTA (the lower plan), gold (#ffba00) the premium
+     plan's: green and gold mean "pay". Tertiary is frosted white.
+   - Everything interactive is a full pill. Inputs are 12px, cards 16px with
+     a 12%-white hairline, video thumbnails 24px. No drop shadows on cards.
+   - Red #ef4632 means LIVE and nothing else; errors are #d93620.
+   - Thmanyah Sans for every word of UI, letter spacing 0.
+
+   It applies to stages with look="thmanyah" (the default). look="none" is
+   the plain kit, kept for the original reference examples. The selectors
+   carry .ss-fit so they win over stage.css's theme blocks without
+   depending on import order. */
+
+@layer stageshow {
+  /* The typeface's license forbids redistributing or hosting its files, so
+     kit/fonts is gitignored and filled by `npm run fonts` from your own
+     licensed copy; an installed copy is used first. A demo that ships on a
+     website must bundle them inside the compiled product, never as files
+     served on their own. */
+  @font-face { font-family: "Thmanyah Sans"; src: local("Thmanyah Sans Light"), url("./fonts/thmanyahsans-Light.woff2") format("woff2"); font-weight: 300; font-display: block; }
+  @font-face { font-family: "Thmanyah Sans"; src: local("Thmanyah Sans Regular"), url("./fonts/thmanyahsans-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Thmanyah Sans"; src: local("Thmanyah Sans Medium"), url("./fonts/thmanyahsans-Medium.woff2") format("woff2"); font-weight: 500; font-display: block; }
+  @font-face { font-family: "Thmanyah Sans"; src: local("Thmanyah Sans Bold"), url("./fonts/thmanyahsans-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Thmanyah Sans"; src: local("Thmanyah Sans Black"), url("./fonts/thmanyahsans-Black.woff2") format("woff2"); font-weight: 900; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Display"; src: local("Thmanyah Serif Display Light"), url("./fonts/thmanyahserifdisplay-Light.woff2") format("woff2"); font-weight: 300; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Display"; src: local("Thmanyah Serif Display Regular"), url("./fonts/thmanyahserifdisplay-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Display"; src: local("Thmanyah Serif Display Medium"), url("./fonts/thmanyahserifdisplay-Medium.woff2") format("woff2"); font-weight: 500; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Display"; src: local("Thmanyah Serif Display Bold"), url("./fonts/thmanyahserifdisplay-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Display"; src: local("Thmanyah Serif Display Black"), url("./fonts/thmanyahserifdisplay-Black.woff2") format("woff2"); font-weight: 900; font-display: block; }
+
+  @font-face { font-family: "Thmanyah Serif Text"; src: local("Thmanyah Serif Text Light"), url("./fonts/thmanyahseriftext-Light.woff2") format("woff2"); font-weight: 300; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Text"; src: local("Thmanyah Serif Text Regular"), url("./fonts/thmanyahseriftext-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Text"; src: local("Thmanyah Serif Text Medium"), url("./fonts/thmanyahseriftext-Medium.woff2") format("woff2"); font-weight: 500; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Text"; src: local("Thmanyah Serif Text Bold"), url("./fonts/thmanyahseriftext-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Thmanyah Serif Text"; src: local("Thmanyah Serif Text Black"), url("./fonts/thmanyahseriftext-Black.woff2") format("woff2"); font-weight: 900; font-display: block; }
+
+  /* Type, shape and density: the same in both themes */
+  .ss-fit .ss-stage[data-look="thmanyah"] {
+    --ss-font: "Thmanyah Sans", system-ui, -apple-system, sans-serif;
+    /* Sans is the digital face (all UI). Serif Display is for editorial and
+       subscription headings; Serif Text for social headlines and running
+       editorial text (see references/thmanyah.md, Arabic type) */
+    --ss-font-display: "Thmanyah Serif Display", "Thmanyah Sans", serif;
+    --ss-font-text: "Thmanyah Serif Text", "Thmanyah Sans", serif;
+    --ss-mono: "SF Mono", ui-monospace, monospace;
+
+    /* TDS radius: xs 4, sm 8, md 12, lg 16, xl 18, 2xl 20, 3xl 24, full */
+    --ss-radius-sm: 8px; /* a menu row, a list item's cover */
+    --ss-radius-md: 12px; /* an input, a mobile match card */
+    --ss-radius-lg: 16px; /* a popover, a media card */
+    --ss-radius-card: 16px;
+    --ss-radius-thumb: 24px; /* a video thumbnail */
+    --ss-radius-window: 16px;
+    --ss-radius-pill: 999px; /* buttons, badges, toasts, segmented, chips */
+
+    --ss-control: 36px; /* a md button */
+    --ss-row: 32px; /* a segmented item, a menu row */
+
+    /* TDS Focus rings. Inputs take ring-secondary-sm (10%); a focused
+       white button ring-secondary (20%); tertiary, ghost and the checkbox
+       ring-tertiary; danger ring-error */
+    --thm-ring-brand: 0 0 0 4px rgba(0, 188, 109, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --thm-ring-secondary: 0 0 0 4px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --thm-ring-secondary-sm: 0 0 0 4px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --thm-ring-tertiary: 0 0 0 4px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --thm-ring-error: 0 0 0 4px rgba(239, 70, 50, 0.12), 0 1px 2px rgba(0, 0, 0, 0.2);
+
+    /* Brand and accents: the same in both modes */
+    --thm-brand: #00bc6d; /* color/brand/200-base */
+    --thm-brand-hover: #00a35f;
+    --thm-brand-pressed: #008a50;
+    --thm-mint: #afe4b6;
+    --thm-live: #ef4632; /* background/accent/bg-red: LIVE only */
+    --thm-gold: #ffba00; /* premium */
+  }
+
+  /* Tracking breaks Arabic: letters stop joining. TDS sets letter spacing
+     to 0 everywhere; the kit's tight Latin tracking goes to zero too. */
+  .ss-fit .ss-stage:lang(ar) * {
+    letter-spacing: 0;
+  }
+
+  /* 🌙 Dark, TDS's default mode: the app. Every product screen is dark. */
+  .ss-fit .ss-stage[data-look="thmanyah"][data-theme="dark"] {
+    --ss-canvas: #000000; /* background/bg-primary */
+    --ss-well: #000000;
+    --ss-surface: #000000; /* screens sit on the page itself */
+    --ss-chrome: #1a1a1a; /* background/bg-surface-raised: cards, sidebars */
+    --ss-raised: #1a1a1a;
+    --ss-fill: #1f1f1f; /* bg-secondary flattened on black */
+
+    --ss-ink-1: rgba(255, 255, 255, 0.06); /* bg-secondary_subtle */
+    --ss-ink-2: rgba(255, 255, 255, 0.12); /* bg-secondary */
+    --ss-ink-3: rgba(255, 255, 255, 0.12);
+    --ss-ink-4: rgba(255, 255, 255, 0.2); /* bg-tertiary */
+    --ss-ink-5: rgba(255, 255, 255, 0.4); /* bg-quaternary */
+
+    --ss-line: rgba(255, 255, 255, 0.12); /* border/border-tertiary */
+    --ss-line-faint: rgba(255, 255, 255, 0.06); /* border-quaternary */
+    --thm-border-input: rgba(255, 255, 255, 0.2); /* border-secondary */
+    --thm-border-strong: rgba(255, 255, 255, 0.5); /* border-emphasis */
+
+    /* text-primary, -tertiary, -placeholder. Opaque on black so icons that
+       inherit them never paint darker where strokes meet */
+    --ss-text-strong: #ffffff;
+    --ss-text: #bfbfbf; /* text-tertiary, 75% */
+    --thm-text-secondary: #d9d9d9; /* 85% */
+    --ss-text-faint: #808080; /* text-placeholder, 50% */
+    --ss-icon: #bfbfbf;
+    --ss-icon-faint: #666666; /* text-disabled, 40% */
+
+    /* The accent is white: the primary CTA, a selection, a focus ring.
+       Green is kept for paying (subscribe) and a few TDS details (the
+       toggle's thumb, the checkbox's check) through --thm-brand */
+    --ss-accent: #ffffff;
+    --ss-accent-2: #d9d9d9;
+    --ss-accent-soft: rgba(255, 255, 255, 0.12);
+    --ss-accent-text: #ffffff;
+    --ss-on-accent: #000000;
+
+    --ss-danger: #d93620; /* text-error */
+    --ss-danger-soft: rgba(217, 54, 32, 0.16);
+    --ss-danger-text: #ef4632;
+    --ss-success: #00bc6d;
+    --ss-success-soft: rgba(0, 188, 109, 0.1); /* bg-success_subtle */
+    --ss-success-text: #00bc6d;
+    --ss-warning: #ffdd4a;
+    --ss-warning-soft: rgba(255, 221, 74, 0.14);
+    --ss-warning-text: #ffdd4a;
+
+    /* Cards carry a hairline, not a shadow; depth is translucency and blur.
+       Satellites over a window get TDS Shadow/lg */
+    --ss-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.12);
+    --ss-shadow-window: 0 0 0 1px rgba(255, 255, 255, 0.12);
+    --ss-shadow-hero: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 30px 60px -12px rgba(0, 0, 0, 0.8);
+    --ss-shadow-satellite: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 4px 20px rgba(0, 0, 0, 0.3);
+    --ss-shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  /* ☀️ Light: TDS's mechanical inversion, for landing pages only, never an
+     app screen. The primary stays green with black text. */
+  .ss-fit .ss-stage[data-look="thmanyah"][data-theme="light"] {
+    --ss-canvas: #ffffff;
+    --ss-well: #f5f5f5;
+    --ss-surface: #ffffff;
+    --ss-chrome: #ffffff;
+    --ss-raised: #ffffff;
+    --ss-fill: #e0e0e0;
+
+    --ss-ink-1: rgba(0, 0, 0, 0.06);
+    --ss-ink-2: rgba(0, 0, 0, 0.12);
+    --ss-ink-3: rgba(0, 0, 0, 0.12);
+    --ss-ink-4: rgba(0, 0, 0, 0.2);
+    --ss-ink-5: rgba(0, 0, 0, 0.4);
+    --ss-line: rgba(0, 0, 0, 0.12);
+    --ss-line-faint: rgba(0, 0, 0, 0.06);
+    --thm-border-input: rgba(0, 0, 0, 0.2);
+    --thm-border-strong: rgba(0, 0, 0, 0.5);
+
+    --ss-text-strong: #000000;
+    --ss-text: #404040;
+    --thm-text-secondary: #262626;
+    --ss-text-faint: #808080;
+    --ss-icon: #404040;
+    --ss-icon-faint: #999999;
+
+    /* Inverted: the primary CTA is black with white text */
+    --ss-accent: #000000;
+    --ss-accent-2: #404040;
+    --ss-accent-soft: rgba(0, 0, 0, 0.08);
+    --ss-accent-text: #000000;
+    --ss-on-accent: #ffffff;
+
+    --ss-danger: #d93620;
+    --ss-danger-soft: rgba(217, 54, 32, 0.1);
+    --ss-danger-text: #d93620;
+
+    --ss-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  }
+
+  /* The kit's parts, reshaped to TDS's. Color comes from the tokens above;
+     these change only what a token can't. */
+
+  /* Input: 12px, a 1px border, transparent fill; focus fills 5% and the
+     border goes solid with ring-secondary-sm */
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-field__box {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--thm-border-input), 0 0 0 0 transparent;
+    padding-inline: 16px;
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-field[data-focused] .ss-field__box {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px var(--ss-text-strong), var(--thm-ring-secondary-sm);
+  }
+
+  /* Segmented: a 12% pill track, padding 2; the active item a second 12%
+     layer, its label text-primary, the rest text-tertiary */
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-seg {
+    padding: 2px;
+    border-radius: var(--ss-radius-pill);
+    background: var(--ss-ink-2);
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-seg__thumb {
+    border-radius: var(--ss-radius-pill);
+    background: var(--ss-ink-2);
+    box-shadow: none;
+  }
+
+  /* Toggle: 35 by 20; a 15px track the 20px thumb overhangs. Off: track
+     20% white, thumb white. On: track 50% white (bg-quinary), thumb brand
+     green. */
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toggle {
+    width: 35px;
+    height: 15px;
+    margin-block: 2.5px;
+    border-radius: 8px;
+    background: var(--ss-ink-4);
+    overflow: visible;
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toggle[data-on] {
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toggle__knob {
+    top: -2.5px;
+    inset-inline-start: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ss-text-strong);
+    box-shadow: none;
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toggle[data-on] .ss-toggle__knob {
+    background: var(--thm-brand);
+    transform: translateX(15px);
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toggle[data-on] .ss-toggle__knob:dir(rtl) {
+    transform: translateX(-15px);
+  }
+
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-menu__item {
+    font-weight: 500;
+  }
+
+  /* Badge md: 25 tall, a 12% pill with blur, text-tertiary */
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-badge {
+    background: var(--ss-ink-2);
+    backdrop-filter: blur(10px);
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-badge[data-tone="accent"] {
+    background: var(--ss-accent);
+    color: var(--ss-on-accent);
+  }
+
+  /* Toast: a pill. White with black text, or black at 40% with blur */
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toast {
+    gap: 4px;
+    min-height: 34px;
+    padding: 8px 12px;
+    border-radius: var(--ss-radius-pill);
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+    font: 400 14px/20px var(--ss-font);
+  }
+  /* Black: 40% black with blur, white words, for a toast over artwork */
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toast[data-tone="black"] {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    color: #fff;
+  }
+  /* lg: 44 tall, 16/24, the action («تراجع») 16 from the words */
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toast[data-size="lg"] {
+    gap: 16px;
+    min-height: 44px;
+    padding: 10px 24px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .ss-fit .ss-stage[data-look="thmanyah"] .ss-toast__action { font-weight: 700; }
+
+  /* The house button (TDS Button). The default is the white pill with
+     black text (TDS "Secondary"; black with white text in light): the one
+     primary action of a product screen. TDS's own "Primary" is the green
+     pill, and green means paying, so here it is `subscribe` only; gold is
+     `premium`. Tertiary is frosted 12% white; ghost bare; danger 12% red
+     with the error red text. Sizes, from the TDS Master File: lg 44 (12/36,
+     min 160), md 36 (8/24, min 120, the default), sm 32 (8/12), xs 26 (6/8);
+     icons 20 at lg and md, 16 at sm, 14 at xs. Pressed and hovered are
+     color changes, as TDS draws them; focus adds a ring. */
+  .thm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    min-width: 120px;
+    padding-inline: 24px;
+    border-radius: var(--ss-radius-pill);
+    background: var(--ss-accent);
+    color: var(--ss-on-accent);
+    font: 500 14px/20px var(--ss-font);
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    /* Its own layer, so the label never hops a fraction of a pixel as the
+       press lands */
+    will-change: transform;
+  }
+  .thm-btn > svg { width: 20px; height: 20px; flex: none; }
+  /* secondary: TDS's name for the white pill, the same as the default */
+  .thm-btn[data-variant="secondary"] { background: #fff; color: #000; }
+  .thm-btn:not([data-variant])[data-hover] { background: color-mix(in srgb, var(--ss-accent) 85%, transparent); }
+  .thm-btn[data-variant="secondary"][data-hover] { background: rgba(255, 255, 255, 0.85); }
+  .thm-btn:not([data-variant])[data-pressed] { background: color-mix(in srgb, var(--ss-accent) 75%, transparent); }
+  .thm-btn[data-variant="secondary"][data-pressed] { background: rgba(255, 255, 255, 0.75); }
+  .thm-btn:not([data-variant])[data-focus],
+  .thm-btn[data-variant="secondary"][data-focus] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), var(--thm-ring-secondary); }
+  .thm-btn[data-variant="subscribe"] { background: var(--thm-brand); color: #000; }
+  .thm-btn[data-variant="subscribe"][data-hover] { background: var(--thm-brand-hover); }
+  .thm-btn[data-variant="subscribe"][data-pressed] { background: var(--thm-brand-pressed); }
+  .thm-btn[data-variant="subscribe"][data-focus] { box-shadow: inset 0 0 0 1px var(--thm-brand-pressed), var(--thm-ring-brand); }
+  .thm-btn[data-variant="tertiary"] { background: var(--ss-ink-2); color: var(--ss-text-strong); backdrop-filter: blur(10px); }
+  .thm-btn[data-variant="tertiary"][data-hover] { background: var(--ss-ink-4); }
+  .thm-btn[data-variant="tertiary"][data-pressed] { background: rgba(255, 255, 255, 0.3); }
+  /* tertiary-outline: the icon button's outlined twin */
+  .thm-btn[data-variant="tertiary-outline"] { background: var(--ss-ink-2); color: var(--ss-text-strong); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--thm-border-input); }
+  .thm-btn[data-variant="tertiary"][data-focus],
+  .thm-btn[data-variant="ghost"][data-focus] { box-shadow: inset 0 0 0 1px var(--ss-line-faint), var(--thm-ring-tertiary); }
+  .thm-btn[data-variant="ghost"] { background: transparent; color: var(--ss-text-strong); }
+  .thm-btn[data-variant="ghost"][data-hover] { background: var(--ss-ink-1); }
+  .thm-btn[data-variant="ghost"][data-pressed] { background: var(--ss-ink-2); }
+  .thm-btn[data-variant="outline"] { background: transparent; color: var(--ss-text-strong); box-shadow: inset 0 0 0 1px var(--thm-border-input); }
+  .thm-btn[data-variant="danger"] { background: rgba(239, 70, 50, 0.12); color: var(--ss-danger); }
+  .thm-btn[data-variant="danger"][data-hover] { background: var(--ss-danger); color: #fff; }
+  .thm-btn[data-variant="danger"][data-pressed] { background: rgba(239, 70, 50, 0.2); }
+  .thm-btn[data-variant="danger"][data-focus] { box-shadow: inset 0 0 0 1px rgba(239, 70, 50, 0.05), var(--thm-ring-error); }
+  .thm-btn[data-variant="premium"],
+  .thm-btn[data-variant="gold"] { background: var(--thm-gold); color: #000; }
+  /* Disabled: 12% white, the label at 40%. A form's action waits here
+     until there is a value */
+  .thm-btn[data-variant="disabled"],
+  .thm-btn[data-disabled] { background: var(--ss-ink-2); color: var(--ss-icon-faint); backdrop-filter: blur(10px); box-shadow: none; }
+  /* In a prototype the hover and press are the real ones */
+  .ss-stage[data-interactive] .thm-btn:not([data-variant]):hover { background: color-mix(in srgb, var(--ss-accent) 85%, transparent); }
+  .ss-stage[data-interactive] .thm-btn:not([data-variant]):active { background: color-mix(in srgb, var(--ss-accent) 75%, transparent); }
+  .ss-stage[data-interactive] .thm-btn[data-variant="subscribe"]:hover { background: var(--thm-brand-hover); }
+  .ss-stage[data-interactive] .thm-btn[data-variant="subscribe"]:active { background: var(--thm-brand-pressed); }
+  .ss-stage[data-interactive] .thm-btn[data-variant="tertiary"]:hover { background: var(--ss-ink-4); }
+  .thm-btn[data-size="lg"] { height: 44px; min-width: 160px; padding-inline: 36px; font-size: 16px; line-height: 24px; }
+  .thm-btn[data-size="sm"] { height: 32px; min-width: 0; padding-inline: 12px; }
+  .thm-btn[data-size="sm"] > svg { width: 16px; height: 16px; }
+  .thm-btn[data-size="xs"] { height: 26px; min-width: 0; gap: 4px; padding-inline: 8px; font-size: 12px; line-height: 16px; }
+  .thm-btn[data-size="xs"] > svg { width: 14px; height: 14px; }
+  /* Icon buttons: round, padding 8 around a 20 icon at md (36); lg 44,
+     sm 32 (16 icon), xl 52 (24 icon) */
+  .thm-btn[data-size="icon"] { width: 36px; min-width: 0; padding: 0; }
+  .thm-btn[data-size="icon-lg"] { width: 44px; height: 44px; min-width: 0; padding: 0; }
+  .thm-btn[data-size="icon-sm"] { width: 32px; height: 32px; min-width: 0; padding: 0; }
+  .thm-btn[data-size="icon-sm"] > svg { width: 16px; height: 16px; }
+  .thm-btn[data-size="icon-xl"] { width: 52px; height: 52px; min-width: 0; padding: 0; }
+  .thm-btn[data-size="icon-xl"] > svg { width: 24px; height: 24px; }
+
+  /* TDS parts in a prototype (a part given a handler carries data-tap):
+     cards and tiles give a little under the finger, bare-text controls
+     brighten on hover, a row's words lift. Films never get these. */
+  .ss-stage[data-interactive] :is(.thm-match, .thm-thumb, .thm-show, .thm-moment, .thm-league, .thm-club, .thm-complete, .thm-chip, .thm-radio-card, .thm-nav[data-prominent], .thm-btn, .thm-section__button, .thm-empty__action, .thm-filters__chip)[data-tap] {
+    transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ss-stage[data-interactive] :is(.thm-match, .thm-thumb, .thm-show, .thm-moment, .thm-league, .thm-club, .thm-complete, .thm-radio-card, .thm-nav[data-prominent])[data-tap]:active { transform: scale(0.98); }
+  .ss-stage[data-interactive] :is(.thm-chip, .thm-section__button, .thm-empty__action)[data-tap]:active { transform: scale(0.96); }
+  .ss-stage[data-interactive] .thm-filters__chip[data-tap]:not([data-selected]):hover,
+  .ss-stage[data-interactive] .thm-section__link[data-tap]:hover { color: var(--ss-text-strong); }
+  .ss-stage[data-interactive] :is(.thm-section__button, .thm-empty__action)[data-tap]:hover { background: var(--ss-ink-4); }
+  .ss-stage[data-interactive] .thm-chip[data-tap]:not([data-selected]):hover { background: var(--ss-ink-4); }
+  .ss-stage[data-interactive] :is(.thm-nav:not([data-prominent]), .thm-li__main, .thm-option, .thm-user, .thm-check, .thm-radio, .thm-pbar__item, .thm-transport > span, .thm-phead [data-tap], .thm-content__more)[data-tap]:hover { opacity: 0.8; }
+  .ss-stage[data-interactive] :is(.thm-transport > span)[data-tap]:active { transform: scale(0.9); }
+  .ss-stage[data-interactive] .thm-transport > span { transition: transform 0.15s ease, opacity 0.2s ease; }
+  .ss-stage[data-interactive] .thm-thumb[data-tap]:hover .thm-art__img,
+  .ss-stage[data-interactive] .thm-show[data-tap]:hover .thm-art__img,
+  .ss-stage[data-interactive] .thm-moment[data-tap]:hover .thm-art__img { transform: scale(1.03); }
+  .thm-art__img { transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+  /* A focused control in a prototype: the TDS ring instead of the outline */
+  .ss-stage[data-interactive] :is(.thm-btn, .thm-chip, .thm-filters__chip, .thm-section__button, .thm-empty__action)[data-tap]:focus-visible { outline: 0; box-shadow: var(--thm-ring-secondary); }
+
+  /* A plan card, as app.thmanyah.com/subscribe draws it: #151515 under an
+     8% white wash, 24px corners, 24px padding. The basic plan adds a green
+     wash from its top corner and a green hairline; premium the same in
+     gold. Free has no tint and a tertiary button (سجّل الآن); basic a
+     subscribe button, premium a premium one (both اشترك الآن). */
+  .thm-plan {
+    position: relative;
+    padding: 24px;
+    border-radius: 24px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
+      #151515;
+  }
+  .thm-plan[data-plan="basic"] {
+    background:
+      linear-gradient(232deg, rgba(0, 188, 109, 0.075) 15%, rgba(0, 188, 109, 0) 50%),
+      linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
+      #151515;
+    box-shadow: inset 0 0 0 1px rgba(0, 188, 109, 0.45);
+  }
+  .thm-plan[data-plan="premium"] {
+    background:
+      linear-gradient(232deg, rgba(226, 183, 25, 0.075) 15%, rgba(226, 183, 25, 0) 50%),
+      linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
+      #151515;
+    box-shadow: inset 0 0 0 1px rgba(226, 183, 25, 0.45);
+  }
+
+  /* Media card: #1a1a1a, a 12% hairline, 16px corners, no shadow */
+  .thm-card {
+    border-radius: var(--ss-radius-card);
+    background: var(--ss-chrome);
+    box-shadow: var(--ss-shadow-card);
+  }
+
+  /* LIVE: the only red. A pill with white text, or the 12% wash a live
+     match card gets */
+  .thm-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 25px;
+    padding-inline: 12px;
+    border-radius: var(--ss-radius-pill);
+    background: var(--thm-live);
+    color: #fff;
+    font: 500 13px/1 var(--ss-font);
+  }
+  .thm-live-wash {
+    background-image: linear-gradient(rgba(239, 70, 50, 0.12), rgba(239, 70, 50, 0.12));
+  }
+
+  /* The company's mark, from the font itself: write "ش.ث" inside it and
+     the typeface's own ligature draws the logo. Never draw the mark. */
+  .thm-logo {
+    font-family: var(--ss-font);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  /* An article's running text: never justified (justifying draws kashidas
+     the guide forbids in body copy) */
+  .thm-text {
+    font-family: var(--ss-font-text);
+    line-height: 1.8;
+    text-align: start;
+  }
+
+  /* An editorial or subscription heading */
+  .thm-display {
+    font-family: var(--ss-font-display);
+    font-weight: 900;
+    letter-spacing: 0;
+    color: var(--ss-text-strong);
+  }
+}
+
+/* The label: Thmanyah's text-only logo, from kit/logo (the official file,
+   never typed text). It takes the text color, so the same class serves dark
+   and light; size it by height. It never sits beside the mark. */
+.thm-wordmark {
+  display: inline-block;
+  flex: none;
+  height: 1em;
+  aspect-ratio: 2400 / 904;
+  background: currentColor;
+  -webkit-mask: url('./logo/thmanyah-wordmark.svg') center / contain no-repeat;
+  mask: url('./logo/thmanyah-wordmark.svg') center / contain no-repeat;
+}

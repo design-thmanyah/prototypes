@@ -1,0 +1,164 @@
+/* TDS Mobile heroes (Mobile Library 􁄻 Hero 3705:159128): Hero - Home
+   4647:6794, Hero - Match 4687:54559, Hero - Details 4302:879,
+   Hero - Team & Competition 4355:5253 */
+
+@layer stageshow {
+  .thm-m-hx {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+    padding: 0 16px 42px;
+    background: #000;
+    color: #fff;
+    font-family: var(--ss-font);
+    text-align: center;
+  }
+
+  /* Media and the scrim: clear to 35%, then to black */
+  .thm-m-hx__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--thm-m-hx-tint, var(--thm-m-bg-raised));
+  }
+  .thm-m-hx__media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* A show poster as the art: view the face only, so its drawn title and mark never show twice */
+  .thm-m-hx__media[data-crop] > img,
+  .thm-m-hx__lens[data-crop] { object-view-box: inset(12% 12% 30% 12%); }
+  .thm-m-hx__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 35%, #000 100%);
+  }
+
+  .thm-m-hx__nav { position: absolute; inset-inline: 0; top: 0; z-index: 3; text-align: start; }
+  .thm-m-hx__mute.thm-glass {
+    position: absolute;
+    top: 118px;
+    inset-inline-start: 16px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  .thm-m-hx__content { position: relative; z-index: 1; align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+  .thm-m-hx__actions { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .thm-m-hx .thm-m-hx__cta { width: 204px; box-sizing: border-box; }
+  .thm-m-hx__indicator { position: absolute; bottom: 20px; inset-inline: 0; z-index: 1; display: flex; justify-content: center; }
+
+  /* `Coursel indicator` sm */
+  .thm-m-hx__dots { display: inline-flex; align-items: center; gap: 4px; }
+  .thm-m-hx__dot { position: relative; width: 6px; height: 6px; border-radius: 20px; background: rgba(255, 255, 255, 0.4); overflow: hidden; }
+  .thm-m-hx__dot[data-on] { width: 20px; }
+  .thm-m-hx__dot > span { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 20px; background: #fff; }
+
+  /* Show and live event content */
+  .thm-m-hx__stack { display: flex; flex-direction: column; align-items: center; gap: 16px; align-self: stretch; }
+  .thm-m-hx__body { display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: stretch; }
+  .thm-m-hx__text { display: flex; flex-direction: column; align-items: center; gap: 4px; align-self: stretch; } /* the library sets 8; 4 keeps the line and its title one item (house stack rule) */
+  .thm-m-hx__title { font: 500 14px/18px var(--ss-font); color: #fff; }
+  .thm-m-hx__date { font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.85); }
+  .thm-m-hx__art-title { display: flex; align-items: center; justify-content: center; width: 200px; height: 80px; }
+  .thm-m-hx__art-title[data-align="start"] { justify-content: flex-start; }
+  .thm-m-hx__art-title > img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .thm-m-hx__logo { font: 700 64px/80px var(--ss-font-serif, serif); color: #fff; }
+
+  .thm-m-hx__metadata { display: inline-flex; align-items: center; gap: 8px; }
+  .thm-m-hx__info { display: inline-flex; align-items: center; gap: 4px; font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.75); }
+  .thm-m-hx__info > span { display: inline-flex; align-items: center; gap: 4px; }
+  .thm-m-hx__info i,
+  .thm-m-hx__round i,
+  .thm-m-hx__round2 i { display: block; width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); }
+  .thm-m-hx__subtag { display: inline-flex; align-items: center; gap: 4px; font: 500 12px/16px var(--ss-font-serif-display, var(--ss-font-serif, var(--ss-font))); color: #fff; }
+  .thm-m-hx__bar { font: 400 13px/18px var(--ss-font); color: #fff; }
+
+  /* Match content (home and match page) */
+  .thm-m-hx__match { display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: stretch; }
+  .thm-m-hx__teams { display: flex; align-items: center; justify-content: space-between; align-self: stretch; }
+  .thm-m-hx__club { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 86px; flex: none; }
+  .thm-m-hx__club[data-score] { width: 100px; gap: 16px; }
+  .thm-m-hx__crest { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; color: rgba(255, 255, 255, 0.12); }
+  .thm-m-hx__crest:has(> svg) { background: var(--thm-m-bg-raised); }
+  .thm-m-hx__club[data-score] .thm-m-hx__crest { width: 52px; height: 52px; }
+  .thm-m-hx__crest > img { width: 100%; height: 100%; object-fit: contain; }
+  .thm-m-hx__name { font: 500 14px/20px var(--ss-font); color: #fff; white-space: nowrap; }
+  .thm-m-hx__club[data-score] .thm-m-hx__name { font: 500 12px/16px var(--ss-font); }
+  .thm-m-hx__center { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .thm-m-hx__score { display: flex; align-items: center; gap: 16px; }
+  .thm-m-hx__goal { font: 700 40px/46px var(--ss-font); color: #fff; }
+  .thm-m-hx__minfo { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .thm-m-hx__studio { font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.85); }
+  .thm-m-hx__meta { display: inline-flex; align-items: center; gap: 4px; }
+  .thm-m-hx__round { display: inline-flex; align-items: center; gap: 4px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.85); }
+  .thm-m-hx__round i { background: rgba(255, 255, 255, 0.85); }
+  .thm-m-hx__mark { display: inline-flex; align-items: center; height: 24px; }
+  .thm-m-hx__mark > img { height: 24px; width: auto; max-width: 70px; object-fit: contain; }
+
+  /* ---- Hero - Home ---- */
+  .thm-m-hx[data-hero="home"] .thm-m-hx__content { min-height: 0; }
+
+  /* ---- Hero - Match ---- */
+  .thm-m-hx[data-hero="match"] { justify-content: flex-start; padding: 200px 16px 24px; }
+  .thm-m-hx[data-hero="match"] .thm-m-hx__media { bottom: auto; height: 320px; background: rgba(255, 255, 255, 0.2); }
+  .thm-m-hx__top { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .thm-m-hx__round2 { display: inline-flex; align-items: center; gap: 4px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.85); }
+  .thm-m-hx__round2 i { background: rgba(255, 255, 255, 0.85); }
+  .thm-m-hx__day { font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.75); }
+  .thm-m-hx__badge.thm-material {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    font: 500 13px/18px var(--ss-font);
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .thm-m-hx__badge[data-tone="red"] { color: #fff; }
+  .thm-m-hx__venue { display: inline-flex; align-items: center; gap: 4px; font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.75); }
+  .thm-m-hx__scorers { display: flex; align-items: flex-start; justify-content: center; gap: 8px; align-self: stretch; }
+  .thm-m-hx__col { display: flex; flex-direction: column; gap: 4px; width: 165px; font: 500 12px/16px var(--ss-font); color: #fff; }
+  .thm-m-hx__col[data-side="home"] { text-align: end; }
+  .thm-m-hx__col[data-side="away"] { text-align: start; }
+  .thm-m-hx[data-hero="match"] .thm-m-hx__actions { align-self: stretch; flex-direction: column; gap: 12px; }
+  .thm-m-hx__row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* ---- Hero - Details ---- */
+  .thm-m-hx[data-hero="details"] { height: 560px; gap: 0; padding: 260px 16px 24px; }
+  .thm-m-hx[data-hero="details"] .thm-m-hx__media { bottom: auto; height: 389px; }
+  .thm-m-hx__details { display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: stretch; }
+  .thm-m-hx__about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.85); }
+  .thm-m-hx__about[data-open] { -webkit-line-clamp: unset; }
+  .thm-m-hx__about > b { font-weight: 700; color: #fff; }
+  .thm-m-hx[data-hero="details"][data-device="ipad"] { height: 600px; padding: 0 32px 100px; align-items: flex-start; text-align: start; }
+  .thm-m-hx[data-hero="details"][data-device="ipad"] .thm-m-hx__media { bottom: 0; height: auto; }
+  .thm-m-hx[data-device="ipad"] .thm-m-hx__media::after {
+    background:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0) 60%, #000 100%),
+      linear-gradient(to left, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0) 55%);
+  }
+  .thm-m-hx[data-device="ipad"] .thm-m-hx__content { align-self: flex-start; align-items: flex-start; }
+  .thm-m-hx[data-hero="details"][data-device="ipad"] .thm-m-hx__details { width: 393px; align-items: flex-start; gap: 16px; }
+  .thm-m-hx[data-hero="details"][data-device="ipad"] .thm-m-hx__about { font: 400 14px/20px var(--ss-font); }
+  .thm-m-hx[data-hero="details"][data-device="ipad"] .thm-m-hx__mute { inset-inline-start: 16px; }
+
+  /* ---- Hero - Team & Competition ---- */
+  .thm-m-hx[data-hero="team"] { height: 421px; gap: 0; padding: 0 16px 16px; }
+  .thm-m-hx__entity { display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: stretch; }
+  .thm-m-hx__slot { display: grid; place-items: center; width: 68px; height: 100px; }
+  .thm-m-hx__slot > img { width: 100%; height: 100%; object-fit: contain; }
+  .thm-m-hx__entity-name { align-self: stretch; font: 700 24px/28px var(--ss-font); color: #fff; }
+  .thm-m-hx[data-hero="team"][data-device="ipad"] { height: 600px; padding: 0 32px 100px; align-items: flex-start; text-align: start; }
+  .thm-m-hx[data-hero="team"][data-device="ipad"] .thm-m-hx__entity { width: 429px; align-items: flex-start; gap: 16px; }
+}

@@ -1,0 +1,101 @@
+/* TDS Mobile cards: rails (376:33868), video card (684:1330), the
+   art-backed match card (1124:3397) and live event card (3217:810) */
+
+@layer stageshow {
+  .thm-m-rail { display: flex; flex-direction: column; gap: 16px; font-family: var(--ss-font); }
+  .thm-m-rail > .thm-section { padding-inline: 16px; }
+  .thm-m-rail__row {
+    display: flex;
+    gap: 16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .thm-m-rail__row::-webkit-scrollbar { display: none; }
+  .thm-m-rail__row > * { flex: none; }
+
+  .thm-m-vcard { display: flex; flex-direction: column; gap: 8px; color: #fff; font-family: var(--ss-font); }
+  .thm-m-vcard .thm-thumb { background: #1a1a1a; }
+  .thm-m-vcard__head { display: flex; align-items: flex-start; gap: 8px; }
+  .thm-m-vcard__title {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font: 500 14px/18px var(--ss-font);
+  }
+  .thm-m-vcard__more { display: inline-grid; flex: none; place-items: center; color: var(--ss-text); }
+  .thm-m-vcard__meta { display: flex; gap: 4px; font: 400 12px/16px var(--ss-font); color: var(--ss-text); }
+  .thm-m-vcard__meta b { margin-inline-end: 4px; font-weight: 700; }
+
+  .thm-m-amatch {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 230px;
+    height: 160px;
+    padding: 6px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #1a1a1a;
+    color: #fff;
+    font-family: var(--ss-font);
+    transition: transform 0.2s ease;
+  }
+  .thm-m-amatch[data-tap]:active { transform: scale(0.98); }
+  .thm-m-amatch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75));
+  }
+  .thm-m-amatch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+    pointer-events: none;
+  }
+  .thm-m-amatch__cover { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .thm-m-amatch__top { display: flex; align-items: center; justify-content: space-between; }
+  .thm-m-amatch__mark { display: grid; place-items: center; width: 50px; height: 24px; }
+  .thm-m-amatch__mark > img { max-width: 27px; max-height: 24px; object-fit: contain; }
+  .thm-m-amatch__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding-block: 6px;
+    padding-inline: 12px 6px;
+    border-radius: var(--ss-radius-pill);
+    font: 500 12px/16px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-m-amatch__pill[data-live] { background: var(--thm-live); box-shadow: 0 0 2px rgba(0, 0, 0, 0.1), 0 1px 8px rgba(0, 0, 0, 0.12); }
+  .thm-m-amatch__foot { display: flex; align-items: flex-end; justify-content: space-between; height: 100px; padding: 0 8px 6px; }
+  .thm-m-amatch__team { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 8px; font: 400 12px/16px var(--ss-font); color: var(--thm-text-secondary); }
+  .thm-m-amatch__team > img { width: 42px; height: 42px; object-fit: contain; }
+  .thm-m-amatch[data-live] .thm-m-amatch__team { flex: none; width: 54px; font-size: 10px; line-height: 12px; color: var(--ss-text-faint); }
+  .thm-m-amatch[data-live] .thm-m-amatch__team > img { width: 36px; height: 36px; }
+  .thm-m-amatch__slant { align-self: center; width: 16px; height: 1px; background: var(--ss-line); transform: rotate(109deg); }
+  .thm-m-amatch__scores { display: flex; align-items: flex-start; justify-content: center; gap: 4px; width: 90px; height: 36px; margin-bottom: 14px; }
+  .thm-m-amatch__goal { display: flex; flex-direction: column; align-items: center; font: 700 24px/28px var(--ss-font); font-feature-settings: "ss01"; color: var(--thm-text-secondary); }
+  .thm-m-amatch__goal small { font: 400 10px/12px var(--ss-font); color: var(--ss-text-faint); }
+  .thm-m-amatch__clock { align-self: center; font: 400 10px/12px var(--ss-font); color: var(--ss-text); }
+  .thm-m-amatch__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    padding: 0 8px 6px;
+    font: 500 13px/18px var(--ss-font);
+  }
+}

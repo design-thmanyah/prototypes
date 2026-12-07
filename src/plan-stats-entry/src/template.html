@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أرقامك · نقطة الدخول</title>
+<style>
+@font-face{font-family:"Thmanyah Sans";font-weight:400;src:url(data:font/woff2;base64,{{f:thmanyahsans-Regular}}) format("woff2")}
+@font-face{font-family:"Thmanyah Sans";font-weight:500;src:url(data:font/woff2;base64,{{f:thmanyahsans-Medium}}) format("woff2")}
+@font-face{font-family:"Thmanyah Sans";font-weight:700;src:url(data:font/woff2;base64,{{f:thmanyahsans-Bold}}) format("woff2")}
+@font-face{font-family:"Thmanyah Serif Display";font-weight:700;src:url(data:font/woff2;base64,{{f:thmanyahserifdisplay-Bold}}) format("woff2")}
+
+:root{
+  --board:#f3f3f1; --board-ink:#0b0b0b; --board-2:rgba(0,0,0,.6); --board-3:rgba(0,0,0,.42);
+  --board-line:rgba(0,0,0,.1); --board-card:#fff; --tag:#0b0b0b; --tag-ink:#fff;
+  /* phone (always dark: TDS app screens) */
+  --bg:#000; --w04:rgba(255,255,255,.04); --w08:rgba(255,255,255,.08); --w12:rgba(255,255,255,.12);
+  --w16:rgba(255,255,255,.16); --t1:#fff; --t2:rgba(255,255,255,.64); --t3:rgba(255,255,255,.42);
+  --gold:#ffba00; --green:#00bc6d;
+  --photo:url(data:image/jpeg;base64,{{img:match}});
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--board:#0e0e0e;--board-ink:#f2f2f2;--board-2:rgba(255,255,255,.62);--board-3:rgba(255,255,255,.4);--board-line:rgba(255,255,255,.1);--board-card:#161616;--tag:#f2f2f2;--tag-ink:#000}
+}
+:root[data-theme="dark"]{--board:#0e0e0e;--board-ink:#f2f2f2;--board-2:rgba(255,255,255,.62);--board-3:rgba(255,255,255,.4);--board-line:rgba(255,255,255,.1);--board-card:#161616;--tag:#f2f2f2;--tag-ink:#000}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--board);color:var(--board-ink)}
+body{font-family:"Thmanyah Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+bdi,.num{unicode-bidi:isolate;direction:ltr;display:inline-block}
+svg{display:block}
+
+/* ---------- board ---------- */
+.wrap{max-width:1680px;margin:0 auto;padding:56px 40px 96px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:40px;align-items:end;margin-bottom:56px}
+.eyebrow{font-size:13px;color:var(--board-3);margin-bottom:10px}
+h1{font-family:"Thmanyah Serif Display";font-weight:700;font-size:44px;line-height:1.15}
+.intro p{color:var(--board-2);font-size:15px;margin-top:12px;max-width:640px}
+.brief{background:var(--board-card);border:1px solid var(--board-line);border-radius:16px;padding:18px 20px;font-size:13.5px;color:var(--board-2)}
+.brief b{color:var(--board-ink);font-weight:500}
+.brief li{list-style:none;padding:6px 0;border-bottom:1px solid var(--board-line);display:flex;gap:10px}
+.brief li:last-child{border:0}
+.brief li span:first-child{color:var(--board-3);min-width:64px}
+
+section{margin-top:72px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--board-line);padding-top:22px;margin-bottom:28px;flex-wrap:wrap}
+.sec-head h2{font-size:22px;font-weight:700}
+.sec-head p{color:var(--board-2);font-size:14px}
+.row{display:flex;gap:28px;overflow-x:auto;padding:14px 12px 12px;margin:0 -12px;scroll-snap-type:x mandatory}
+.cell{flex:0 0 auto;width:330px;scroll-snap-align:start}
+.cap{margin-top:16px}
+.cap .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:var(--tag);color:var(--tag-ink);border-radius:99px;padding:2px 10px}
+.cap h3{font-size:16px;font-weight:700;margin:8px 0 4px}
+.cap p{font-size:13.5px;color:var(--board-2)}
+.cap .pro,.cap .con{font-size:12.5px;margin-top:6px;color:var(--board-2);display:flex;gap:6px}
+.cap .pro::before{content:"+";color:var(--green);font-weight:700}
+.cap .con::before{content:"−";color:#d55;font-weight:700}
+.rec{outline:2px solid var(--green);outline-offset:6px;border-radius:56px}
+.rec-tag{background:var(--green)!important;color:#000!important}
+
+/* ---------- phone ---------- */
+.phone-box{width:330px;height:715px;position:relative}
+.phone{width:393px;height:852px;transform:scale(.8397);transform-origin:top right;position:absolute;top:0;right:0;
+  background:var(--bg);border-radius:56px;overflow:hidden;color:var(--t1);
+  box-shadow:0 0 0 10px #1b1b1b,0 0 0 11px #333,0 30px 60px -20px rgba(0,0,0,.35)}
+.status{position:absolute;inset:0 0 auto 0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 34px;z-index:30;direction:ltr;font-weight:700;font-size:16px;pointer-events:none}
+.status .island{position:absolute;left:50%;top:11px;width:124px;height:36px;background:#000;border-radius:20px;transform:translateX(-50%)}
+.status .sig{display:flex;gap:6px;align-items:center}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:136px;height:5px;border-radius:9px;background:#fff;z-index:40}
+.screens{position:absolute;inset:0}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .3s;background:var(--bg)}
+.screen::-webkit-scrollbar{display:none}
+.screen.sub{transform:translateX(-100%)}
+.phone.open .screen.settings{transform:translateX(28%);opacity:.4}
+.phone.open .screen.sub{transform:none}
+
+/* settings */
+.set-pad{padding:62px 16px 140px}
+.user{display:flex;align-items:center;gap:16px;padding:16px 0}
+.avatar{width:60px;height:60px;border-radius:50%;background:#4a4458;display:grid;place-items:center;position:relative;flex:none;font-family:"Thmanyah Serif Display";font-size:28px}
+.avatar .badge{position:absolute;top:-2px;left:-2px;width:22px;height:22px;border-radius:50%;background:#000;display:grid;place-items:center}
+.avatar .badge i{width:18px;height:18px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.avatar .badge i svg{width:12px;height:12px;color:#000}
+.uname{font-family:"Thmanyah Serif Display";font-weight:700;font-size:32px;line-height:1.1}
+.uphone{font-size:13px;color:var(--t2);margin-top:6px}
+.user .back{margin-inline-start:auto;color:var(--t1);width:24px;height:24px}
+.divider{height:1px;background:var(--w12);margin:16px 0 0}
+.list{padding-top:8px}
+.li{display:flex;align-items:center;gap:12px;padding:16px 0;cursor:default}
+.li .ic{width:24px;height:24px;flex:none}
+.li .tx{flex:1;min-width:0}
+.li .tt{font-size:16px;font-weight:500}
+.li .st{font-size:12px;color:var(--t3);margin-top:2px}
+.li .val{font-size:13px;color:var(--t3)}
+.li .chev{width:18px;height:18px;color:var(--t2);flex:none}
+
+.tabbar{position:absolute;bottom:22px;left:20px;right:20px;display:flex;gap:10px;align-items:center;z-index:25;flex-direction:row-reverse;pointer-events:none}
+.tabbar .search{width:62px;height:62px;border-radius:50%;background:rgba(40,40,40,.72);backdrop-filter:blur(20px);border:1px solid var(--w12);display:grid;place-items:center}
+.tabbar .tabs{flex:1;height:62px;border-radius:99px;background:rgba(40,40,40,.72);backdrop-filter:blur(20px);border:1px solid var(--w12);display:flex;padding:4px;gap:4px}
+.tabbar .tab{flex:1;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;color:var(--t2)}
+.tabbar .tab.on{background:var(--w12);color:#fff;font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.fade-bot{position:absolute;inset:auto 0 0 0;height:150px;background:linear-gradient(transparent,#000 70%);z-index:20;pointer-events:none}
+
+/* entry points */
+.entry{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.entry:active{transform:scale(.98)}
+.photo{background-image:var(--photo);background-size:cover;background-position:center 40%}
+.e-banner{margin-top:8px;border-radius:16px;overflow:hidden;position:relative;height:168px;display:block}
+.e-banner .photo{position:absolute;inset:0;background-size:135%;background-position:62% 34%}
+.e-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.88) 92%)}
+.e-banner .in{position:absolute;inset:auto 16px 14px 16px;z-index:2;display:flex;align-items:flex-end;gap:12px}
+.e-banner .in .txt{flex:1}
+.kicker{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--t2);margin-bottom:4px}
+.kicker svg{width:14px;height:14px}
+.e-title{font-size:18px;font-weight:700;line-height:1.3}
+.e-sub{font-size:13px;color:var(--t2);margin-top:2px}
+.circle-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);display:grid;place-items:center;flex:none}
+.circle-btn svg{width:18px;height:18px}
+
+.e-strip{margin-top:8px;background:var(--w08);border-radius:16px;padding:14px;display:block}
+.e-strip .top{display:flex;align-items:center;gap:12px}
+.thumb{width:48px;height:48px;border-radius:8px;flex:none;background-size:260%;background-position:46% 30%}
+.e-strip .top .txt{flex:1}
+.e-strip .tt{font-size:15px;font-weight:700}
+.e-strip .st{font-size:12px;color:var(--t2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border-top:1px solid var(--w08);padding-top:12px}
+.stat{padding-inline-start:10px;border-inline-start:1px solid var(--w08)}
+.stat:first-child{border:0;padding:0}
+.stat .n{font-size:22px;font-weight:700;line-height:1.1}
+.stat .n small{font-size:12px;font-weight:400;color:var(--t2);margin-inline-start:4px}
+.stat .l{font-size:12px;color:var(--t2);margin-top:2px;display:flex;align-items:center;gap:4px}
+.stat .l svg{width:14px;height:14px}
+
+.e-merge{margin-top:8px;border-radius:16px;overflow:hidden;background:var(--w08);display:block}
+.e-merge .cover{height:118px;position:relative;background-size:150%;background-position:30% 32%}
+.e-merge .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(20,20,20,1))}
+.e-merge .body{padding:0 14px 14px;margin-top:-26px;position:relative;z-index:2}
+.plan{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:700}
+.plan svg{width:22px;height:22px}
+.e-merge .meta{font-size:12.5px;color:var(--t2);margin-top:2px}
+.e-merge .stats{margin-top:12px}
+.e-merge .foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--w08);font-size:14px;font-weight:500}
+.e-merge .foot svg{width:16px;height:16px;color:var(--t2)}
+
+.e-nudge{margin-top:8px;border-radius:16px;overflow:hidden;position:relative;display:block;height:180px}
+.e-nudge .main{position:absolute;inset:0;background-size:125%;background-position:75% 30%}
+.e-nudge .pip{position:absolute;top:14px;left:14px;width:112px;height:63px;border-radius:8px;border:2px solid #fff;background-size:420%;background-position:50% 26%;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.e-nudge::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.9))}
+.e-nudge .in{position:absolute;inset:auto 16px 14px 16px;z-index:2;display:flex;align-items:flex-end;gap:12px}
+.e-nudge .in .txt{flex:1}
+.pill-sm{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);font-size:11.5px;position:absolute;top:14px;right:14px;z-index:3}
+.pill-sm svg{width:13px;height:13px}
+
+/* subscription page */
+.navbar{position:sticky;top:0;z-index:15;height:106px;padding-top:54px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#000 88%,rgba(0,0,0,0))}
+.navbar .ttl{font-size:16px;font-weight:700}
+.navbar .bk{position:absolute;right:16px;top:58px;width:40px;height:40px;border-radius:50%;background:var(--w12);display:grid;place-items:center;cursor:pointer}
+.navbar .bk svg{width:20px;height:20px}
+.navbar.glass{background:transparent;position:absolute;left:0;right:0}
+.topfade{position:absolute;inset:0 0 auto 0;height:60px;background:linear-gradient(#000 40%,rgba(0,0,0,0));z-index:28;pointer-events:none}
+.sub-pad{padding:0 16px 150px}
+.card{background:var(--w08);border-radius:16px;overflow:hidden}
+.pcard .pcover{height:150px;background-size:cover;background-position:50% 38%;position:relative}
+.pcard .pcover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,20,20,1))}
+.pcard .pb{padding:4px 16px 16px;position:relative}
+.pcard .pt{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700}
+.pcard .pt svg{width:22px;height:22px}
+.pcard p{font-size:13.5px;color:var(--t2);margin-top:6px}
+.ghost-btn{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:99px;background:var(--w12);font-size:13px;font-weight:700;margin-top:14px}
+.renew{font-size:13px;color:var(--t2);padding:14px 16px;border-top:1px solid var(--w08)}
+.renew b{color:#fff;font-weight:700}
+.h2{font-size:20px;font-weight:700;margin-top:32px}
+.h2s{font-size:13px;color:var(--t2);margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--w08);border-radius:16px;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.tile.wide{grid-column:span 2}
+.tile .tl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2)}
+.tile .tl svg{width:16px;height:16px;color:#fff}
+.tile .tv{font-size:28px;font-weight:700;line-height:1}
+.tile .tv small{font-size:13px;color:var(--t2);font-weight:400;margin-inline-start:6px}
+.rail{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.fcard{flex:0 0 133px;cursor:pointer}
+.fcard .fimg{height:166px;border-radius:18px;background-color:#1a1a1a;position:relative;overflow:hidden;background-size:cover}
+.fcard .fimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.65))}
+.fcard .chip{position:absolute;bottom:10px;right:10px;z-index:2;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);display:grid;place-items:center}
+.fcard .chip svg{width:18px;height:18px}
+.fcard .play{position:absolute;top:10px;left:10px;z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center}
+.fcard .play svg{width:12px;height:12px}
+.fcard .ft{font-size:15px;font-weight:700;margin-top:8px}
+.fcard .mini-pip{position:absolute;top:12px;right:12px;width:60px;height:38px;border-radius:5px;border:1.5px solid #fff;background-size:480%;background-position:50% 26%;z-index:2}
+.fcard .dev2{position:absolute;inset:auto 10px 50px auto;width:42px;height:70px;border-radius:8px;border:1.5px solid #fff;background-size:900%;background-position:47% 30%;z-index:2}
+
+/* full-bleed hero variant */
+.hero{height:330px;position:relative;background-size:cover;background-position:52% 30%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.2) 55%,#000 100%)}
+.hero .hin{position:absolute;inset:auto 16px 8px 16px;z-index:2}
+.hero .plan{font-size:13px;font-weight:500;color:var(--t2)}
+.hero .plan svg{width:18px;height:18px}
+.hero h4{font-family:"Thmanyah Serif Display";font-weight:700;font-size:30px;line-height:1.2;margin-top:4px}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;background:#1c1c1c;border-radius:40px;z-index:51;transform:translateY(110%);transition:transform .45s cubic-bezier(.32,.72,0,1);padding:10px 10px 22px;overflow:hidden}
+.phone.sheet-open .scrim{opacity:1;pointer-events:auto}
+.phone.sheet-open .sheet{transform:none}
+.sheet .vid{height:216px;border-radius:30px;overflow:hidden;position:relative;background:#111}
+.sheet .vid .kb{position:absolute;inset:-10%;background-size:cover;animation:kb 7s ease-in-out infinite alternate}
+.sheet .vid .pipv{position:absolute;top:14px;left:14px;width:120px;height:68px;border-radius:8px;border:2px solid #fff;background-size:420%;background-position:50% 26%;z-index:2;animation:pipin 7s ease-in-out infinite}
+@keyframes kb{from{transform:scale(1) translateX(0)}to{transform:scale(1.12) translateX(-4%)}}
+@keyframes pipin{0%,12%{opacity:0;transform:scale(.6)}22%,100%{opacity:1;transform:none}}
+.sheet .prog{position:absolute;left:16px;right:16px;bottom:14px;height:3px;border-radius:3px;background:rgba(255,255,255,.3);z-index:2;direction:ltr;overflow:hidden}
+.sheet .prog i{display:block;height:100%;background:#fff;width:0;animation:prog 7s linear infinite}
+@keyframes prog{to{width:100%}}
+.sheet .gif{position:absolute;bottom:26px;right:16px;z-index:2;font-size:11px;background:rgba(0,0,0,.55);border-radius:99px;padding:1px 8px}
+.sheet .x{position:absolute;top:22px;right:22px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:3;cursor:pointer}
+.sheet .x svg{width:16px;height:16px}
+.sheet .sb{padding:18px 14px 0;text-align:center}
+.sheet h5{font-size:22px;font-weight:700}
+.sheet p{font-size:14px;color:var(--t2);margin-top:6px}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:99px;background:#fff;color:#000;font-weight:700;font-size:16px;margin-top:20px;cursor:pointer}
+.hint{position:absolute;z-index:60;bottom:-34px;right:0;left:0;text-align:center;font-size:12px;color:var(--board-3)}
+
+@media (max-width:820px){
+  .wrap{padding:32px 16px 64px}
+  .intro{grid-template-columns:1fr}
+  h1{font-size:32px}
+  .row{gap:20px}
+  .cell{width:300px}
+  .phone-box{width:300px;height:650px}
+  .phone{transform:scale(.7634)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <div>
+      <div class="eyebrow">الاشتراك · أرقامك</div>
+      <h1>بانر «أرقامك» في الإعدادات، وصور حقيقية للمزايا</h1>
+      <p>الهيكل كما هو في الصفحتين. التغيير الوحيد في الإعدادات: بانر أسفل الاسم والأفاتار. والتغيير الوحيد في صفحة الاشتراك: صور حقيقية في بطاقات «مزايا لم تجرّبها بعد» بدل الرسومات. اضغط البانر ليفتح صفحة الاشتراك، واضغط أي بطاقة ميزة لترى المعاينة.</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="row" id="mainRow"></div>
+  </section>
+</div>
+
+<script>
+const I = {
+  chevL:`{{i:chevron-left}}`, prem:`{{i:subscription-premium}}`, sub:`{{i:subscription}}`,
+  translate:`{{i:translate}}`, bell:`{{i:bell}}`, devices:`{{i:devices}}`, volume:`{{i:volume-full}}`,
+  help:`{{i:help}}`, shield:`{{i:shield-check}}`, power:`{{i:power}}`, home:`{{i:home-fill}}`,
+  clips:`{{i:video-play}}`, user:`{{i:user-fill}}`, search:`{{i:search}}`, noAds:`{{i:megaphone-off}}`,
+  quality:`{{i:quality}}`, goal:`{{i:goal}}`, rewatch:`{{i:rewatch}}`, mic:`{{i:mic}}`, split:`{{i:split}}`,
+  close:`{{i:close}}`, play:`{{i:play-fill}}`, check:`{{i:check}}`, chart:`{{i:statistics}}`, frame:`{{i:frame}}`
+};
+const n = v => `<bdi>${v}</bdi>`;
+
+const status = `<div class="status"><span>9:41</span><span class="island"></span><span class="sig">
+  <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12" fill="#fff"><path d="M8 2.6c2.2 0 4.2.9 5.7 2.3l1.1-1.1A9.6 9.6 0 0 0 8 1C5.4 1 3 2 1.2 3.8l1.1 1.1A8 8 0 0 1 8 2.6Zm0 3.2c1.3 0 2.6.5 3.5 1.4l1.1-1.1A6.5 6.5 0 0 0 8 4.2c-1.8 0-3.4.7-4.6 1.9l1.1 1.1C5.4 6.3 6.7 5.8 8 5.8Zm0 3.2c-.5 0-1 .2-1.3.5L8 11l1.3-1.5C9 9.2 8.5 9 8 9Z"/></svg>
+  <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#fff" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2" fill="#fff"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="#fff" opacity=".4"/></svg>
+</span></div>`;
+
+const tabbar = `<div class="fade-bot"></div><div class="tabbar">
+  <div class="tabs"><div class="tab">${I.home}<span>الرئيسية</span></div><div class="tab">${I.clips}<span>لقطات</span></div><div class="tab on">${I.user}<span>حسابي</span></div></div>
+  <div class="search">${I.search}</div></div>`;
+
+const row = (ic, t, val='', st='') => `<div class="li"><span class="ic">${ic}</span><div class="tx"><div class="tt">${t}</div>${st?`<div class="st">${st}</div>`:''}</div>${val?`<span class="val">${val}</span>`:''}${t==='تسجيل الخروج'?'':`<span class="chev">${I.chevL}</span>`}</div>`;
+
+function settingsList(withSub=true){
+  return `<div class="list">
+    ${withSub?row(I.sub,'إدارة الاشتراك','شهري','حتى 31 مايو 2027'):''}
+    ${row(I.translate,'اللغة','العربية')}
+    ${row(I.bell,'الإشعارات','','النص الفرعي أو الوصف يوضع هنا.')}
+    ${row(I.devices,'الأجهزة المرتبطة')}
+    ${row(I.volume,'تفضيلات الصوت','المعلقين')}
+    ${row(I.help,'مركز المساعدة')}
+    ${row(I.shield,'سياسة الخصوصية')}
+    ${row(I.power,'تسجيل الخروج')}
+  </div>`;
+}
+const userBlock = `<div class="user">
+  <div class="avatar">ع<span class="badge"><i>${I.check}</i></span></div>
+  <div><div class="uname">عبدالرحمن</div><div class="uphone">${n('0532328624')}</div></div>
+  <span class="back">${I.chevL}</span></div>`;
+
+/* ---------- entry points ---------- */
+const E = {
+  A: `<a class="entry e-banner">
+        <div class="photo"></div>
+        <div class="in"><div class="txt">
+          <div class="kicker">${I.prem}<span>الباقة المميزة</span></div>
+          <div class="e-title">شوف وش استمتعت به في تجربتك</div>
+          <div class="e-sub">${n('6')} ساعات بدون إعلانات، و${n('5')} بدقة ${n('4K')}</div>
+        </div><span class="circle-btn">${I.chevL}</span></div>
+      </a>`,
+  B: `<a class="entry e-strip">
+        <div class="top"><div class="thumb photo"></div>
+          <div class="txt"><div class="tt">ما استمتعت به</div><div class="st">خلال تجربتك حتى الآن</div></div>
+          <span class="chev" style="width:18px;height:18px;color:var(--t2)">${I.chevL}</span></div>
+        <div class="stats">
+          <div class="stat"><div class="n">${n('6')}<small>ساعات</small></div><div class="l">${I.noAds}بدون إعلانات</div></div>
+          <div class="stat"><div class="n">${n('5')}<small>ساعات</small></div><div class="l">${I.quality}دقة ${n('4K')}</div></div>
+          <div class="stat"><div class="n">${n('6')}<small>مرات</small></div><div class="l">${I.goal}أحداث المباراة</div></div>
+        </div></a>`,
+  C: `<a class="entry e-merge">
+        <div class="cover photo"></div>
+        <div class="body">
+          <div class="plan">${I.prem}الباقة المميزة</div>
+          <div class="meta">تجربة مجانية حتى ${n('6')} ديسمبر ${n('2026')}</div>
+          <div class="stats">
+            <div class="stat"><div class="n">${n('6')}<small>ساعات</small></div><div class="l">بدون إعلانات</div></div>
+            <div class="stat"><div class="n">${n('5')}<small>ساعات</small></div><div class="l">دقة ${n('4K')}</div></div>
+            <div class="stat"><div class="n">${n('6')}<small>مرات</small></div><div class="l">أحداث المباراة</div></div>
+          </div>
+          <div class="foot"><span>إدارة الاشتراك</span>${I.chevL}</div>
+        </div></a>`,
+  D: `<a class="entry e-nudge">
+        <div class="main photo"></div><div class="pip photo"></div>
+        <span class="pill-sm">${I.prem}ضمن باقتك</span>
+        <div class="in"><div class="txt">
+          <div class="e-title">${n('3')} مزايا لم تجرّبها بعد</div>
+          <div class="e-sub">منها مباراتان في شاشة واحدة</div>
+        </div><span class="circle-btn">${I.chevL}</span></div>
+      </a>`
+};
+
+/* ---------- subscription page ---------- */
+const features = [
+  {t:'مباراتان في شاشة', ic:I.split, pos:'20% 36%', extra:'<div class="mini-pip photo"></div>', d:'تابع مباراتين في وقت واحد، وبدّل الصوت بينهما بلمسة.'},
+  {t:'اختيار التعليق', ic:I.mic, pos:'48% 30%', extra:'', d:'اختر المعلّق اللي تحبه، أو شاهد بصوت الملعب فقط.'},
+  {t:'جهازان معًا', ic:I.devices, pos:'86% 30%', extra:'<div class="dev2 photo"></div>', d:'شاهد على جهازين في نفس الوقت بحساب واحد.'},
+];
+const fcards = features.map((f,i)=>`<div class="fcard" data-f="${i}">
+  <div class="fimg photo" style="background-position:${f.pos};background-size:auto 100%">${f.extra}<span class="play">${I.play}</span></div>
+  <div class="ft">${f.t}</div></div>`).join('');
+
+const tiles = `<div class="grid2">
+  <div class="tile"><div class="tl">${I.noAds}بدون إعلانات</div><div class="tv">${n('6')}<small>ساعات</small></div></div>
+  <div class="tile"><div class="tl">${I.quality}دقة ${n('4K')}</div><div class="tv">${n('5')}<small>ساعات</small></div></div>
+  <div class="tile"><div class="tl">${I.frame}ألوان ${n('HDR')}</div><div class="tv">${n('&lt;1')}<small>ساعة</small></div></div>
+  <div class="tile"><div class="tl">${I.goal}أحداث المباراة</div><div class="tv">${n('6')}<small>مرات</small></div></div>
+  <div class="tile wide"><div class="tl">${I.rewatch}الرجوع في البث</div><div class="tv">${n('4')}<small>مرات</small></div></div>
+</div>`;
+
+const renew = `<div class="renew">بعد انتهاء تجربتك المجانية في <b>${n('6')} ديسمبر ${n('2026')}</b> سيُخصم منك <b>${n('700')} ريال</b> سنويًا.</div>`;
+
+function subPage(variant='card'){
+  const nav = `<div class="navbar ${variant==='hero'?'glass':''}"><span class="bk" data-back>${I.chevL.replace('<svg','<svg style="transform:scaleX(-1)"')}</span><span class="ttl">${variant==='hero'?'':'الاشتراك'}</span></div>`;
+  const head = variant==='hero'
+    ? `<div class="hero photo"><div class="hin"><div class="plan">${I.prem}الباقة المميزة</div><h4>هذا اللي استمتعت به في تجربتك</h4></div></div>
+       <div class="sub-pad"><div class="card" style="margin-top:12px">${renew.replace('class="renew"','class="renew" style="border:0"')}<div style="padding:0 16px 16px"><span class="ghost-btn" style="margin:0">إدارة الاشتراك</span></div></div>`
+    : `<div class="sub-pad"><div class="card pcard"><div class="pb" style="padding-top:16px">
+          <div class="pt">${I.prem}الباقة المميزة</div>
+          <p>استمتع بأعلى جودة مشاهدة ${n('4K')} بتقنية ${n('HDR')}، ومحتوى مميز وحصري، ومزايا أكثر ضمن باقتك.</p>
+          <span class="ghost-btn">إدارة الاشتراك</span></div>${renew}</div>`;
+  return `${nav}${head}
+    <div class="h2">ما استمتعت به</div><div class="h2s">خلال تجربتك حتى الآن.</div>${tiles}
+    <div class="h2">مزايا لم تجرّبها بعد</div><div class="h2s">وكلها ضمن باقتك.</div><div class="rail">${fcards}</div>
+  </div>`;
+}
+
+const sheet = `<div class="scrim" data-close></div><div class="sheet">
+  <div class="vid"><div class="kb photo"></div><div class="pipv photo"></div><span class="gif">معاينة · GIF</span><div class="prog"><i></i></div></div>
+  <span class="x" data-close>${I.close}</span>
+  <div class="sb"><h5 data-st>مباراتان في شاشة</h5><p data-sd></p><div class="btn" data-close>جرّبها في المباراة الجاية</div></div></div>`;
+
+function phone({entry, withSub=true, subVariant='card', startOpen=false}){
+  return `<div class="phone-box"><div class="phone ${startOpen?'open':''}"><div class="topfade"></div>${status}
+    <div class="screens">
+      <div class="screen settings"><div class="set-pad">${userBlock}${entry?E[entry]:''}<div class="divider"></div>${settingsList(withSub)}</div>${''}</div>
+      <div class="screen sub">${subPage(subVariant)}</div>
+    </div>${tabbar}${sheet}<div class="home-ind"></div></div></div>`;
+}
+
+const cells = [
+  {entry:'A', tag:'الإعدادات', h:'إضافة بانر فقط', p:'نفس صفحة الإعدادات في فيقما، وأضفنا بانر بصورة حقيقية أسفل الاسم والأفاتار. يفتح صفحة الاشتراك.', note:'الجديد: البانر فقط. باقي الصفحة بدون تغيير.'},
+  {startOpen:true, tag:'صفحة الاشتراك', h:'صور حقيقية بدل الرسومات', p:'نفس هيكل الصفحة الحالية. بطاقات «مزايا لم تجرّبها بعد» صارت صورًا حقيقية من التطبيق بدل الرسومات، وتفتح معاينة فيديو أو GIF.', note:'الجديد: صور البطاقات والمعاينة فقط.'},
+];
+function cap(c){
+  return `<div class="cap"><span class="tag">${c.tag}</span><h3>${c.h}</h3><p>${c.p}</p><div class="pro">${c.note}</div></div>`;
+}
+document.getElementById('mainRow').innerHTML = cells.map(c=>`<div class="cell">${phone(c)}${cap(c)}</div>`).join('');
+
+/* interactions */
+document.querySelectorAll('.phone').forEach(ph=>{
+  ph.addEventListener('click',e=>{
+    if(e.target.closest('.entry')){ph.classList.add('open');ph.querySelector('.screen.sub').scrollTop=0;return;}
+    if(e.target.closest('[data-back]')){ph.classList.remove('open');return;}
+    const fc=e.target.closest('.fcard');
+    if(fc){const f=features[+fc.dataset.f];
+      ph.querySelector('[data-st]').textContent=f.t; ph.querySelector('[data-sd]').textContent=f.d;
+      const pip=ph.querySelector('.pipv'); pip.style.display = f.extra.includes('mini-pip')?'block':'none';
+      ph.querySelector('.kb').style.backgroundPosition=f.pos;
+      ph.querySelectorAll('.prog i,.kb,.pipv').forEach(el=>{el.style.animation='none';el.offsetWidth;el.style.animation='';});
+      ph.classList.add('sheet-open');return;}
+    if(e.target.closest('[data-close]')) ph.classList.remove('sheet-open');
+  });
+});
+</script>
+</body>
+</html>

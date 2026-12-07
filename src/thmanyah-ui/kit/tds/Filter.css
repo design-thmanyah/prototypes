@@ -1,0 +1,72 @@
+/* TDS Filter (Thmanyah Components › Filter: Filter Chip 239:25284, Filter
+   Bar Chip 380:30556, Filter Bar 380:30574) */
+
+@layer stageshow {
+  .thm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding-inline: 16px;
+    border-radius: var(--ss-radius-pill);
+    background: var(--ss-ink-2);
+    box-shadow: inset 0 0 0 1px var(--thm-border-input);
+    color: var(--ss-text-strong);
+    font: 400 16px/24px var(--ss-font);
+    font-feature-settings: "ss01" 1;
+    white-space: nowrap;
+    will-change: transform;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .thm-chip[data-selected] {
+    padding-inline-end: 12px;
+    background: var(--ss-ink-4);
+    box-shadow: inset 0 0 0 1px var(--ss-text-strong);
+  }
+  /* Liquid glass, flattened: 10% white over 40% black, blurred, a 2%
+     hairline. The border doesn't change with selection; the close mark does */
+  .thm-chip[data-glass] {
+    background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)), rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(20px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  }
+
+  .thm-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .thm-filters__chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding-inline: 4px;
+    border-radius: var(--ss-radius-pill);
+    color: var(--ss-text-faint);
+    font: 400 14px/20px var(--ss-font);
+    white-space: nowrap;
+    will-change: transform;
+    transition: background-color 0.2s ease, color 0.2s ease, padding 0.2s ease;
+  }
+  .thm-filters__chip[data-selected] {
+    padding-inline: 12px;
+    background: var(--ss-ink-2);
+    color: var(--ss-text-strong);
+    font-weight: 500;
+  }
+  .thm-filters__chip[data-filled] {
+    background: var(--ss-accent);
+    color: var(--ss-on-accent);
+  }
+  .thm-filters[data-size="lg"] .thm-filters__chip { height: 43px; padding-inline: 8px; font-size: 16px; line-height: 24px; }
+  .thm-filters[data-size="lg"] .thm-filters__chip[data-selected] { padding-inline: 16px; }
+  .thm-filters__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--thm-live);
+  }
+}

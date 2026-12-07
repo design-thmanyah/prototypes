@@ -1,0 +1,167 @@
+/* TDS Mobile Library widgets (Widget.tsx): Widget (3740:225307), Widget
+   Content · Match (4562:89759) and · Match Timeline (4562:89760). */
+
+@layer stageshow {
+  .thm-m-wgt {
+    --wgt-w: 165px;
+    --wgt-h: 165px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: var(--wgt-w);
+    color: #fff;
+    font-family: var(--ss-font);
+    letter-spacing: 0;
+  }
+  .thm-m-wgt[data-device="iphone"][data-size="medium"] { --wgt-w: 350px; --wgt-h: 164px; }
+  .thm-m-wgt[data-device="iphone"][data-size="large"] { --wgt-w: 350px; --wgt-h: 365px; }
+  .thm-m-wgt[data-device="ipad"] { --wgt-w: 136px; --wgt-h: 136px; }
+  .thm-m-wgt[data-device="ipad"][data-size="medium"] { --wgt-w: 300px; --wgt-h: 136px; }
+  .thm-m-wgt[data-device="ipad"][data-size="large"] { --wgt-w: 300px; --wgt-h: 300px; }
+  .thm-m-wgt[data-device="ipad"][data-size="extra-large"] { --wgt-w: 628px; --wgt-h: 300px; }
+
+  .thm-m-wgt__surface {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--wgt-h);
+    padding: 18px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: linear-gradient(#171717, #000);
+    box-shadow:
+      inset 0 -4px 0.5px -4px #666,
+      inset 0 4px 0.5px -4px #666,
+      inset 0 -1px 0 0 #1a1a1a,
+      inset 0 1px 0 0 #1a1a1a,
+      inset 0 -20px 10px -20px #222,
+      inset 0 20px 10px -20px #222;
+  }
+  .thm-m-wgt__name {
+    font: 400 13px/18px var(--ss-font);
+    text-shadow: 0 2px 25px #000;
+  }
+
+  /* Shared by both contents */
+  .thm-m-wgt__club {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 74px;
+    font: 700 12px/16px var(--ss-font);
+    text-align: center;
+  }
+  .thm-m-wgt__club > img { width: 48px; height: 48px; object-fit: contain; }
+  .thm-m-wgt__mark { height: 24px; width: auto; max-width: 70px; object-fit: contain; }
+  .thm-m-wgt__caption { color: rgba(255, 255, 255, 0.75); font: 500 10px/12px var(--ss-font); text-align: center; }
+
+  /* Match: 87 tall, the clubs at the sides */
+  .thm-m-wgt-match {
+    display: flex;
+    align-items: center;
+    height: 87px;
+  }
+  .thm-m-wgt-match__center {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .thm-m-wgt-match__clock { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .thm-m-wgt-match__count {
+    height: 27px;
+    color: rgba(255, 255, 255, 0.85);
+    font: 700 38px/27px var(--ss-font);
+    font-feature-settings: "tnum";
+  }
+
+  /* Match Timeline: the score block over the band */
+  .thm-m-wgt-tl { display: flex; flex-direction: column; }
+  .thm-m-wgt-tl__info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 18px 8px;
+  }
+  .thm-m-wgt-tl__center {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    width: 130px;
+  }
+  .thm-m-wgt-tl__score-block { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .thm-m-wgt-tl__score {
+    display: inline-flex;
+    align-items: center;
+    gap: 36px;
+    height: 31px;
+    font: 700 32px/38px var(--ss-font);
+  }
+  .thm-m-wgt-tl__band {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    height: 62px;
+    padding: 18px;
+    border-radius: 0 0 28px 28px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .thm-m-wgt-tl__bar {
+    display: flex;
+    gap: 2px;
+    height: 6px;
+    margin-top: 20px;
+    border-radius: 12px;
+  }
+  .thm-m-wgt-tl__half {
+    position: relative;
+    flex: 1 1 0;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .thm-m-wgt-tl__half:first-child { border-start-start-radius: 12px; border-end-start-radius: 12px; }
+  .thm-m-wgt-tl__half:first-child .thm-m-wgt-tl__played { border-radius: inherit; }
+  .thm-m-wgt-tl__stoppage { flex: none; width: 20px; border-start-end-radius: 12px; border-end-end-radius: 12px; }
+  /* The library fills the played time green. House rule: green is subscribe
+     only, so the played time is a white-alpha layer; stoppage time runs red
+     because it is the live clock (data-live) */
+  .thm-m-wgt-tl__played { position: absolute; inset-block: 0; inset-inline-start: 0; background: rgba(255, 255, 255, 0.4); }
+  .thm-m-wgt-tl__stoppage .thm-m-wgt-tl__played { background: #ef4632; }
+  .thm-m-wgt-tl__mark { position: absolute; top: 0; bottom: 0; width: 0; }
+  .thm-m-wgt-tl__tick { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; }
+  .thm-m-wgt-tl__glyph {
+    position: absolute;
+    bottom: 14px;
+    left: -6px;
+    display: grid;
+    width: 12px;
+    height: 12px;
+    place-items: center;
+    color: #fff;
+  }
+  .thm-m-wgt-tl__count {
+    position: absolute;
+    top: 0;
+    inset-inline-end: -9px;
+    display: grid;
+    min-width: 10px;
+    height: 10px;
+    place-items: center;
+    border-radius: 99px;
+    background: #fff;
+    color: #000;
+    font: 700 8px/10px var(--ss-font);
+  }
+  /* The old MatchTimeline as the strip: the bar only */
+  .thm-m-wgt-tl__band .thm-m-badge,
+  .thm-m-wgt-tl__band .thm-m-tl__minute { display: none; }
+}

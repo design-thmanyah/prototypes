@@ -1,0 +1,303 @@
+/* TDS Mobile Sheets (􀽺 Sheet, 3278:19): Sheet 3552:9657, Sheet - iPhone
+   Duo 4058:9960, _Toolbar - Sheet 3489:796 / 3556:8168, _Sheet Message
+   3550:7493, _Overlay 3502:3452, _Close Button - Sheet 4298:6622 */
+
+@layer stageshow {
+  /* _Overlay */
+  .thm-m-scrim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s ease;
+  }
+  .thm-m-scrim[data-open] { pointer-events: auto; }
+  .thm-m-scrim[data-open][data-level="20"] { opacity: 0.2; }
+  .thm-m-scrim[data-open][data-level="45"] { opacity: 0.45; }
+  .thm-m-scrim[data-open][data-level="65"] { opacity: 0.65; }
+  .thm-m-scrim[data-open][data-level="80"] { opacity: 0.8; }
+
+  /* Grabber: 36 × 5, 5 down a 16 strip */
+  .thm-m-grabber {
+    position: relative;
+    display: flex;
+    flex: none;
+    justify-content: center;
+    height: 16px;
+    padding-top: 5px;
+    box-sizing: border-box;
+  }
+  /* A finger-sized hit area around a 5px bar */
+  .thm-m-grabber::after { content: ""; position: absolute; inset: -6px 30% -10px; }
+  .thm-m-grabber__bar {
+    width: 36px;
+    height: 5px;
+    border-radius: 100px;
+    background: #333;
+    mix-blend-mode: plus-lighter;
+  }
+
+  /* _Toolbar Button: 44 glass (48 on Duo), 24 glyph at 75% */
+  .thm-m-stbtn {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--thm-m-icon-tertiary);
+  }
+  .thm-m-stbtn[data-device="duo"] { width: 48px; height: 48px; }
+  .thm-m-stbtn .ss-icon { mix-blend-mode: plus-lighter; }
+
+  /* _Close Button - Sheet, Glass=false: #787880 at 16% added */
+  .thm-m-sclose {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--thm-m-icon-tertiary);
+    isolation: isolate;
+  }
+  .thm-m-sclose::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgba(120, 120, 128, 0.16);
+    mix-blend-mode: plus-lighter;
+    transition: background-color 0.15s ease;
+  }
+  .thm-m-sclose[data-tone="message"]::before { background: rgba(120, 120, 128, 0.32); }
+  .thm-m-sclose[data-tap]:active::before { background: rgba(120, 120, 128, 0.45); }
+
+  /* _Toolbar - Sheet: grabber 16, row 44 (Duo 48) with 16 sides and gap 24, 10 below */
+  .thm-m-stb {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    padding-bottom: 10px;
+    color: var(--thm-m-text-primary);
+    font-family: var(--ss-font);
+  }
+  .thm-m-stb__gap { display: block; flex: none; height: 16px; }
+  .thm-m-stb__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 44px;
+    padding-inline: 16px;
+  }
+  .thm-m-stb[data-device="duo"] .thm-m-stb__row { height: 48px; }
+  .thm-m-stb__side { display: flex; flex: none; align-items: center; gap: 10px; min-width: 44px; }
+  .thm-m-stb__side[data-end] { justify-content: flex-end; }
+  .thm-m-stb[data-device="duo"] .thm-m-stb__side { min-width: 48px; }
+  /* Inline: the title centred across the row, between the 44s */
+  .thm-m-stb__title {
+    position: absolute;
+    inset-inline: 84px;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font: var(--thm-m-title-md);
+    font-feature-settings: "ss01";
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    mix-blend-mode: plus-lighter;
+    pointer-events: none;
+  }
+  .thm-m-stb[data-device="duo"] .thm-m-stb__title { inset-inline: 88px; }
+  /* Leading: the title at the start, 18/22 medium, in the row's flow */
+  .thm-m-stb[data-style="leading"] .thm-m-stb__side:first-child { display: none; }
+  .thm-m-stb[data-style="leading"] .thm-m-stb__title {
+    position: static;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    font: 500 18px/22px var(--ss-font);
+    text-align: start;
+  }
+
+  /* The sheet */
+  .thm-m-sheetwrap {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    font-family: var(--ss-font);
+    color: var(--thm-m-text-primary);
+  }
+  .thm-m-sheetwrap[data-open] { pointer-events: auto; }
+  .thm-m-sheet {
+    position: absolute;
+    inset-inline: var(--thm-m-sheet-inset, 8px);
+    bottom: var(--thm-m-sheet-inset, 8px);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100% - 64px);
+    transform: translateY(calc(100% + 40px));
+    transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease;
+    pointer-events: auto;
+  }
+  .thm-m-sheetwrap[data-open] .thm-m-sheet { transform: none; }
+  .thm-m-sheet__surface {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding-bottom: 16px;
+    overflow: hidden;
+    /* 38: concentric with the 44 buttons 16 in from its corners (22 + 16);
+       iOS 26 sheets carry a larger radius than the library's 32 */
+    border-radius: 38px;
+  }
+  .thm-m-sheet[data-style="message"] .thm-m-sheet__surface { gap: 16px; }
+
+  /* iPhone Duo (outer, 466): as iPhone, inset 8 */
+  .thm-m-sheet[data-device="duo"] { inset-inline: 8px; bottom: 8px; }
+
+  /* iPhone landscape: a 300 card (Message 352), centred, 18 above the bottom */
+  .thm-m-sheet[data-orientation="landscape"] {
+    left: 50%;
+    right: auto;
+    bottom: 18px;
+    width: 300px;
+    max-height: calc(100% - 49px);
+    translate: -50% 0;
+  }
+  .thm-m-sheet[data-orientation="landscape"][data-style="message"] { width: 352px; }
+  .thm-m-sheet[data-orientation="landscape"] .thm-m-sheet__surface { gap: 10px; }
+
+  /* iPad: Medium and Message are a 540 card in the middle, no inset */
+  .thm-m-sheet[data-device="ipad"]:not([data-style="full-screen"]):not([data-style="stacked"]) {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 540px;
+    max-height: calc(100% - 128px);
+    translate: -50% -50%;
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  .thm-m-sheetwrap[data-open] .thm-m-sheet[data-device="ipad"] { opacity: 1; transform: none; }
+
+  /* Full Screen: 64 from the top, edge to edge, 38 top corners, solid */
+  .thm-m-sheet[data-style="full-screen"],
+  .thm-m-sheet[data-style="stacked"] {
+    inset: 64px 0 0;
+    max-height: none;
+    transform: translateY(100%);
+  }
+  .thm-m-sheet[data-style="stacked"] { top: 74px; }
+  .thm-m-sheet[data-style="full-screen"] .thm-m-sheet__surface,
+  .thm-m-sheet[data-style="stacked"] .thm-m-sheet__surface {
+    border-radius: 38px 38px 0 0;
+    background: #1c1c1e;
+    box-shadow: 0 0 75px rgba(0, 0, 0, 0.25);
+  }
+  /* A full-height sheet is no longer glass: it settles opaque, edge to edge
+     (HIG Sheets; WWDC25 323) */
+  .thm-m-sheet__surface.thm-glass[data-flat] {
+    background: none;
+    --thm-glass-fill: #1c1c1e;
+    --thm-glass-sheen: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .thm-m-sheet__surface.thm-glass[data-flat] > .thm-glass__lens { display: none; }
+  /* Stacked: the page underneath, 16 in, 10 higher, white 12% at 50% */
+  .thm-m-sheet__behind {
+    position: absolute;
+    inset: 64px 16px 0;
+    border-radius: 38px 38px 0 0;
+    background: rgba(255, 255, 255, 0.06);
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity 0.3s ease, transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .thm-m-sheetwrap[data-open] .thm-m-sheet__behind { opacity: 1; transform: none; }
+
+  /* Content slot and the message area: 16 to the sides */
+  .thm-m-sheet__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding-inline: 16px;
+    overflow: auto;
+  }
+  .thm-m-sheet[data-style="full-screen"] .thm-m-sheet__content,
+  .thm-m-sheet[data-style="stacked"] .thm-m-sheet__content { flex: 1; }
+  .thm-m-sheet__area { padding-inline: 16px; }
+
+  /* _Sheet Message: media, gap 20, text (gap 4) */
+  .thm-m-smsg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    color: var(--thm-m-text-primary);
+    font-family: var(--ss-font);
+  }
+  .thm-m-smsg__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: stretch;
+    height: 56px;
+  }
+  .thm-m-smsg__disc {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--thm-m-bg-secondary);
+  }
+  .thm-m-smsg__art { width: 120px; height: 120px; }
+  .thm-m-smsg__art > svg { display: block; }
+  .thm-m-smsg__media { display: flex; flex-direction: column; align-self: stretch; }
+  .thm-m-smsg__placeholder { display: block; height: 96px; border-radius: 20px; background: var(--thm-m-bg-secondary); }
+  .thm-m-smsg__text { display: flex; flex-direction: column; gap: 4px; align-self: stretch; text-align: center; }
+  .thm-m-smsg[data-media="icon"] .thm-m-smsg__text { text-align: start; }
+  .thm-m-smsg__title { font: var(--thm-m-headline-md); font-feature-settings: "ss01"; }
+  .thm-m-smsg__desc { font: 400 14px/20px var(--ss-font); color: var(--thm-m-text-secondary); }
+
+  /* Actions Area: 16 to the sides, Button Group vertical, gap 8 */
+  .thm-m-sacts {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 16px;
+  }
+  .thm-m-sacts[data-fill] { align-items: stretch; }
+  .thm-m-sacts[data-fade]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -48px;
+    height: 48px;
+    background: linear-gradient(to bottom, rgba(28, 28, 30, 0), #1c1c1e);
+    pointer-events: none;
+  }
+  .thm-m-sacts__desc { font: var(--thm-m-body-xs); color: var(--thm-m-text-tertiary); text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thm-m-sheet,
+    .thm-m-sheet__behind { transition: opacity 0.2s ease; }
+  }
+}

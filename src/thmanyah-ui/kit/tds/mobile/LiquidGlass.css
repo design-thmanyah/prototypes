@@ -1,0 +1,313 @@
+/* Liquid Glass, the shared material (LiquidGlass.tsx). Layers, bottom to
+   top, as the library's Materials page stacks them:
+     1. shadow    box-shadow 0/1/8 12% + 0/0/2 10%
+     2. blur      a light backdrop blur (clear glass; Large is darker)
+     3. lens      Aave's refraction: a lined-up copy of what is underneath,
+                  bent by an SVG filter (`filter`, every engine; optional)
+     4. fill      black 60% (Large 80%) and white 6%, inside a 67% layer
+     5. rim       a 1px edge lit from 315° (top left), the GLASS effect's
+                  light, and a faint inner glow
+   then the content. The fallbacks are at the foot. */
+
+/* Registered so the light/dark flip can cross-fade (custom properties don't animate otherwise) */
+@property --thm-glass-fill { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --thm-glass-sheen { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --thm-glass-dim { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+@layer stageshow {
+  /* Aave's glass is clear: the bend, a hair of blur and a 12% white fill do
+     the work, so what is behind stays sharp and visibly bent. Large (sheets,
+     long text) keeps a darker fill. */
+  .thm-glass {
+    --thm-glass-blur: 6px;
+    --thm-glass-fill: rgba(0, 0, 0, 0.24);
+    --thm-glass-sheen: rgba(255, 255, 255, 0.1);
+    --thm-glass-light: var(--thm-m-glass-light);
+    --thm-glass-ink: var(--thm-m-text-primary);
+    /* Vibrant labels on glass (HIG: 4.5:1). The brand red #d93620 is 2.6:1 on
+       dark glass, so glass carries a lighter red; placeholders sit at 66% */
+    --thm-glass-red: #ff7869;
+    --thm-glass-placeholder: rgba(255, 255, 255, 0.66);
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--thm-glass-radius, var(--thm-m-radius-full));
+    color: var(--thm-glass-ink);
+    /* Clear glass over light art: a soft shade keeps white words readable */
+    text-shadow: var(--thm-glass-shade, 0 0 10px rgba(0, 0, 0, 0.28));
+    box-shadow: var(--thm-m-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--thm-glass-blur)) saturate(1.4);
+    backdrop-filter: blur(var(--thm-glass-blur)) saturate(1.4);
+  }
+
+  /* 4. fill: under the content, over the lens */
+  .thm-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    /* sheen, the contrast dim (LiquidGlass.tsx sets --thm-glass-dim from the art behind), the fill */
+    background:
+      linear-gradient(var(--thm-glass-sheen), var(--thm-glass-sheen)),
+      linear-gradient(rgba(0, 0, 0, var(--thm-glass-dim, 0)), rgba(0, 0, 0, var(--thm-glass-dim, 0))),
+      var(--thm-glass-fill);
+    pointer-events: none;
+  }
+
+  /* 3. lens: the refracted copy */
+  .thm-glass__lens {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* 5. rim: a 1px ring masked out of a 315° light gradient, plus the glow */
+  .thm-glass__rim {
+    position: absolute;
+    inset: 0;
+    z-index: -1; /* after ::before in tree order, so over the fill, under the content */
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, calc(0.18 + var(--thm-glass-light) * 0.6)) 0%,
+      rgba(255, 255, 255, 0.07) 28%,
+      rgba(255, 255, 255, 0.03) 55%,
+      rgba(255, 255, 255, calc(0.06 + var(--thm-glass-light) * 0.3)) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    box-shadow: inset 0 0 8px rgba(255, 255, 255, calc(var(--thm-glass-light) * 0.12));
+  }
+
+  /* Materials */
+  .thm-glass[data-material="large"] {
+    --thm-glass-blur: 12px;
+    --thm-glass-fill: rgba(0, 0, 0, 0.46);
+    --thm-glass-sheen: rgba(255, 255, 255, 0.06);
+  }
+  .thm-glass[data-material="control"] { --thm-glass-blur: 4px; --thm-glass-fill: rgba(0, 0, 0, 0.26); }
+  .thm-glass[data-material="bar"] { --thm-glass-light: 0.3; --thm-glass-fill: rgba(0, 0, 0, 0.24); }
+
+  /* Tints (Liquid Glass - Regular - Small, 117:38147). Solid tints keep a
+     whisper of the backdrop through a 92 to 96% fill. */
+  .thm-glass[data-tint="secondary"] { --thm-glass-fill: rgba(255, 255, 255, 0.94); --thm-glass-sheen: transparent; --thm-glass-ink: #000; --thm-glass-shade: none; --thm-glass-light: 1; }
+  .thm-glass[data-tint="brand"],
+  .thm-glass[data-tint="green"] { --thm-glass-fill: rgba(0, 188, 109, 0.94); --thm-glass-sheen: transparent; --thm-glass-ink: #000; --thm-glass-shade: none; --thm-glass-light: 0.4; }
+  .thm-glass[data-tint="gold"] { --thm-glass-fill: rgba(255, 186, 0, 0.95); --thm-glass-sheen: transparent; --thm-glass-ink: #000; --thm-glass-shade: none; --thm-glass-light: 0.4; }
+  .thm-glass[data-tint="yellow"] { --thm-glass-fill: rgba(255, 221, 74, 0.95); --thm-glass-sheen: transparent; --thm-glass-ink: #000; --thm-glass-shade: none; --thm-glass-light: 0.4; }
+  .thm-glass[data-tint="red"] { --thm-glass-fill: rgba(239, 70, 50, 0.95); --thm-glass-sheen: transparent; --thm-glass-light: 0.4; }
+  /* Solid tints own their ink: a component's own colour (white glyphs) must not
+     land white on white */
+  .thm-glass.thm-glass:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"]) { color: var(--thm-glass-ink); }
+  .thm-glass[data-tint="danger"] { --thm-glass-sheen: rgba(239, 70, 50, 0.12); --thm-glass-ink: var(--thm-glass-red); }
+  .thm-glass[data-tint="disabled"] { --thm-glass-ink: var(--thm-m-btn-disabled-fg); }
+  .thm-glass[data-tint="black"] { --thm-glass-fill: rgba(0, 0, 0, 0.6); --thm-glass-sheen: transparent; }
+  .thm-glass[data-tint="white-12"] { --thm-glass-sheen: rgba(255, 255, 255, 0.12); }
+
+  /* GlassLens (Aave's glass on content): the content, an optional stand-in
+     layer bent under the lens, and the lens's fill and shadow on top */
+  .thm-lens {
+    position: relative;
+    isolation: isolate;
+  }
+  .thm-lens__content { will-change: filter; }
+  .thm-lens__target {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    will-change: filter, clip-path;
+  }
+  .thm-lens__glass {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .thm-lens__glass[data-outline] { outline: 1px dashed rgba(255, 255, 255, 0.6); }
+
+  /* ---- Adaptivity (HIG Materials; WWDC25 219) --------------------------
+     GlassBackdrop samples the art under each glass and sets
+     data-glass-light when it is light. Regular glass then adapts the way
+     iOS does: small glass (controls, bars) flips to light glass with dark
+     glyphs; large glass (sheets, menus, alerts) never flips, it only grows
+     more opaque; clear glass (media only) never flips, it dims itself so its
+     bold white glyphs read. Solid tints keep their own colours. */
+  .thm-glass[data-glass-light]:not([data-material="large"]):not([data-variant="clear"]):not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) {
+    --thm-glass-fill: rgba(246, 246, 246, 0.58);
+    --thm-glass-sheen: rgba(255, 255, 255, 0.1);
+    --thm-glass-ink: #000;
+    --thm-glass-red: #b3261a;
+    --thm-glass-placeholder: rgba(0, 0, 0, 0.55);
+    --thm-glass-shade: none;
+    --thm-glass-light: 1;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.06), 0 1px 6px rgba(0, 0, 0, 0.08);
+  }
+  /* Glyphs follow the glass: components dim theirs (#bfbfbf), so set it hard */
+  .thm-glass.thm-glass.thm-glass[data-glass-light]:not([data-material="large"]):not([data-variant="clear"]):not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) { color: #000; }
+  .thm-glass.thm-glass.thm-glass[data-glass-light][data-tint="danger"]:not([data-material="large"]):not([data-variant="clear"]) { color: var(--thm-glass-red); }
+  .thm-glass.thm-glass.thm-glass[data-glass-light][data-tint="disabled"]:not([data-material="large"]):not([data-variant="clear"]) { color: rgba(0, 0, 0, 0.3); }
+  /* Over art, dimmed glyphs (#bfbfbf) fail 4.5:1: they go full white */
+  .thm-glass.thm-glass.thm-glass[data-glass-over]:not([data-glass-light]):not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])):not([data-tint="danger"]):not([data-tint="disabled"]),
+  .thm-glass.thm-glass.thm-glass[data-glass-over][data-material="large"]:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])):not([data-tint="danger"]):not([data-tint="disabled"]) { color: #fff; }
+  .thm-glass[data-glass-light][data-variant="clear"]:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) {
+    --thm-glass-sheen: rgba(255, 255, 255, 0.04);
+    --thm-glass-shade: 0 0 12px rgba(0, 0, 0, 0.45);
+  }
+  .thm-glass.thm-glass.thm-glass[data-glass-light][data-variant="clear"]:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) { color: #fff; }
+
+  /* Bars over light art (NavigationBar, useBackdropLight): the status bar and
+     the title go dark with the glass beside them, as iOS keeps them legible */
+  .thm-m-navbar[data-on-light] .thm-m-sbar,
+  .thm-m-navbar[data-on-light] .thm-m-tbar__title { color: #000; }
+  .thm-m-navbar[data-on-light] .thm-m-tbar__sub { color: rgba(0, 0, 0, 0.6); }
+  /* The scroll edge dissolves light content instead of dimming it (WWDC25 219) */
+  .thm-m-edge[data-on-light]:not([data-kind]) { background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0)); }
+  .thm-m-edge[data-on-light]:not([data-kind])[data-edge="bottom"] { background: linear-gradient(to top, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)); }
+
+  /* Labels inside glass use the glass's vibrant colours, not the page's */
+  .thm-glass .thm-m-mitem[data-state="destructive"] { color: var(--thm-glass-red); }
+  .thm-glass .thm-m-search__value[data-empty],
+  .thm-glass.thm-m-search .thm-m-search__value[data-empty] { color: var(--thm-glass-placeholder); }
+  .thm-glass[data-glass-light] .thm-m-search__icon,
+  .thm-glass[data-glass-light] .thm-m-search__clear { color: inherit; }
+
+  /* Clear: highly translucent, barely frosted; for controls over media */
+  .thm-glass[data-variant="clear"] { --thm-glass-blur: 2px; --thm-glass-fill: rgba(0, 0, 0, 0.16); --thm-glass-sheen: rgba(255, 255, 255, 0.06); }
+
+  /* The flip is a cross-fade, not a cut */
+  .thm-glass::before { transition: --thm-glass-fill 0.4s ease, --thm-glass-sheen 0.4s ease, --thm-glass-dim 0.4s ease; }
+
+  /* ---- No glass on glass (WWDC25 219) -----------------------------------
+     A control inside a sheet, an alert or a menu is not a second pane of
+     glass: it is a thin overlay on the glass beneath it, a fill with no
+     blur, no lens, no rim and no shadow of its own. */
+  .thm-glass .thm-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .thm-glass .thm-glass:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])):not([data-tint="black"]) { --thm-glass-fill: rgba(255, 255, 255, 0.1); --thm-glass-sheen: transparent; }
+  .thm-glass .thm-glass > .thm-glass__rim,
+  .thm-glass .thm-glass > .thm-glass__lens { display: none; }
+
+  /* ---- Material: the content layer (badges, chips, cells) ---------------
+     Apple's standard materials: a blur and a fill, nothing else. */
+  .thm-material {
+    position: relative;
+    --thm-glass-fill: rgba(0, 0, 0, 0.4);
+    --thm-glass-sheen: transparent;
+    --thm-mat-blur: 16px;
+    background: linear-gradient(var(--thm-glass-sheen), var(--thm-glass-sheen)), var(--thm-glass-fill);
+    -webkit-backdrop-filter: blur(var(--thm-mat-blur)) saturate(1.8);
+    backdrop-filter: blur(var(--thm-mat-blur)) saturate(1.8);
+    border-radius: var(--thm-m-radius-full);
+    color: var(--thm-m-text-primary);
+  }
+  /* Small tappable chips keep a 28pt hit area (HIG minimum) past their edge */
+  .thm-material[data-tap]::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+  /* Hit areas for controls drawn under 28pt: a transparent pad past the edge */
+  .thm-m-hit { position: absolute; inset: -6px -4px; }
+  .thm-m-search__clear[data-tap],
+  .thm-m-kb__suggest[data-tap],
+  .thm-m-kb__icon[data-tap] { position: relative; }
+  .thm-m-search__clear[data-tap]::after,
+  .thm-m-kb__suggest[data-tap]::after,
+  .thm-m-kb__icon[data-tap]::after { content: ""; position: absolute; inset: -6px; }
+  .thm-material[data-thickness="ultra-thin"] { --thm-mat-blur: 8px; --thm-glass-fill: rgba(0, 0, 0, 0.24); }
+  .thm-material[data-thickness="regular"] { --thm-mat-blur: 24px; --thm-glass-fill: rgba(0, 0, 0, 0.5); }
+  .thm-material[data-thickness="thick"] { --thm-mat-blur: 30px; --thm-glass-fill: rgba(0, 0, 0, 0.64); }
+  .thm-material[data-tint="black"] { --thm-glass-fill: rgba(0, 0, 0, 0.6); }
+  .thm-material[data-tint="white-12"] { --thm-glass-fill: rgba(255, 255, 255, 0.12); }
+  .thm-material[data-tint="red"] { --thm-glass-fill: var(--thm-live, #ef4632); -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; }
+
+  /* Interactive glass (iOS 26): pressed, the glass swells on a spring and
+     gathers light under the finger; let go, it settles back with a bounce */
+  [data-glass-interactive] {
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-glass-interactive][data-glass-pressed] {
+    transform: scale(var(--glass-press, 1.08));
+    transition-duration: 0.28s;
+  }
+  .thm-glass[data-glass-interactive]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--glass-x, 50%) var(--glass-y, 50%), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06) 45%, transparent 75%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  .thm-glass[data-glass-interactive][data-glass-pressed]::after { opacity: 1; transition-duration: 0.12s; }
+  .thm-glass[data-glass-interactive][data-glass-pressed] { --thm-glass-light: 0.7; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-glass-interactive][data-glass-pressed] { transform: none; }
+    .thm-glass::before { transition: none; }
+  }
+
+  /* Fallback 1: no backdrop-filter at all. The glass goes solid, the rim stays */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .thm-glass:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) {
+      --thm-glass-fill: var(--thm-m-glass-solid);
+    }
+  }
+
+  /* Fallback 2: the reader asked for less transparency. Solid, no bend */
+  @media (prefers-reduced-transparency: reduce) {
+    .thm-glass {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .thm-glass:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) {
+      --thm-glass-fill: var(--thm-m-glass-solid);
+      --thm-glass-sheen: transparent;
+    }
+    .thm-glass__lens { display: none; }
+    /* GlassLens: no bend and no backdrop blur; its own tint (a toggle's knob,
+       a selection) stays, and the content under it stays readable */
+    .thm-lens__glass { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .thm-lens__content,
+    .thm-lens__target { filter: none !important; }
+    .thm-material:not([data-tint="red"]) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      --thm-glass-fill: var(--thm-m-glass-solid);
+    }
+    /* Glass that had flipped light stays light, just opaque, so its dark glyphs still read */
+    .thm-glass[data-glass-light]:not([data-material="large"]):not([data-variant="clear"]):not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) { --thm-glass-fill: #ececec; }
+  }
+
+  /* Fallback 3: Increase Contrast. Glass goes mostly black (or white where it
+     had flipped light) with a contrasting border; no lens, no soft shade */
+  @media (prefers-contrast: more) {
+    .thm-glass:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) {
+      --thm-glass-fill: rgba(0, 0, 0, 0.9);
+      --thm-glass-sheen: transparent;
+      --thm-glass-shade: none;
+    }
+    .thm-glass.thm-glass.thm-glass:not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])):not([data-tint="danger"]):not([data-tint="disabled"]) { color: #fff; }
+    .thm-glass[data-glass-light]:not([data-material="large"]):not([data-variant="clear"]):not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])) { --thm-glass-fill: rgba(255, 255, 255, 0.94); }
+    .thm-glass.thm-glass.thm-glass[data-glass-light]:not([data-material="large"]):not([data-variant="clear"]):not(:is([data-tint="secondary"], [data-tint="brand"], [data-tint="green"], [data-tint="gold"], [data-tint="yellow"], [data-tint="red"])):not([data-tint="danger"]):not([data-tint="disabled"]) { color: #000; }
+    .thm-glass__lens { display: none; }
+    .thm-glass__rim { background: rgba(255, 255, 255, 0.7); box-shadow: none; }
+    .thm-glass[data-glass-light]:not([data-material="large"]):not([data-variant="clear"]) > .thm-glass__rim { background: rgba(0, 0, 0, 0.6); }
+    .thm-glass .thm-glass > .thm-glass__rim { display: block; }
+    .thm-material:not([data-tint="red"]) { --thm-glass-fill: rgba(0, 0, 0, 0.9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); color: #fff; }
+    .thm-m-glass { background: rgba(0, 0, 0, 0.9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+  }
+}

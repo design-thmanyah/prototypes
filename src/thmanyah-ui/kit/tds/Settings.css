@@ -1,0 +1,168 @@
+/* TDS Settings (Thmanyah Components › Settings: Navigation List Item
+   552:78086, Trailing 552:78614, User Info 541:72221, Avatar 4055:1188,
+   Completion Step 542:56548, Device Item 1112:75530) and Metadata
+   (7244:2149), Subscription Tag (733:36081) */
+
+@layer stageshow {
+  .thm-avatar {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-family: var(--ss-font);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .thm-avatar[data-color="green"] { background: rgba(0, 188, 109, 0.25); color: #00bc6d; }
+  .thm-avatar[data-color="fuchsia"] { background: rgba(255, 0, 181, 0.25); color: #ff00b5; }
+  .thm-avatar[data-color="yellow"] { background: rgba(255, 186, 0, 0.25); color: #ffba00; }
+  .thm-avatar[data-color="maroon"] { background: rgba(119, 5, 52, 0.25); color: #ffb79d; }
+  .thm-avatar[data-color="blue"] { background: rgba(0, 104, 255, 0.25); color: #ade4eb; }
+  .thm-avatar[data-color="coral"] { background: rgba(220, 83, 62, 0.25); color: #f4b9a1; }
+  .thm-avatar[data-color="violet"] { background: rgba(206, 193, 228, 0.25); color: #cec1e4; }
+  .thm-avatar[data-color="sea"] { background: rgba(130, 219, 230, 0.25); color: #82dbe6; }
+  .thm-avatar[data-color="taupe"] { background: rgba(230, 209, 173, 0.25); color: #e6d1ad; }
+  .thm-avatar__ring { position: absolute; inset: 0; color: #fff; }
+  .thm-avatar__pct {
+    position: absolute;
+    top: 86%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 4px;
+    border-radius: 49.5px;
+    background: #fff;
+    box-shadow: 0 0 0 2px #000;
+    color: #000;
+    font: 500 12px/16px var(--ss-font);
+  }
+  .thm-avatar__seal { position: absolute; top: 0; inset-inline-start: 0; }
+  .thm-ring__arc { transition: stroke-dasharray 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
+
+  .thm-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-nav__lead { display: flex; min-width: 0; align-items: center; gap: 8px; }
+  .thm-nav__text { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+  .thm-nav__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 14px/18px var(--ss-font);
+    font-feature-settings: "ss01" 1;
+  }
+  .thm-nav__subtitle { font: 300 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .thm-nav__end { display: inline-flex; flex: none; align-items: center; gap: 4px; }
+  .thm-nav__value { font: 400 13px/18px var(--ss-font); color: var(--ss-text-faint); white-space: nowrap; }
+  .thm-nav__count {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--ss-radius-pill);
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+    font: 700 12px/16px var(--ss-font);
+  }
+  .thm-nav[data-prominent] {
+    padding: 12px;
+    border-radius: var(--ss-radius-lg);
+    background: var(--ss-raised);
+  }
+  .thm-nav[data-prominent] .thm-nav__lead { flex-direction: column; align-items: flex-start; }
+
+  .thm-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 80px;
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-user__lead { display: flex; align-items: center; gap: 12px; }
+  .thm-user__text { display: flex; flex-direction: column; gap: 8px; }
+  .thm-user__name { font: 500 24px/28px var(--ss-font); font-feature-settings: "ss01" 1; }
+  .thm-user__phone { font: 400 14px/20px var(--ss-font); color: var(--ss-text-faint); }
+
+  .thm-complete {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px;
+    border-radius: var(--ss-radius-lg);
+    background: var(--ss-ink-1);
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-complete__ring {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    color: var(--thm-mint);
+    font: 700 16px/24px var(--ss-font);
+  }
+  .thm-complete__ring > span { position: relative; color: #fff; }
+  .thm-complete__ring > svg { position: absolute; inset: 0; }
+  .thm-complete__text { display: flex; flex: 1; flex-direction: column; gap: 8px; }
+  .thm-complete__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 400 12px/16px var(--ss-font);
+    color: var(--ss-text);
+  }
+  .thm-complete__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--thm-live); }
+  .thm-complete__title { font: 700 14px/18px var(--ss-font); font-feature-settings: "ss01" 1; }
+
+  .thm-device {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-device__lead { display: flex; min-width: 0; align-items: center; gap: 16px; }
+  .thm-device__text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+  .thm-device__name { font: 500 16px/24px var(--ss-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thm-device__meta { font: 400 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+  .thm-device[data-current] .thm-device__meta { color: var(--thm-brand); }
+
+  .thm-subtag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 10px/12px var(--ss-font-display);
+    color: #fff;
+    white-space: nowrap;
+  }
+  .thm-subtag[data-size="lg"] { font-size: 12px; line-height: 16px; }
+
+  .thm-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ss-font);
+  }
+  .thm-meta__items { display: inline-flex; align-items: center; gap: 4px; }
+  .thm-meta__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 13px/18px var(--ss-font);
+    color: var(--ss-text);
+    white-space: nowrap;
+  }
+  .thm-meta__dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ss-text-faint); }
+  .thm-meta__bar { font: 400 13px/18px var(--ss-font); color: #fff; }
+  .thm-meta .thm-subtag { font-size: 12px; line-height: 16px; }
+}

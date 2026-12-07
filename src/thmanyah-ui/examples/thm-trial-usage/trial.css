@@ -1,0 +1,95 @@
+/* thm-trial-usage: «إدارة الاشتراك» in the free trial, two states. Only the
+   demo's own layout lives here; the TDS parts carry their own look. */
+
+.ttu {
+  .ttu-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    padding: 24px;
+  }
+  .ttu-state { display: flex; flex: none; flex-direction: column; align-items: center; gap: 16px; }
+  .ttu-state__label { font: 500 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+
+  .ttu-app {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: var(--ss-font);
+  }
+  .ttu-body { display: flex; flex-direction: column; gap: 24px; padding: 8px 16px 0; }
+
+  /* The plan card, as the file draws it: a raised head over the trial note */
+  .ttu-plan { border-radius: 16px; background: var(--ss-ink-1); }
+  .ttu-plan__head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--ss-ink-1);
+  }
+  .ttu-plan__name { display: flex; align-items: center; gap: 8px; font: 700 20px/24px var(--ss-font); font-feature-settings: "ss01" 1; }
+  .ttu-plan__seal { flex: none; color: var(--thm-gold); }
+  .ttu-plan__desc { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+
+  .ttu-trial { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .ttu-trial__left { font: 700 14px/18px var(--ss-font); }
+  .ttu-trial__note { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  /* Days used, not media time: it fills from the start (the right) */
+  .ttu-rail { display: flex; height: 4px; border-radius: 2px; background: var(--ss-ink-2); overflow: hidden; }
+  .ttu-rail > span { border-radius: 2px; background: #fff; }
+
+  .ttu-block { display: flex; flex-direction: column; gap: 12px; }
+
+  /* What you watched: one big number, the rest are lines */
+  .ttu-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--ss-ink-1);
+  }
+  .ttu-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ttu-hero__text { display: flex; align-items: baseline; gap: 8px; }
+  .ttu-hero__num { font: 700 40px/46px var(--ss-font); }
+  .ttu-hero__label { font: 500 14px/20px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttu-crests { display: flex; flex: none; gap: 8px; }
+  .ttu-lines { display: flex; flex-direction: column; gap: 12px; }
+
+  .ttu-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+  .ttu-line__label { font: 500 14px/20px var(--ss-font); }
+  .ttu-line__value { font: 400 14px/20px var(--ss-font); color: var(--ss-text-faint); white-space: nowrap; }
+  .ttu-pay { display: flex; align-items: center; gap: 6px; }
+  .ttu-lines .ttu-line__label { font-weight: 400; color: var(--ss-text); }
+  .ttu-lines .ttu-line__value { font-weight: 500; color: var(--ss-text-strong); }
+
+  .ttu-details { display: flex; flex-direction: column; gap: 16px; }
+  .ttu-store {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--ss-ink-2);
+    color: #fff;
+  }
+
+  /* This week's matches: the two crests lead the row as a pair */
+  .ttu-week { display: flex; flex-direction: column; padding: 8px 16px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttu-pair { display: flex; flex: none; gap: 6px; }
+
+  /* The first match the trial no longer covers, inside the same block */
+  .ttu-next { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+
+  .ttu-foot { position: absolute; inset-inline: 16px; bottom: 50px; display: flex; }
+  .ttu-foot .thm-btn { flex: 1; }
+}

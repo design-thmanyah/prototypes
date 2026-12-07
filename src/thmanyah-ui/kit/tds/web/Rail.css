@@ -1,0 +1,79 @@
+/* TDS Web › Section (set 1:15583) and Carousel Arrow (414:2958) */
+
+@layer stageshow {
+  .thm-web-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    font-family: var(--ss-font);
+  }
+  .thm-web-rail .thm-section__title { font-size: 18px; line-height: 22px; font-feature-settings: "ss01" 1; }
+  .thm-web-rail__frame { position: relative; }
+  /* The row bleeds through the page gutter, so cards run off the edge */
+  .thm-web-rail__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-inline: calc(var(--thm-web-gutter, 48px) * -1);
+    padding-inline: var(--thm-web-gutter, 48px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-padding-inline: var(--thm-web-gutter, 48px);
+    scrollbar-width: none;
+  }
+  .thm-web-rail__row::-webkit-scrollbar { display: none; }
+  .thm-web-rail__row > * { flex: none; }
+  .thm-web-rail__arrows {
+    position: absolute;
+    top: 0;
+    inset-inline: calc(var(--thm-web-gutter, 48px) * -1);
+    height: 100%;
+    pointer-events: none;
+  }
+  .thm-web-rail__arrows > * { pointer-events: auto; }
+
+  .thm-web-arrow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: 16px 80px 16px 16px;
+    color: #fff;
+  }
+  .thm-web-arrow[data-dir="left"] { left: 0; }
+  .thm-web-arrow[data-dir="right"] { right: 0; padding: 16px 16px 16px 80px; }
+  /* The hover wash, 90% black at the outer edge to nothing */
+  .thm-web-arrow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .thm-web-arrow[data-dir="right"]::before { background: linear-gradient(to left, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0)); }
+  .thm-web-arrow__glyph {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
+  }
+  .thm-web-arrow__glyph > svg {
+    width: 32px;
+    height: 32px;
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+  .thm-web-arrow[data-hover]::before { opacity: 1; }
+  .thm-web-arrow[data-hover] .thm-web-arrow__glyph > svg { width: 36px; height: 36px; }
+  .ss-stage[data-interactive] .thm-web-arrow[data-tap]:hover::before { opacity: 1; }
+  .ss-stage[data-interactive] .thm-web-arrow[data-tap]:hover .thm-web-arrow__glyph > svg { width: 36px; height: 36px; }
+  .ss-stage[data-interactive] .thm-web-arrow[data-tap]:focus-visible { outline: 0; }
+  .ss-stage[data-interactive] .thm-web-arrow[data-tap]:focus-visible::before { opacity: 1; }
+
+}

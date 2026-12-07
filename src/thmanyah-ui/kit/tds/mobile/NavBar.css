@@ -1,0 +1,120 @@
+/* TDS Mobile Navigation Bar (139:7530) and Toolbar - Top styles (137:10070) */
+
+@layer stageshow {
+  .thm-m-nav {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-m-nav__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px 16px;
+  }
+  .thm-m-nav__row:has(.thm-m-nav__lead:empty):has(.thm-m-nav__trail:empty) { display: none; }
+  .thm-m-nav__lead,
+  .thm-m-nav__trail { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .thm-m-nav__title {
+    position: absolute;
+    top: 0;
+    inset-inline: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    font: 500 16px/20px var(--ss-font);
+    font-feature-settings: "ss01";
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .thm-m-nav__t2 { font: 700 14px/18px var(--ss-font); font-feature-settings: "ss01"; }
+  .thm-m-nav__sub { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .thm-m-nav__stack { display: flex; flex-direction: column; align-items: flex-start; }
+  .thm-m-nav__compact { font: 700 24px/28px var(--ss-font); font-feature-settings: "ss01"; }
+  .thm-m-nav__brand { display: inline-flex; align-items: center; gap: 8px; height: 41px; }
+  .thm-m-nav__serif { font: 900 18px/22px var(--ss-font-display); font-feature-settings: "ss01"; }
+  .thm-m-nav__name { font: 500 16px/20px var(--ss-font); }
+  .thm-m-nav__seal { display: inline-flex; color: var(--thm-brand); }
+  .thm-m-nav__large {
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px 16px;
+  }
+  .thm-m-nav__display { font: 700 32px/38px var(--ss-font); font-feature-settings: "ss01"; min-height: 41px; }
+  .thm-m-nav__large .thm-m-nav__sub { font-size: 14px; line-height: 20px; }
+  .thm-m-nav__extra { display: flex; gap: 16px; padding: 0 16px 8px; }
+  .thm-m-nav__extra[data-row="filters"] { padding-bottom: 12px; }
+  .thm-m-nav__extra[data-row="tabs"] { justify-content: center; padding-bottom: 12px; }
+
+  .thm-m-ftabs { display: flex; justify-content: center; gap: 8px; }
+  .thm-m-ftab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: var(--ss-radius-pill);
+    color: #fff;
+    font: 400 16px/24px var(--ss-font);
+    font-feature-settings: "ss01";
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+  .thm-m-ftab[data-on] { --thm-glass-sheen: rgba(255, 255, 255, 0.22); font-weight: 500; }
+}
+
+/* TDS Navigation Bar (3398:32991) and - iPhone Duo (4055:4696), the
+   library's own, and _Filter Tab / Filter Tabs (4498:3312, 4498:3379) */
+@layer stageshow {
+  .thm-m-navbar {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    font-family: var(--ss-font);
+  }
+  .thm-m-navbar[data-device="duo"][data-orientation="vertical"] { width: 84px; }
+  .thm-m-navbar__accessory { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 8px; }
+  .thm-m-navbar[data-device="duo"] .thm-m-navbar__accessory { padding-inline: 24px; }
+
+  .thm-m-ftabs2 {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .thm-m-ftabs2::-webkit-scrollbar { display: none; }
+  .thm-m-ftab2 {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 36px;
+    padding: 8px 12px;
+    border-radius: 512px;
+    color: #fff;
+    font: 400 14px/20px var(--ss-font);
+    white-space: nowrap;
+    transition: transform 0.15s ease;
+  }
+  .thm-m-ftab2[data-tap]:not([data-glass-interactive]):active { transform: scale(0.95); }
+  .thm-m-ftab2__label { position: relative; }
+  .thm-m-ftab2[data-on] {
+    gap: 4px;
+    padding-inline: 12px 8px;
+    background: #fff;
+    color: #000;
+  }
+}

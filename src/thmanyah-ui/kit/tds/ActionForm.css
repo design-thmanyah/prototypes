@@ -1,0 +1,180 @@
+/* TDS Action Form (Core Components › Action Form, set 3962:9382) */
+
+@layer stageshow {
+  .thm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    font-family: var(--ss-font);
+    text-align: start;
+  }
+  .thm-form__container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .thm-form__head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .thm-form__title {
+    font: 500 16px/20px var(--ss-font);
+    font-feature-settings: "ss01" 1;
+    color: var(--ss-text-strong);
+  }
+  .thm-form__description {
+    font: 400 14px/20px var(--ss-font);
+    color: var(--ss-text-faint);
+  }
+  .thm-form[data-size="lg"] .thm-form__title { font-size: 24px; line-height: 28px; }
+  .thm-form[data-size="lg"] .thm-form__description { font-size: 16px; line-height: 24px; }
+  .thm-form__note {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: -16px;
+    font: 500 14px/20px var(--ss-font);
+    color: var(--ss-text);
+  }
+  .thm-form__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .thm-form__action { width: 100%; min-width: 160px; }
+
+  .thm-input {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .thm-input__box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--ss-radius-md);
+    box-shadow: inset 0 0 0 1px var(--thm-border-input);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .thm-input__box[data-state="focused"],
+  .thm-input__box[data-state="typing"] {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px var(--ss-text-strong), var(--thm-ring-secondary-sm);
+  }
+  .thm-input__box[data-state="error"] { box-shadow: inset 0 0 0 1px var(--ss-danger); }
+  .thm-input__box[data-state="disabled"] { background: var(--ss-ink-2); box-shadow: none; }
+  .thm-input[data-disabled] .thm-input__text,
+  .thm-input[data-disabled] .thm-input__placeholder { color: var(--ss-icon-faint); }
+  .thm-input__label {
+    font: 400 13px/18px var(--ss-font);
+    font-feature-settings: "ss01" 1;
+    color: #fff;
+  }
+  .thm-input__hint { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .thm-input__key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    font: 500 14px/20px var(--ss-font);
+    color: var(--ss-text-faint);
+  }
+  .thm-input__flag { font-weight: 700; }
+  .thm-input__value {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    height: 20px;
+  }
+  .thm-input__text {
+    font: 500 14px/20px var(--ss-font);
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+  }
+  .thm-input__placeholder {
+    font: 300 14px/20px var(--ss-font);
+    color: var(--ss-text-faint);
+    white-space: nowrap;
+  }
+  .thm-input[data-size="lg"] .thm-input__text,
+  .thm-input[data-size="lg"] .thm-input__placeholder { font-size: 16px; line-height: 24px; }
+  .thm-input__caret {
+    flex: none;
+    width: 1px;
+    height: 20px;
+    margin-inline: 2px;
+    border-radius: 1px;
+    background: var(--ss-text-strong);
+    animation: thm-caret 1s steps(1) infinite;
+  }
+  @keyframes thm-caret { 50% { opacity: 0; } }
+  .thm-input__clear { display: inline-flex; flex: none; color: var(--ss-text-faint); }
+  .thm-otp__cells { position: relative; }
+  .thm-input__error {
+    font: 400 12px/16px var(--ss-font);
+    color: var(--ss-danger);
+  }
+
+  .thm-otp {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .thm-otp__cells {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .thm-otp__cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 54px;
+    border-radius: var(--ss-radius-md);
+    box-shadow: inset 0 0 0 1px var(--thm-border-input);
+    font: 500 14px/20px var(--ss-font);
+    color: var(--ss-text-strong);
+  }
+  .thm-otp__cell[data-state="filled"] { box-shadow: inset 0 0 0 1px var(--ss-ink-5); }
+  .thm-otp__cell[data-state="focused"] {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px var(--ss-text-strong), var(--thm-ring-secondary-sm);
+  }
+  .thm-otp__cell[data-state="error"] { box-shadow: inset 0 0 0 1px var(--ss-danger); }
+}
+
+/* Outside the layer, on purpose: the stage rolls host styles on <input>
+   back with an unlayered `all: revert` (stage.css), which a layered rule
+   can't beat. A class selector does. */
+/* The real field, when the part is live: no chrome of its own, the box
+   draws it. Placeholder light at 50%, value medium white, a white caret */
+.thm-input__field {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ss-text-strong);
+  caret-color: var(--ss-text-strong);
+  font: 500 14px/20px var(--ss-font);
+  text-align: start;
+}
+.thm-input__field::placeholder { color: var(--ss-text-faint); font-weight: 300; opacity: 1; }
+.thm-input[data-size="lg"] .thm-input__field { height: 24px; font-size: 16px; line-height: 24px; }
+.thm-input__box:has(.thm-input__field) { cursor: text; }
+/* One hidden input over the cells takes the typing and paste */
+.thm-otp__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  border: 0;
+  caret-color: transparent;
+  cursor: text;
+}

@@ -1,0 +1,167 @@
+/* thm-trial-benefits: four iterations of «اشتراك ثمانية» as a hero number
+   over the plan's benefits. Only the demo's own layout lives here. */
+
+@keyframes ttb-in { from { opacity: 0; transform: translateX(-16px); } }
+
+.ttb {
+  .ttb-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 48px; padding: 24px; }
+  .ttb-stage[data-layout="compact"] { flex-direction: column; gap: 16px; padding: 12px; }
+  .ttb-phone { flex: none; }
+
+  .ttb-pick { display: flex; flex-direction: column; gap: 12px; width: 400px; }
+  .ttb-opt { display: flex; gap: 12px; padding: 16px; border-radius: 16px; background: var(--ss-raised); box-shadow: inset 0 0 0 1px var(--ss-line); color: var(--ss-text); cursor: pointer; transition: box-shadow 160ms ease; }
+  .ttb-opt[data-on] { box-shadow: inset 0 0 0 1.5px #fff; }
+  .ttb-opt__n { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ss-ink-2); font: 700 13px/18px var(--ss-font); color: #fff; }
+  .ttb-opt[data-on] .ttb-opt__n { background: #fff; color: #000; }
+  .ttb-opt__text { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+  .ttb-opt__name { font: 700 16px/20px var(--ss-font); color: #fff; }
+  .ttb-opt__line { font: 400 13px/18px var(--ss-font); }
+  .ttb-opt__path { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .ttb-stage[data-layout="compact"] .ttb-pick { flex-direction: row; gap: 6px; width: 396px; }
+  .ttb-stage[data-layout="compact"] .ttb-opt { flex: 1; justify-content: center; padding: 8px 6px; border-radius: 999px; }
+  .ttb-stage[data-layout="compact"] :is(.ttb-opt__line, .ttb-opt__path, .ttb-opt__n) { display: none; }
+  .ttb-stage[data-layout="compact"] .ttb-opt__name { font-size: 11px; line-height: 16px; white-space: nowrap; }
+
+  .ttb-app { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #000; color: #fff; font-family: var(--ss-font); }
+  .ttb-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; animation: ttb-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ttb-scroll::-webkit-scrollbar { display: none; }
+  .ttb-sticky { position: sticky; top: 0; z-index: 5; background: #000; }
+  .ttb-account { display: flex; flex-direction: column; gap: 24px; padding: 78px 16px 48px; }
+  .ttb-list { display: flex; flex-direction: column; gap: 24px; }
+  .ttb-list [aria-hidden] { cursor: default; }
+  .ttb-body { display: flex; flex-direction: column; gap: 24px; padding: 8px 16px 56px; }
+  .ttb-body[data-fixed-foot] { padding-bottom: 120px; }
+  .ttb-block { display: flex; flex-direction: column; gap: 12px; }
+  .ttb-head { display: flex; flex-direction: column; gap: 16px; }
+  .ttb-planlabel { display: flex; align-items: center; gap: 6px; font: 700 14px/18px var(--ss-font); }
+  .ttb-pair { display: flex; flex: none; gap: 6px; }
+
+  .ttb-trial { display: flex; flex-direction: column; gap: 12px; }
+  .ttb-trial__left { font: 700 14px/18px var(--ss-font); }
+  .ttb-trial__note, .ttb-note { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttb-rail-bar { display: flex; height: 4px; border-radius: 2px; background: var(--ss-ink-2); overflow: hidden; }
+  .ttb-rail-bar > span { border-radius: 2px; background: #fff; }
+
+  /* The big number, with no club in it */
+  .ttb-num { display: flex; align-items: center; gap: 12px; }
+  .ttb-num__n { font: 700 57px/64px var(--ss-font); }
+  .ttb-num__text { display: flex; flex-direction: column; gap: 2px; }
+  .ttb-num__label { font: 700 16px/20px var(--ss-font); }
+  .ttb-num__sub { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+
+  /* 1: the hero wears the premium plan's own card: the gold wash and hairline */
+  .ttb-gold {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    background:
+      linear-gradient(232deg, rgba(226, 183, 25, 0.12) 10%, rgba(226, 183, 25, 0) 55%),
+      linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)),
+      #0d0d0d;
+    box-shadow: inset 0 0 0 1px rgba(226, 183, 25, 0.35);
+  }
+  .ttb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* An odd count ends on a full-width tile, never an orphan */
+  .ttb-grid > :last-child:nth-child(odd) { grid-column: span 2; }
+  .ttb-tile { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; background: var(--ss-ink-1); cursor: pointer; }
+  .ttb-tile__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ttb-tag { padding: 1px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--thm-border-input); font: 700 10px/12px var(--ss-font); color: var(--ss-text); }
+  .ttb-tile__title { font: 700 14px/18px var(--ss-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttb-tile__stat { font: 400 12px/16px var(--ss-font); color: var(--ss-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttb-tile[data-untried] { background: none; box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .ttb-tile[data-untried] > :is(.ttb-tile__top, .ttb-tile__title) { color: var(--ss-text); }
+
+  /* 2: three equal numbers, then tiles that draw their own usage */
+  .ttb-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ttb-cell { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttb-cell__n { align-self: flex-start; font: 700 32px/38px var(--ss-font); }
+  .ttb-cell__label { font: 400 12px/16px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttb-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ttb-btile { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 12px; border-radius: 16px; background: var(--ss-ink-1); cursor: pointer; }
+  .ttb-btile[data-wide] { grid-column: span 2; }
+  .ttb-btile__top { display: flex; align-items: center; gap: 8px; }
+  .ttb-btile__top > svg { flex: none; }
+  .ttb-btile__title { font: 700 14px/18px var(--ss-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttb-btile__stat { font: 400 12px/16px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttb-btile[data-untried] { background: none; box-shadow: inset 0 0 0 1px var(--ss-line); color: var(--ss-text); }
+  .ttb-btile[data-untried] .ttb-btile__stat { color: var(--ss-text-faint); }
+
+  /* 3: the number beside a ring of the days left, then one card per benefit */
+  .ttb-ringrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ttb-ring { position: relative; display: grid; flex: none; place-items: center; width: 64px; height: 64px; color: #fff; }
+  .ttb-ring > svg { position: absolute; inset: 0; }
+  .ttb-ring__text { display: flex; flex-direction: column; align-items: center; font: 700 16px/18px var(--ss-font); }
+  .ttb-ring__text small { font: 400 10px/12px var(--ss-font); color: var(--ss-text); }
+  .ttb-rail { display: flex; gap: 8px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
+  .ttb-rail::-webkit-scrollbar { display: none; }
+  .ttb-card { display: flex; flex: none; flex-direction: column; gap: 4px; width: 264px; padding: 12px 12px 16px; border-radius: 16px; background: var(--ss-ink-1); scroll-snap-align: start; cursor: pointer; }
+  .ttb-card__art { display: grid; place-items: center; height: 120px; margin-bottom: 8px; border-radius: 8px; background: var(--ss-ink-1); overflow: hidden; }
+  .ttb-card__title { font: 700 16px/20px var(--ss-font); }
+  .ttb-card__stat { font: 500 13px/18px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttb-card__about { margin-top: 4px; font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ttb-card[data-untried] .ttb-card__stat { color: var(--ss-text-faint); }
+
+  /* 4: the trial as a checklist */
+  .ttb-tried { font: 700 24px/28px var(--ss-font); }
+  .ttb-checks { display: flex; flex-direction: column; }
+  .ttb-check { display: flex; align-items: center; gap: 12px; min-height: 56px; cursor: pointer; }
+  .ttb-check__mark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #000; }
+  .ttb-check[data-untried] .ttb-check__mark { background: none; box-shadow: inset 0 0 0 1.5px var(--thm-border-input); }
+  .ttb-check__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+  .ttb-check__title { font: 700 14px/18px var(--ss-font); }
+  .ttb-check__stat { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .ttb-check__chev { flex: none; color: var(--ss-text-faint); }
+
+  /* Each benefit's picture of itself */
+  .ttb-viz { display: flex; align-items: center; color: #fff; }
+  .ttb-viz { min-width: 0; }
+  .ttb-viz[data-big] { justify-content: center; box-sizing: border-box; width: 100%; padding-inline: 24px; }
+  .ttb-v-ratio { display: flex; flex: 1; gap: 4px; }
+  .ttb-v-ratio > span { flex: 1; height: 8px; border-radius: 4px; background: var(--ss-ink-2); }
+  .ttb-v-ratio > span[data-on] { background: #fff; }
+  .ttb-viz[data-big] .ttb-v-ratio > span { height: 12px; border-radius: 6px; }
+  .ttb-v-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ttb-viz[data-big] .ttb-v-chips { justify-content: center; }
+  .ttb-v-chips > span { padding: 4px 10px; border-radius: 999px; background: var(--ss-ink-2); font: 500 12px/16px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttb-v-chips > span[data-on] { background: #fff; color: #000; }
+  .ttb-v-line { position: relative; flex: 1; height: 2px; margin: 7px 4px; border-radius: 1px; background: var(--ss-ink-5); }
+  .ttb-v-line__tick { position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--ss-ink-5); translate: -50% -50%; }
+  .ttb-v-line__tick[data-goal] { width: 12px; height: 12px; background: #fff; }
+  .ttb-v-hdr { position: relative; display: flex; width: 96px; height: 54px; border-radius: 8px; overflow: hidden; }
+  .ttb-v-hdr > span { flex: 1; background: linear-gradient(160deg, #3b4a3a, #1d241d); }
+  .ttb-v-hdr > span + span { background: linear-gradient(160deg, #7fd28a, #1f7a3a); box-shadow: inset 1px 0 0 #fff; }
+  .ttb-v-hdr > i { position: absolute; inset-inline-end: 6px; top: 6px; padding: 1px 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.5); font: 700 10px/12px var(--ss-font); font-style: normal; }
+  .ttb-v-big { display: flex; flex-direction: column; align-items: center; font: 700 40px/46px var(--ss-font); }
+  .ttb-v-big small { font: 400 12px/16px var(--ss-font); color: var(--ss-text); }
+  .ttb-v-rewind { position: relative; width: 100%; max-width: 200px; height: 2px; border-radius: 1px; background: var(--ss-ink-5); }
+  .ttb-v-rewind__fill { position: absolute; inset: 0 40% 0 0; border-radius: 1px; background: #fff; }
+  .ttb-v-rewind__thumb { position: absolute; left: 60%; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; translate: -50% -50%; }
+  .ttb-v-rewind__live { position: absolute; right: 0; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--thm-live); translate: 50% -50%; }
+  .ttb-v-icons { display: flex; align-items: flex-end; gap: 8px; }
+  .ttb-v-multi { display: flex; gap: 4px; }
+  .ttb-v-multi > span { width: 56px; height: 34px; border-radius: 6px; background: var(--ss-ink-2); box-shadow: inset 0 0 0 1px var(--ss-line); }
+
+  /* The nested manage page, as the Figma page draws it */
+  .ttb-plan { border-radius: 16px; background: var(--ss-ink-1); }
+  .ttb-plan__head { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttb-plan__name { display: flex; align-items: center; gap: 8px; font: 700 20px/24px var(--ss-font); font-feature-settings: "ss01" 1; }
+  .ttb-plan__desc { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttb-plan__trial { padding: 16px; }
+  .ttb-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+  .ttb-line__label { font: 500 14px/20px var(--ss-font); }
+  .ttb-line__value { font: 400 14px/20px var(--ss-font); color: var(--ss-text-faint); white-space: nowrap; }
+  .ttb-details { display: flex; flex-direction: column; gap: 16px; }
+  .ttb-pay { display: flex; align-items: center; gap: 6px; }
+  .ttb-store { display: grid; flex: none; place-items: center; width: 26px; height: 20px; border-radius: 4px; background: var(--ss-ink-2); color: #fff; }
+  .ttb-foot { position: absolute; inset-inline: 16px; bottom: 50px; z-index: 2; display: flex; }
+  .ttb-foot .thm-btn { flex: 1; }
+
+  .ttb-sheet { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 16px; }
+  .ttb-sheet__art { display: grid; place-items: center; height: 112px; margin-bottom: 4px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttb-sheet__art:empty { display: none; }
+  .ttb-sheet__line { font: 700 16px/24px var(--ss-font); }
+  .ttb-sheet__about { font: 400 14px/20px var(--ss-font); color: var(--ss-text); }
+  .ttb-toast { position: absolute; left: 50%; bottom: 112px; z-index: 70; translate: -50% 0; }
+}

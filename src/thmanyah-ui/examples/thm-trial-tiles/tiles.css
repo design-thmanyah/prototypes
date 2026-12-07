@@ -1,0 +1,126 @@
+@keyframes ttl-sweep { from { width: 28%; } to { width: 72%; } }
+@keyframes ttl-ping { 0%, 16%, 100% { scale: 1; } 8% { scale: 1.9; } }
+
+/* thm-trial-tiles: «اشتراك ثمانية» as a bento of icon tiles. The shell and
+   sheets come from thm-trial-benefits. One frame for every tile: 16 radius,
+   16 padding, an 8 gap; icon, then name, then number. */
+
+.ttl {
+  .ttl-safe { position: sticky; top: 0; z-index: 5; height: 62px; margin-bottom: -62px; background: #000; }
+  .thm-m-nav { padding-top: 62px; }
+
+  .ttl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px 16px 128px; }
+  .ttl-tile { display: flex; min-width: 0; flex-direction: column; padding: 16px; border-radius: 16px; background: var(--ss-ink-1); cursor: pointer; }
+  .ttl-lead { grid-column: span 2; cursor: default; }
+
+  /* The icon: one size, one place, one colour */
+  .ttl-icon { flex: none; margin-bottom: 16px; color: #fff; }
+  .ttl-n, .ttl-unit { white-space: nowrap; }
+  .ttl-name { font: 400 13px/18px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttl-num { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+  .ttl-n { font: 700 32px/38px var(--ss-font); }
+  .ttl-unit { font: 500 14px/20px var(--ss-font); color: var(--thm-text-secondary); white-space: nowrap; }
+  .ttl-sub { margin-top: 4px; font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttl-lead .ttl-n { font-size: 57px; line-height: 64px; }
+  .ttl-lead .ttl-unit { font: 700 18px/22px var(--ss-font); color: #fff; }
+  .ttl-lead .ttl-num { gap: 12px; }
+
+  /* Not a number: a promise (not tried yet) or the plan it belongs to. One
+     line, in the number's slot, so every tile keeps one height */
+  .ttl-note { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 500 13px/38px var(--ss-font); color: var(--thm-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttl-tile:is([data-kind="new"], [data-kind="locked"]) { background: none; box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .ttl-tile:is([data-kind="new"], [data-kind="locked"]) > .ttl-icon { color: var(--ss-text); }
+  .ttl-tile[data-kind="locked"] .ttl-note > svg { flex: none; }
+  /* An ended subscription: what it gave, stepped back */
+  .ttl-tile[data-past] .ttl-n { color: var(--ss-text); }
+
+  /* Nothing watched yet */
+  .ttl-empty { font: 700 20px/24px var(--ss-font); }
+  .ttl-watch { align-self: flex-start; margin-top: 16px; }
+
+  /* The state picker has six cards: tighter than the five-idea one */
+  .ttl-opt { padding: 12px 16px; }
+
+  /* The sheet: the demo, then what is his (the sentence, his facts), then
+     the landing page's paragraph */
+  .thm-m-stop__title { white-space: nowrap; }
+  .ttl-demo { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+  .ttl-demo__media { position: relative; aspect-ratio: 16 / 10; margin-bottom: 12px; border-radius: 16px; overflow: hidden; background: var(--ss-ink-1); }
+  .ttl-demo__media > video, .ttl-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ttl-demo__media .ttf-menu { inset-inline-start: 16px; top: 16px; }
+  .ttl-demo__media .thm-option { cursor: pointer; }
+  .ttl-demo__bar { position: absolute; inset-inline: 12px; bottom: 10px; }
+  .ttl-demo__kicker { display: flex; align-items: center; gap: 6px; font: 500 13px/18px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttl-demo__head { font: 700 20px/28px var(--ss-font); }
+  .ttl-demo__body { margin-top: 4px; font: 400 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+
+  /* A long option keeps clear of the check: the menu grows to the clip's
+     width less its insets, and a name that still doesn't fit is cut */
+  .ttl-menu-wide { width: auto; max-width: calc(100% - 32px); }
+  .ttl-demo__media .thm-option { gap: 16px; }
+  .ttl-demo__media .thm-option__label { min-width: 0; }
+  .ttl-demo__media .thm-option__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ttl-demo__media .thm-option__check { flex: none; }
+
+  /* His evidence: the matches he watched as crest pairs; the ones without
+     the benefit step back */
+  .ttl-pairs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .ttl-pair { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: var(--ss-ink-2); }
+  .ttl-pair > img { width: 20px; height: 20px; object-fit: contain; }
+  .ttl-pair[data-off] { background: none; box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .ttl-pair[data-off] > img { opacity: 0.3; filter: grayscale(1); }
+  /* and rows: a name, how much, a bar where amounts compare */
+  .ttl-rows { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+  .ttl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
+  .ttl-row__name { display: flex; min-width: 0; align-items: center; gap: 8px; font: 500 14px/20px var(--ss-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttl-row__name > svg { flex: none; }
+  .ttl-row__n { font: 400 13px/18px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttl-row__bar { grid-column: 1 / -1; grid-row: 2; display: flex; height: 4px; border-radius: 2px; background: var(--ss-ink-1); }
+  .ttl-row__bar > span { border-radius: 2px; background: #fff; }
+  .ttl-row[data-zero] .ttl-row__name { color: var(--ss-text-faint); }
+  .ttl-row .ttl-pair { padding: 0; background: none; }
+
+  /* One camera view of the 2 by 2 multi-view clip */
+  .ttl-view { position: absolute; overflow: hidden; }
+  .ttl-view > video { position: absolute; width: 200%; height: 200%; object-fit: cover; }
+  .ttl-view[data-q="tl"] > video { left: 0; top: 0; }
+  .ttl-view[data-q="tr"] > video { left: -100%; top: 0; }
+  .ttl-view[data-q="bl"] > video { left: 0; top: -100%; }
+  .ttl-view[data-q="br"] > video { left: -100%; top: -100%; }
+
+  /* 4K: the sharp clip over the pixelated one; a lower quality uncovers it */
+  .ttl-sharp { transition: opacity 400ms ease; }
+  .ttl-sharp:has(+ .ttl-sharp-off[data-on]) { opacity: 0; }
+  .ttl-sharp-off { display: none; }
+
+  /* HDR: the flat half's edge sweeps until it is dragged */
+  .ttl-hdr { position: absolute; inset: 0; cursor: ew-resize; touch-action: none; }
+  .ttl-hdr__flat { position: absolute; inset-block: 0; left: 0; width: 50%; background: rgba(40, 40, 40, 0.35); backdrop-filter: saturate(0.25) contrast(0.85); box-shadow: 2px 0 0 #fff; animation: ttl-sweep 5s ease-in-out infinite alternate; }
+  .ttl-hdr__flat[data-held] { animation: none; }
+  .ttl-hdr__flat::after { content: ""; position: absolute; top: 50%; right: -11px; width: 20px; height: 20px; border-radius: 50%; background: #fff; translate: 0 -50%; }
+  .ttl-hdr__tag { position: absolute; top: 12px; right: 12px; }
+
+  /* Events: the chip, the timeline with its events lighting in turn */
+  .ttl-ev { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; gap: 10px; padding: 28px 14px 12px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.7)); }
+  .ttl-ev__chip { align-self: flex-start; padding: 4px 10px; border-radius: 999px; font: 500 12px/16px var(--ss-font); color: #fff; }
+  .ttl-ev__line { position: relative; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.4); }
+  .ttl-ev__dot { position: absolute; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: #fff; translate: -50% -50%; animation: ttl-ping 6s ease-in-out infinite; }
+  .ttl-ev__time { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font: 500 12px/16px var(--ss-font); color: #fff; }
+  .ttl-ev__live { width: 6px; height: 6px; border-radius: 50%; background: var(--thm-live); }
+
+  /* Two devices: one match on his television and, turned sideways, full
+     screen on his phone */
+  .ttl-demo__media[data-id="devices"] { background: #0c0c0c; }
+  .ttl-tv, .ttl-handset { position: absolute; overflow: hidden; background: #000; }
+  .ttl-tv > video, .ttl-handset > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ttl-tv { inset: 8% 22% 18% 6%; border-radius: 6px; box-shadow: 0 0 0 3px #1c1c1c, 0 0 0 4px rgba(255, 255, 255, 0.18); }
+  .ttl-handset { right: 5%; bottom: 8%; width: 42%; aspect-ratio: 19.5 / 9; border-radius: 12px; box-shadow: 0 0 0 4px #1c1c1c, 0 0 0 5px rgba(255, 255, 255, 0.25), 0 10px 24px rgba(0, 0, 0, 0.5); }
+
+  /* Two matches at once: one view behind, two in front */
+  .ttl-multi__back { inset: 0; opacity: 0.55; }
+  .ttl-multi__a { left: 20%; top: 12%; width: 60%; aspect-ratio: 16 / 9; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
+  .ttl-multi__b { left: 14%; bottom: 8%; width: 72%; aspect-ratio: 16 / 9; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.5); }
+
+  .ttl-foot { inset-inline: 0; bottom: 0; padding: 40px 16px 50px; background: linear-gradient(rgba(0, 0, 0, 0), #000 36px); pointer-events: none; }
+  .ttl-foot .thm-btn { pointer-events: auto; }
+}

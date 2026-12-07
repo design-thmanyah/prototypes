@@ -1,0 +1,32 @@
+/* TDS Carousel indicator (Core Components › Coursel indicator, set 221:27436) */
+
+@layer stageshow {
+  .thm-dots {
+    --thm-dot: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .thm-dots[data-size="lg"] { --thm-dot: 8px; }
+  .thm-dots__dot,
+  .thm-dots__track {
+    height: var(--thm-dot);
+    border-radius: 20px;
+    background: var(--ss-ink-5);
+  }
+  .thm-dots__dot { width: var(--thm-dot); }
+  .thm-dots__track {
+    position: relative;
+    width: 20px;
+    overflow: hidden;
+  }
+  .thm-dots__fill {
+    position: absolute;
+    top: 0;
+    width: 12px;
+    height: 100%;
+    border-radius: 20px;
+    background: var(--ss-accent);
+    transition: inset-inline-start 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}

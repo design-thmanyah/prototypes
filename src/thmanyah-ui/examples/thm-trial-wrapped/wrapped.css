@@ -1,0 +1,65 @@
+/* thm-trial-wrapped: the usage tiles as amounts enjoyed, with icons, in four
+   iterations. Builds on thm-trial-viz's tile frame and type ramp. */
+
+@keyframes ttw-seg { from { width: 0; } to { width: 100%; } }
+@keyframes ttw-in { from { opacity: 0; transform: translateY(12px); } }
+
+.ttw {
+  .ttw-hero { flex-wrap: wrap; row-gap: 16px; }
+  .ttw-play { flex-basis: 100%; justify-content: center; gap: 6px; }
+
+  /* Marks: one 24px slot at the tile's top start; badges outlined like the player's format tags */
+  .ttw-glyph { flex: none; color: #fff; }
+  .ttw-badge { display: inline-grid; flex: none; place-items: center; align-self: flex-start; padding-inline: 5px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #fff; font-weight: 700; line-height: 1; color: #fff; }
+  .ttw-tile > .ttw-glyph, .ttw-tile > .ttw-badge { margin-bottom: 12px; }
+
+  /* 1. When he enjoyed it: eight bars on one baseline, a stub for a match without it */
+  .ttw-bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; margin-top: 10px; }
+  .ttw-bars[data-tall] { height: 44px; gap: 6px; }
+  .ttw-bars { justify-content: space-between; }
+  .ttw-bars > span { flex: none; width: 6px; min-height: 2px; border-radius: 3px 3px 0 0; background: #fff; }
+  .ttw-bars[data-tall] > span { width: 10px; }
+  .ttw-bars > span[data-zero] { height: 2px; border-radius: 1px; background: var(--ss-ink-4); }
+
+  /* 2. Wrapped: the number in the serif, the unit and sentence under it */
+  .ttw-serif { font: 700 52px/56px var(--ss-font-display); }
+  .ttw-sentence { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttw-sentence b { font-weight: 700; color: #fff; }
+  .ttw-wrapped { gap: 2px; padding-bottom: 16px; }
+
+  /* 3. Spotlight: the lead tile tells its sentence, the rest stay compact */
+  .ttw-spot { display: flex; flex-direction: column; gap: 8px; }
+  .ttw-lead { gap: 12px; padding: 18px; }
+  .ttw-lead__top { display: flex; align-items: center; gap: 10px; }
+  .ttw-kicker { font: 500 13px/18px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttw-lead__fig { display: flex; align-items: center; gap: 14px; }
+  .ttw-lead .ttw-serif { font-size: 72px; line-height: 76px; }
+  .ttw-lead .ttw-sentence { font-size: 14px; line-height: 20px; }
+  .ttw-small { gap: 8px; }
+  .ttw-small__top { display: flex; align-items: center; gap: 8px; }
+
+  /* 4. Story: full screen over the app, under the status bar */
+  .ttw-story { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; padding: 62px 20px 48px; background: radial-gradient(120% 70% at 50% 0%, #1d1d1d, #000 70%); color: #fff; }
+  /* Steps, not time: they fill from the start (the right) */
+  .ttw-story__segs { display: flex; gap: 4px; }
+  .ttw-story__segs > span { position: relative; flex: 1; height: 3px; border-radius: 2px; background: var(--ss-ink-4); overflow: hidden; }
+  .ttw-story__segs i { position: absolute; inset-block: 0; right: 0; width: 0; background: #fff; }
+  .ttw-story__segs i[data-state="done"] { width: 100%; }
+  .ttw-story__segs i[data-state="now"] { animation: ttw-seg 4.2s linear forwards; }
+  .ttw-story__close { position: absolute; top: 76px; left: 16px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ss-ink-2); cursor: pointer; }
+  .ttw-story__card { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 6px; animation: ttw-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ttw-story__card > :first-child { margin-bottom: 18px; }
+  .ttw-story__kicker { font: 500 15px/20px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttw-story__n { font: 700 132px/128px var(--ss-font-display); }
+  .ttw-story__unit { font: 700 28px/34px var(--ss-font); }
+  .ttw-story__line { max-width: 300px; margin-top: 8px; font: 400 17px/26px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttw-story__card .ttw-bars { margin-top: 28px; }
+  .ttw-story__prev, .ttw-story__next { position: absolute; top: 100px; bottom: 0; z-index: 1; width: 50%; cursor: pointer; }
+  .ttw-story__prev { right: 0; }
+  .ttw-story__next { left: 0; }
+}
+
+/* An odd count ends on a full-width tile, never an orphan */
+.ttw .ttz-grid > :last-child:nth-child(odd) { grid-column: span 2; }
+/* A number is its own left-to-right run: it hugs the start of its column */
+.ttw :is(.ttw-story__n, .ttw-serif) { align-self: flex-start; }

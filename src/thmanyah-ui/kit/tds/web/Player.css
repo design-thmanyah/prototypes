@@ -1,0 +1,159 @@
+/* TDS Web › Player (page 182:1084: Web/Player 182:1148, header 182:1196,
+   timeline 182:1132, button 182:1115, volume 182:1187, icon 182:1108).
+   Left to right in Arabic too. */
+
+@layer stageshow {
+  .thm-web-pbar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px 40px;
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-web-pbar__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .thm-web-pbar__start { display: flex; align-items: center; gap: 12px; }
+  .thm-web-pbar__buttons { display: flex; align-items: center; gap: 2px; }
+  .thm-web-pbar__end { display: flex; align-items: center; gap: 8px; }
+  .thm-web-pbar__time {
+    font: 500 13px/18px var(--ss-font);
+    color: var(--ss-text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .thm-web-timeline {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 22px;
+  }
+  .thm-web-timeline[data-tap] { cursor: pointer; touch-action: none; }
+  .thm-web-timeline__track {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--ss-ink-2);
+    overflow: hidden;
+    transition: height 0.15s ease;
+  }
+  .thm-web-timeline__fill {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    border-radius: 99px;
+    background: #fff;
+  }
+  /* Live: the whole track white, the last stretch still loading */
+  .thm-web-timeline[data-live] .thm-web-timeline__track::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 3%;
+    background: var(--ss-ink-2);
+  }
+  .thm-web-timeline__thumb {
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transform: translate(-50%, -50%);
+    transition: width 0.15s ease, height 0.15s ease;
+  }
+  .thm-web-timeline[data-hover] .thm-web-timeline__track { height: 8px; }
+  .thm-web-timeline[data-hover] .thm-web-timeline__thumb { width: 22px; height: 22px; }
+  .ss-stage[data-interactive] .thm-web-timeline[data-tap]:is(:hover, :focus-visible, :active) { outline: 0; }
+  .ss-stage[data-interactive] .thm-web-timeline[data-tap]:is(:hover, :focus-visible, :active) .thm-web-timeline__track { height: 8px; }
+  .ss-stage[data-interactive] .thm-web-timeline[data-tap]:is(:hover, :focus-visible, :active) .thm-web-timeline__thumb { width: 22px; height: 22px; }
+
+  .thm-web-pbtn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    border-radius: 50%;
+    color: #fff;
+    transition: background-color 0.15s ease;
+  }
+  .thm-web-pbtn[data-disabled] { color: var(--ss-icon-faint); }
+  .thm-web-pbtn[data-hover] { background: rgba(0, 0, 0, 0.45); }
+  .ss-stage[data-interactive] .thm-web-pbtn[data-tap]:hover { background: rgba(0, 0, 0, 0.45); }
+  .ss-stage[data-interactive] .thm-web-pbtn[data-tap]:active { background: rgba(0, 0, 0, 0.6); }
+  .ss-stage[data-interactive] .thm-web-pbtn[data-tap]:focus-visible { outline: 0; box-shadow: var(--thm-ring-secondary); }
+
+  .thm-web-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--ss-radius-pill);
+    backdrop-filter: blur(10px);
+    font: 500 14px/20px var(--ss-font);
+    color: #fff;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+  }
+  .thm-web-live__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--thm-live); }
+  .thm-web-live[data-behind] .thm-web-live__dot { background: #fff; }
+  .ss-stage[data-interactive] .thm-web-live[data-tap]:hover { background: rgba(0, 0, 0, 0.45); }
+
+  .thm-web-volume {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--ss-radius-pill);
+    transition: background-color 0.2s ease;
+  }
+  .thm-web-volume__slider {
+    display: flex;
+    align-items: center;
+    width: 0;
+    height: 40px;
+    overflow: hidden;
+    opacity: 0;
+    transition: width 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, padding 0.25s ease;
+  }
+  .thm-web-volume__slider[data-tap] { cursor: pointer; touch-action: none; }
+  .thm-web-volume__track {
+    position: relative;
+    flex: none;
+    width: 89px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--ss-ink-2);
+  }
+  .thm-web-volume__fill { position: absolute; inset-block: 0; left: 0; border-radius: 99px; background: #fff; }
+  .thm-web-volume[data-open],
+  .ss-stage[data-interactive] .thm-web-volume:is(:hover, :focus-within) { background: rgba(0, 0, 0, 0.45); }
+  .thm-web-volume[data-open] .thm-web-volume__slider,
+  .ss-stage[data-interactive] .thm-web-volume:is(:hover, :focus-within) .thm-web-volume__slider { width: 101px; padding-right: 12px; opacity: 1; }
+  .ss-stage[data-interactive] .thm-web-volume:is(:hover, :focus-within) .thm-web-pbtn:hover { background: transparent; }
+  .ss-stage[data-interactive] .thm-web-volume__slider[data-tap]:focus-visible { outline: 0; }
+
+  .thm-web-phead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 32px 40px;
+    font-family: var(--ss-font);
+    color: #fff;
+  }
+  .thm-web-phead__actions { display: flex; align-items: center; gap: 8px; }
+  .thm-web-phead__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 24px/28px var(--ss-font);
+    font-feature-settings: "ss01" 1;
+  }
+}

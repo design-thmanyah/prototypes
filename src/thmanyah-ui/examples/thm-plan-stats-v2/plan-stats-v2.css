@@ -1,0 +1,150 @@
+/* thm-plan-stats-v2: the chosen iteration, with the settings entry and product shots */
+
+/* ── The product shot: the library's player on an iPhone held sideways ──── */
+.tp2 .tp2-shot { position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; }
+/* The camera: the true-size phone, scaled and moved so the focus fills the box */
+.tp2 .tp2-cam { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: transform 900ms cubic-bezier(0.32, 0.72, 0, 1); will-change: transform; }
+.tp2 .tp2-device { flex: none; }
+/* The player is the whole screen sideways: no status-bar safe area above it */
+.tp2 .tp2-device--land .ss-phone__content { padding: 0; }
+.tp2 .tp2-shot video, .tp2 .tp2-shot img[data-glass-art] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tp2 .tp2-player { --tp2-ease: cubic-bezier(0.32, 0.72, 0, 1); }
+.tp2 .tp2-player .thm-m-player__header, .tp2 .tp2-player .thm-m-player__controls, .tp2 .tp2-player .thm-m-player__scrim { transition: opacity 320ms ease; }
+/* A settings sheet up: the transport and header step back, the footer stays (Figma «Quality») */
+.tp2 .tp2-player[data-sheet] .thm-m-player__header, .tp2 .tp2-player[data-sheet] .thm-m-player__controls { opacity: 0; }
+.tp2 .tp2-player .thm-m-player__overlay { pointer-events: none; }
+
+/* 4K: the pixelated picture gives way to the sharp one */
+.tp2 .tp2-q, .tp2 .tp2-hdr { position: absolute; inset: 0; overflow: hidden; }
+.tp2 .tp2-q__sharp { position: absolute; inset: 0; opacity: 1; transition: opacity 700ms ease; }
+.tp2 .tp2-player[data-soft] .tp2-q__sharp { opacity: 0; }
+
+/* HDR: the same frame, standard under, HDR wiped across it from the start edge */
+.tp2 .tp2-hdr > video { filter: saturate(0.3) contrast(0.78) brightness(0.86); }
+.tp2 .tp2-hdr__hdr { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); }
+.tp2 .tp2-hdr__hdr video { filter: saturate(1.35) contrast(1.12) brightness(1.04); }
+.tp2 .tp2-hdr__edge { position: absolute; top: 0; bottom: 0; left: 100%; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 16px 2px rgba(255, 255, 255, 0.55); opacity: 0; }
+.tp2 .tp2-hdr[data-on] .tp2-hdr__hdr { clip-path: inset(0 0 0 0); animation: tp2-wipe 2200ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+.tp2 .tp2-hdr[data-done] .tp2-hdr__hdr { animation: none; }
+.tp2 .tp2-hdr[data-on] .tp2-hdr__edge { animation: tp2-edge 2200ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+.tp2 .tp2-hdr[data-done] .tp2-hdr__edge { animation: none; opacity: 0; }
+.tp2 .tp2-tag { position: absolute; top: 50px; right: 136px; opacity: 0; transform: translateY(-6px); transition: opacity 300ms ease, transform 300ms var(--tp2-ease); }
+.tp2 .tp2-tag[data-on] { opacity: 1; transform: none; transition-delay: 2000ms; }
+
+/* No ads: the chip that says why the match started straight away */
+.tp2 .tp2-chip { position: absolute; left: 50%; top: 50%; opacity: 0; transform: translate(-50%, -50%) scale(0.92); transition: opacity 260ms ease, transform 360ms var(--tp2-ease); }
+.tp2 .tp2-chip[data-on] { opacity: 1; transform: translate(-50%, -50%); transition-delay: 300ms; }
+
+/* The container's light: the frame on screen, blurred wide behind the device */
+/* The device: a real iPhone lifted off its ground */
+.tp2 .tp2-device--land { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04); }
+
+/* The finger: the kit's touch cursor, placed in screen points over the player */
+.tp2 .tp2-touch { position: absolute; z-index: 5; width: 0; height: 0; transition: left 320ms cubic-bezier(0.32, 0.72, 0, 1), top 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+.tp2 .tp2-touch .ss-cursor { position: absolute; left: 0; top: 0; transform: none; }
+/* Over moving footage the finger needs a light fill to be seen */
+.tp2 .tp2-touch .ss-cursor[data-style="touch"] .ss-cursor__dot { width: 40px; height: 40px; margin: -20px 0 0 -20px; background: rgba(255, 255, 255, 0.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 2px 12px rgba(0, 0, 0, 0.35); }
+
+/* The settings sheet's rows */
+.tp2 .tp2-sheet-list { display: flex; flex-direction: column; }
+.tp2 .tp2-opt { display: inline-flex; align-items: center; gap: 6px; }
+.tp2 .tp2-seal { color: var(--thm-gold, #c9a45c); }
+
+/* Two matches: the media area, then the two halves of the split */
+
+/* Two devices: the second iPhone rises in at the start edge, over the bezel */
+
+/* ── The cards: one feature to a card, wide enough for the player ───────── */
+.tp2 .tps-card { width: 300px; }
+.tp2 .tps-card__art.tp2-card__art { display: block; aspect-ratio: 3 / 2; height: auto; border-radius: 20px; background: var(--thm-m-bg-secondary, rgba(255, 255, 255, 0.12)); }
+.tp2 .tp2-sheet-shot { position: relative; display: block; aspect-ratio: 3 / 2; margin: 4px 0 12px; border-radius: 24px; overflow: hidden; background: var(--thm-m-bg-secondary, rgba(255, 255, 255, 0.12)); }
+
+/* ── الإعدادات ─────────────────────────────────────────────────────────── */
+.tp2 .tp2-settings { display: flex; flex-direction: column; gap: 20px; padding: 78px 16px 48px; }
+/* «Small banner» from the ads file (636:34257), 361×162 */
+.tp2 .tp2-banner { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; height: 162px; padding: 20px 16px; box-sizing: border-box; overflow: hidden; border-radius: 18px; border: 1px solid var(--thm-m-border-tertiary, rgba(255, 255, 255, 0.12)); background: var(--thm-m-bg-primary, #000); cursor: pointer; isolation: isolate; }
+.tp2 .tp2-banner__art { position: absolute; left: -1px; top: 50%; width: 230px; height: 162px; transform: translateY(-50%); overflow: hidden; pointer-events: none; }
+.tp2 .tp2-banner__pic { position: absolute; }
+.tp2 .tp2-banner__pic > img, .tp2 .tp2-banner__pic > span { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tp2 .tp2-banner { --glow: 0, 188, 109; }
+.tp2 .tp2-banner[data-gold] { --glow: 255, 186, 0; }
+.tp2 .tp2-banner__glow { position: absolute; right: -370px; top: -339px; width: 600px; height: 600px; pointer-events: none; background: radial-gradient(circle closest-side, rgba(var(--glow), 0.37) 0, rgba(var(--glow), 0.32) 27%, rgba(var(--glow), 0.22) 43%, rgba(var(--glow), 0.09) 67%, rgba(var(--glow), 0.03) 87%, rgba(var(--glow), 0) 100%); }
+.tp2 .tp2-banner__body { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; height: 114px; width: 259px; }
+.tp2 .tp2-banner__copy { display: flex; flex-direction: column; gap: 8px; text-align: right; }
+.tp2 .tp2-banner__title { display: flex; flex-direction: column; font: 700 20px/24px var(--thm-m-font); color: var(--thm-m-text-primary, #fff); font-feature-settings: "ss01" 1; }
+.tp2 .tp2-banner__sub { font: 500 14px/20px var(--thm-m-font); }
+.tp2 .tp2-banner__note { font: var(--thm-m-body-sm, 400 13px/18px var(--thm-m-font)); color: var(--thm-m-text-tertiary, rgba(255, 255, 255, 0.75)); white-space: nowrap; }
+.tp2 .tp2-banner__btn { display: inline-flex; align-items: center; justify-content: center; width: 115px; height: 36px; padding: 8px 12px; box-sizing: border-box; border: 0; border-radius: 512px; background: var(--thm-m-brand, #00bc6d); color: #000; font: var(--thm-m-label-md, 500 14px/20px var(--thm-m-font)); cursor: pointer; }
+.tp2 .tp2-banner[data-gold] .tp2-banner__btn { background: var(--thm-m-btn-gold-bg, #ffba00); color: var(--thm-m-btn-gold-fg, #000); }
+
+/* ── إدارة الاشتراك (Figma state 5) ───────────────────────────────────── */
+.tp2 .tp2-manage { padding: 16px 16px 160px; gap: 28px; }
+.tp2 .tp2-manage .ttb-line__label { font-weight: 500; }
+.tp2 .tp2-manage__foot { position: absolute; inset-inline: 16px; bottom: 44px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.tp2 .tp2-manage__cancel { padding: 12px; text-align: center; font: 500 16px/20px var(--ss-font); color: #fff; cursor: pointer; }
+
+/* Sheets end with their text, as in Figma: room for the home indicator */
+.tp2 .tp2-sheet { padding-bottom: 40px; }
+
+@media (prefers-reduced-motion: reduce) { .tp2 .tp2-shot * { transition: none !important; } }
+/* A closed sheet with no foot is short: push it fully past the screen's edge */
+.tp2 .thm-m-sheetwrap:not([data-open]) .thm-m-sheet { transform: translateY(calc(100% + 80px)); }
+
+/* The player's media is re-mounted on each beat, so the HDR wipe is an animation, not a transition */
+@keyframes tp2-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tp2-edge { 0% { left: 100%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 0; opacity: 0; } }
+
+/* No ads: a free-plan ad break over the rail, cleared as the knob reaches it */
+.tp2 .tp2-break { position: absolute; top: 296px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: opacity 260ms ease, transform 320ms var(--tp2-ease); }
+.tp2 .tp2-break::after { content: ""; width: 2px; height: 12px; margin-top: 3px; border-radius: 1px; background: rgba(255, 255, 255, 0.7); }
+.tp2 .tp2-break__chip { padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); font: 500 13px/18px var(--thm-m-font); color: #fff; white-space: nowrap; }
+.tp2 .tp2-break[data-gone] { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.8); }
+
+/* Two matches: the multi view (Figma «TV - Sport - Multi view», 960 × 540) laid onto the 852 × 393 screen */
+.tp2 .tp2-player--multi .thm-m-player__overlay { z-index: 0; }
+.tp2 .tp2-player--multi :is(.thm-m-player__header, .thm-m-player__controls, .thm-m-player__footer, .thm-m-player__scrim) { transition: opacity 300ms ease; }
+.tp2 .tp2-player--multi[data-split] :is(.thm-m-player__header, .thm-m-player__controls, .thm-m-player__footer, .thm-m-player__scrim) { opacity: 0; }
+.tp2 .tp2-multi { position: absolute; inset: 0; background: #000; }
+.tp2 .tp2-multi__view { position: absolute; transition: left 900ms var(--tp2-ease), top 900ms var(--tp2-ease), width 900ms var(--tp2-ease), height 900ms var(--tp2-ease), border-radius 900ms var(--tp2-ease), opacity 400ms ease; }
+.tp2 .tp2-multi__view > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.tp2 .tp2-multi__view[data-v="main"] { left: 0; top: 0; width: 852px; height: 393px; border-radius: 0; }
+.tp2 .tp2-multi__view[data-v="second"] { left: 870px; top: 222px; width: 212px; height: 119px; border-radius: 14px; opacity: 0; }
+.tp2 .tp2-player--multi[data-split] .tp2-multi__view[data-v="main"] { left: 48px; top: 44px; width: 528px; height: 297px; border-radius: 14px; }
+.tp2 .tp2-player--multi[data-split] .tp2-multi__view[data-v="second"] { left: 592px; opacity: 1; transition-delay: 150ms; }
+.tp2 .tp2-multi__view::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); pointer-events: none; }
+.tp2 .tp2-multi__ring { position: absolute; inset: -5px; border: 2px solid #fff; border-radius: 18px; opacity: 0; transition: opacity 250ms ease; pointer-events: none; }
+.tp2 .tp2-multi__sound { position: absolute; right: 7px; bottom: 7px; display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 8px; background: #fff; color: #000; font: 500 12px/16px var(--thm-m-font); white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity 250ms ease, transform 300ms var(--tp2-ease); }
+.tp2 .tp2-multi__view[data-focus] .tp2-multi__ring { opacity: 1; transition-delay: 500ms; }
+.tp2 .tp2-multi__view[data-focus] .tp2-multi__sound { opacity: 1; transform: none; transition-delay: 600ms; }
+
+/* Two devices: a scene with the TV behind and the iPhone in front */
+.tp2 .tp2-scene__tv, .tp2 .tp2-scene__phone { position: absolute; display: block; }
+.tp2 .tp2-scene__phone { transform-origin: 0 0; }
+.tp2 .tp2-tv { position: relative; display: block; width: 976px; }
+.tp2 .tp2-tv__screen { position: relative; display: block; width: 960px; height: 540px; padding: 0; border: 8px solid #0a0a0a; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px #2c2c2e, 0 40px 90px rgba(0, 0, 0, 0.55); }
+.tp2 .tp2-tv__media { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms ease; }
+.tp2 .tp2-tv__screen[data-on] .tp2-tv__media { opacity: 1; }
+.tp2 .tp2-tv__media > video { width: 100%; height: 100%; object-fit: cover; }
+.tp2 .tp2-tv__chrome { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; direction: rtl; }
+.tp2 .tp2-tv__chrome[data-on] { opacity: 1; transition-delay: 500ms; }
+.tp2 .tp2-tv__top { position: absolute; inset: 0 0 auto; height: 108px; padding: 32px 32px 0; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.32) 15%, rgba(0, 0, 0, 0)); }
+.tp2 .tp2-tv__title { font: 700 20px/24px var(--thm-m-font); color: #fff; font-feature-settings: "ss01" 1; }
+.tp2 .tp2-tv__meta { display: inline-flex; align-items: center; gap: 8px; font: 500 14px/20px var(--thm-m-font); color: rgba(255, 255, 255, 0.75); }
+.tp2 .tp2-tv__meta > i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); }
+.tp2 .tp2-tv__live { padding: 2px 6px; background: #ef4632; color: #fff; font: 500 12px/16px var(--thm-m-font); }
+.tp2 .tp2-tv__foot { position: absolute; inset: auto 0 0; height: 432px; background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0)); }
+.tp2 .tp2-tv__rail { position: absolute; left: 32px; right: 32px; top: 326px; height: 4px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
+.tp2 .tp2-tv__btns { position: absolute; right: 32px; top: 352px; display: flex; gap: 20px; align-items: center; direction: ltr; }
+.tp2 .tp2-tv__btn { position: relative; display: inline-flex; padding: 8px; border-radius: 512px; background: rgba(255, 255, 255, 0.12); color: #fff; }
+.tp2 .tp2-tv__btn[data-on] { background: #fff; color: #000; }
+.tp2 .tp2-tv__btn[data-gap]::after { content: ""; position: absolute; right: -11px; top: 4px; width: 2px; height: 24px; border-radius: 32px; background: rgba(255, 255, 255, 0.2); }
+.tp2 .tp2-tv__btnlabel { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); font: 500 12px/16px var(--thm-m-font); color: #fff; white-space: nowrap; }
+.tp2 .tp2-tv__stand { position: relative; display: block; width: 300px; height: 34px; margin: 0 auto; }
+.tp2 .tp2-tv__stand::before { content: ""; position: absolute; left: 50%; top: 0; width: 70px; height: 28px; transform: translateX(-50%); background: linear-gradient(#1c1c1e, #111113); }
+.tp2 .tp2-tv__stand::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 4px; background: #1c1c1e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+
+/* A feature's sheet: how it works, point by point */
+.tp2 .tp2-points { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 0; padding: 16px 0 0; list-style: none; border-top: 1px solid var(--thm-m-border-tertiary, rgba(255, 255, 255, 0.12)); }
+.tp2 .tp2-points > li { display: flex; align-items: flex-start; gap: 8px; font: 400 14px/20px var(--thm-m-font); color: var(--thm-m-text-secondary, rgba(255, 255, 255, 0.85)); }
+.tp2 .tp2-points > li > svg, .tp2 .tp2-points > li > .thm-icon { flex: none; margin-top: 2px; color: var(--thm-m-text-tertiary, rgba(255, 255, 255, 0.75)); }
+.tp2 .tp2-chip--top { top: 92px; }

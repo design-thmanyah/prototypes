@@ -1,0 +1,55 @@
+/* thm-trial-cards: four takes on the benefit cards of thm-trial-benefits
+   (whose stylesheet carries the shell, the hero, the cards and the
+   pictures). Only what the takes add lives here. */
+
+@keyframes ttc-in { from { opacity: 0; transform: translateX(-12px); } }
+
+.ttc {
+  /* 1: a marker under the rail that follows it */
+  .ttc-dots { display: flex; justify-content: center; gap: 6px; padding-top: 4px; }
+  .ttc-dots > span { width: 6px; height: 6px; border-radius: 3px; background: var(--ss-ink-4); transition: width 200ms ease, background 200ms ease; }
+  .ttc-dots > span[data-on] { width: 20px; background: #fff; }
+
+  /* 2: one card the width of the screen, under story segments */
+  .ttc-story {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 420px;
+    padding: 12px 16px 20px;
+    border-radius: 24px;
+    background: var(--ss-ink-1);
+  }
+  /* Steps, not time: they fill from the start (the right) */
+  .ttc-segs { display: flex; gap: 4px; }
+  .ttc-segs > span { flex: 1; height: 3px; border-radius: 2px; background: var(--ss-ink-4); transition: background 200ms ease; }
+  .ttc-segs > span[data-on] { background: #fff; }
+  .ttc-story__page { display: flex; flex: 1; flex-direction: column; gap: 8px; animation: ttc-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ttc-story__art { display: grid; place-items: center; height: 180px; margin-bottom: 8px; border-radius: 16px; background: var(--ss-ink-1); overflow: hidden; }
+  .ttc-story__title { font: 700 20px/24px var(--ss-font); }
+  .ttc-story__stat { font: 500 16px/24px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttc-story__about { font: 400 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+  .ttc-story__try { position: relative; z-index: 2; align-self: flex-start; margin-top: 8px; }
+  .ttc-story__sum { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 4px; }
+  .ttc-story__big { align-self: flex-start; font: 700 96px/104px var(--ss-font); }
+  .ttc-story__prev, .ttc-story__next { position: absolute; top: 0; bottom: 0; z-index: 1; width: 50%; border-radius: 24px; cursor: pointer; }
+  .ttc-story__prev { right: 0; }
+  .ttc-story__next { left: 0; }
+
+  /* 3: a try button inside an untried card */
+  .ttc-card__try { align-self: flex-start; margin-top: 12px; }
+
+  /* 4: one featured card, chosen from a strip of the nine */
+  .ttc-strip { display: flex; gap: 8px; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  .ttc-strip::-webkit-scrollbar { display: none; }
+  .ttc-chip { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ss-ink-2); color: #fff; cursor: pointer; transition: background 160ms ease, color 160ms ease; }
+  .ttc-chip[data-untried] { background: none; box-shadow: inset 0 0 0 1px var(--thm-border-input); color: var(--ss-text); }
+  .ttc-chip[data-on] { background: #fff; box-shadow: none; color: #000; }
+  .ttc-feature { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 16px; border-radius: 16px; background: var(--ss-ink-1); cursor: pointer; animation: ttc-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ttc-feature__art { display: grid; place-items: center; height: 140px; margin-bottom: 8px; border-radius: 8px; background: var(--ss-ink-1); overflow: hidden; }
+  .ttc-feature[data-untried] .ttc-story__stat { color: var(--ss-text-faint); }
+}
+
+/* A card with a try button is taller: the others keep their own height */
+.ttc .ttb-rail { align-items: flex-start; }

@@ -1,0 +1,7 @@
+node_modules
+films/
+shots/
+# Thmanyah typeface: its license forbids redistributing or hosting the files.
+# Run `npm run fonts` to copy them in from your own licensed copy.
+kit/fonts/*.woff2
+kit/fonts/*.otf

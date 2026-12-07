@@ -1,0 +1,187 @@
+/* TDS Mobile/Tablet: Liquid Glass primitives (Materials page; _Buttons -
+   Top 137:8344; Hero Badge 773:21005; Age rating 313:23236; Scroll Edge
+   Effect; the bars' 48 search field) */
+
+@layer stageshow {
+  /* The glass recipe, flattened: a translucent fill over a 20px blur, a 4%
+     inner edge and a faint lit top. On black it reads as a lifted grey */
+  /* The CSS-only glass (no refraction): LiquidGlass's fill, blur, shadow
+     and a rim lit from the top left, flattened onto one element. Prefer
+     <Glass> from LiquidGlass.tsx for anything new */
+  .thm-m-glass {
+    background: linear-gradient(var(--thm-m-glass-sheen), var(--thm-m-glass-sheen)), var(--thm-m-glass-fill);
+    -webkit-backdrop-filter: blur(var(--thm-m-glass-blur)) saturate(1.6);
+    backdrop-filter: blur(var(--thm-m-glass-blur)) saturate(1.6);
+    box-shadow: var(--thm-m-glass-shadow), inset 1px 1px 0 rgba(255, 255, 255, 0.14), inset -1px -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .thm-m-glass { background: var(--thm-m-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .thm-m-glass { background: var(--thm-m-glass-solid); }
+  }
+
+  .thm-m-gbtn {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #fff;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+  .thm-m-gbtn[data-size="40"] { width: 40px; height: 40px; }
+  .thm-m-gbtn[data-size="36"] { width: 36px; height: 36px; }
+  .thm-m-gbtn[data-tone="white"] {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.1), 0 1px 8px rgba(0, 0, 0, 0.12);
+  }
+  .thm-m-gbtn[data-tone="flat"] { background: var(--ss-ink-2); }
+  .thm-m-gbtn[data-tap]:not([data-glass-interactive]):active { transform: scale(0.94); }
+
+  .thm-m-gpill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 16px;
+    border-radius: var(--ss-radius-pill);
+    color: var(--ss-text);
+    font: 500 14px/20px var(--ss-font);
+    white-space: nowrap;
+    font-feature-settings: "ss01";
+    transition: transform 0.15s ease;
+  }
+  .thm-m-gpill[data-icon] { padding-inline: 12px; }
+  .thm-m-gpill[data-tone="white"] {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.1), 0 1px 8px rgba(0, 0, 0, 0.12);
+  }
+  .thm-m-gpill[data-tap]:not([data-glass-interactive]):active { transform: scale(0.96); }
+  .thm-m-gpill__label { unicode-bidi: isolate; }
+
+  .thm-m-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 25px;
+    padding-inline: 12px;
+    border-radius: var(--ss-radius-pill);
+    color: var(--ss-text);
+    font: 500 13px/18px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-m-badge[data-tone="red"] {
+    background: var(--thm-live);
+    color: #fff;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.1), 0 1px 8px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.03);
+  }
+
+  .thm-m-age {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 2px;
+    border-radius: 3px;
+    background: var(--ss-ink-4);
+    color: #fff;
+    font: 700 9px/1 var(--ss-font);
+  }
+  .thm-m-age[data-rating="G"] { background: #fff; color: #000; }
+  .thm-m-age[data-rating="R18"] { background: var(--thm-live); }
+  .thm-m-agewarn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ss-text);
+    font: 400 13px/18px var(--ss-font);
+  }
+
+  /* Scroll edge: the bar's own blur, masked so it fades into the content */
+  .thm-m-edge {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .thm-m-edge:not([data-kind]) {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 50%, rgba(0, 0, 0, 0));
+    -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(30px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+  .thm-m-edge:not([data-kind])[data-edge="top"] { bottom: -16px; }
+  .thm-m-edge:not([data-kind])[data-edge="bottom"] {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 40%, rgba(0, 0, 0, 0));
+    -webkit-mask-image: linear-gradient(to top, #000 40%, transparent);
+    mask-image: linear-gradient(to top, #000 40%, transparent);
+  }
+  /* Library edges (117:38101 Soft, 117:38114 Hard): a 60 background blur
+     (CSS 30), black at 90% in Screen, which leaves the colour alone. Soft
+     fades it out from the edge; Hard keeps it whole to a sharp line */
+  .thm-m-edge[data-kind] {
+    --thm-m-edge-dir: to bottom;
+    -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(30px);
+  }
+  .thm-m-edge[data-kind="soft"] {
+    -webkit-mask-image: linear-gradient(var(--thm-m-edge-dir), #000, rgba(0, 0, 0, 0.7) 40%, transparent);
+    mask-image: linear-gradient(var(--thm-m-edge-dir), #000, rgba(0, 0, 0, 0.7) 40%, transparent);
+  }
+  .thm-m-edge[data-kind][data-edge="bottom"] { --thm-m-edge-dir: to top; }
+  .thm-m-edge[data-kind][data-edge="leading"] { --thm-m-edge-dir: to right; }
+  .thm-m-edge[data-kind][data-edge="trailing"] { --thm-m-edge-dir: to left; }
+  .thm-m-edge[data-kind][data-edge="leading"]:dir(rtl) { --thm-m-edge-dir: to left; }
+  .thm-m-edge[data-kind][data-edge="trailing"]:dir(rtl) { --thm-m-edge-dir: to right; }
+
+  .thm-m-search {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding-block: 12px;
+    padding-inline: 16px 12px;
+    border-radius: 32px;
+    color: #fff;
+  }
+  .thm-m-search__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: 400 16px/24px var(--ss-font);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .thm-m-search__value[data-empty] { color: var(--ss-text-faint); }
+  .thm-m-search__icon { display: inline-grid; flex: none; place-items: center; width: 26px; height: 26px; color: var(--ss-text); }
+  .thm-m-search__clear { display: inline-grid; flex: none; place-items: center; color: var(--ss-text-faint); }
+}
+
+/* Outside the layer, on purpose: the stage reverts <input> with an
+   unlayered `all: revert` (see kit/tds/ActionForm.css); a class beats it */
+.thm-m-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  caret-color: #fff;
+  font: 400 16px/24px var(--ss-font);
+  text-align: start;
+}
+.thm-m-search__input::placeholder { color: var(--ss-text-faint); opacity: 1; }
+.thm-m-search__input::-webkit-search-cancel-button,
+.thm-m-search__input::-webkit-search-decoration { display: none; -webkit-appearance: none; }

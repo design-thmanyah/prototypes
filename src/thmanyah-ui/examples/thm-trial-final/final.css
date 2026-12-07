@@ -1,0 +1,80 @@
+/* thm-trial-final: the refined «اشتراك ثمانية» page. The shell, the cards
+   and the manage page come from thm-trial-benefits' stylesheet; this adds
+   the hero, the product pictures and the plan block. */
+
+.ttf {
+  /* A match frame: pitch-toned, standing in for footage */
+  --ttf-pitch:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 40px, rgba(255, 255, 255, 0) 40px 80px),
+    linear-gradient(180deg, #23382b 0%, #2b5a37 42%, #2f6a3c 100%);
+
+  /* The hero: the number at the start, the days left at the end */
+  .ttf-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
+  .ttf-left { display: flex; flex: none; align-items: center; gap: 10px; }
+  .ttf-left__n { font: 700 24px/28px var(--ss-font); }
+  .ttf-left__label { font: 400 12px/16px var(--ss-font); color: var(--ss-text); }
+
+  /* Cards: the picture is the product, at the thumbnail's own radius */
+  .ttf-card { gap: 4px; padding: 8px 8px 16px; }
+  .ttf-card > :not(.ttf-art) { margin-inline: 8px; }
+  .ttf-card > .ttb-card__title { margin-top: 8px; }
+  .ttf-try { align-self: flex-start; margin-top: 8px; }
+  .ttb-rail { align-items: stretch; }
+
+  .ttf-art { position: relative; flex: none; height: 140px; border-radius: 12px; overflow: hidden; background: var(--ttf-pitch); }
+  .ttf-art[data-wide] { height: 196px; border-radius: 16px; }
+  /* Drawn at 320 × 180 and scaled into the slot */
+  .ttf-art__in { position: absolute; top: 0; left: 0; width: 320px; height: 180px; zoom: 0.775; direction: rtl; }
+  .ttf-art[data-wide] .ttf-art__in { zoom: 1.086; }
+  .ttf-art:is([data-kind="devices"], [data-kind="multi"], [data-kind="app"]) { background: var(--ss-ink-1); }
+
+  .ttf-menu { position: absolute; inset-inline-start: 16px; top: 14px; display: flex; flex-direction: column; gap: 10px; width: 188px; padding: 12px 14px; border-radius: 16px; }
+  .ttf-menu__title { font: 500 12px/16px var(--ss-font); color: var(--ss-text); }
+  .ttf-corner { position: absolute; inset-inline-start: 12px; top: 12px; }
+  .ttf-bar { position: absolute; inset-inline: 12px; bottom: 10px; }
+
+  /* HDR: one half flat, a hairline and a handle between */
+  .ttf-split__flat { position: absolute; inset-block: 0; right: 50%; left: 0; background: rgba(40, 40, 40, 0.55); backdrop-filter: saturate(0.2) brightness(0.8); }
+  .ttf-art[data-kind="split"] .ttf-art__in { direction: ltr; }
+  .ttf-split__handle { position: absolute; inset-block: 0; left: 50%; width: 2px; background: #fff; translate: -50% 0; }
+  .ttf-split__handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; border-radius: 50%; background: #fff; translate: -50% -50%; }
+  .ttf-art[data-kind="split"] .ttf-corner { inset-inline-start: auto; right: 12px; }
+
+  /* Two devices, two matches: frames of the same match art */
+  .ttf-tv, .ttf-phone, .ttf-multi__a, .ttf-multi__b { position: absolute; background: var(--ttf-pitch); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
+  .ttf-tv { top: 22px; left: 62px; width: 220px; height: 124px; border-radius: 10px; }
+  .ttf-phone { top: 58px; left: 34px; width: 58px; height: 104px; border-radius: 12px; box-shadow: 0 0 0 3px #000, 0 0 0 4px rgba(255, 255, 255, 0.25); }
+  .ttf-multi__a { top: 18px; left: 84px; width: 200px; height: 112px; border-radius: 12px; }
+  .ttf-multi__b { top: 52px; left: 36px; width: 200px; height: 112px; border-radius: 12px; box-shadow: 0 0 0 3px #101010, 0 0 0 4px rgba(255, 255, 255, 0.2); }
+
+  /* Radio Thmanyah: the mark on an app tile */
+  .ttf-app { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 20px; background: #fff; color: #000; font-size: 44px; translate: -50% -50%; }
+
+  /* The tally: every used benefit as a number, wrapping under the title */
+  .ttf-tally { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ttf-stat { display: flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--ss-ink-1); cursor: pointer; transition: background 160ms ease; }
+  .ttf-stat[data-on] { background: var(--ss-ink-4); }
+  .ttf-stat__n { font: 700 16px/20px var(--ss-font); }
+  .ttf-stat__label { font: 400 13px/18px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+
+  /* A card leads with its number */
+  .ttf-card__title { margin-top: 8px; font: 500 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttf-card__num { display: flex; align-items: baseline; gap: 8px; }
+  .ttf-card__n { font: 700 40px/46px var(--ss-font); }
+  .ttf-card__unit { font: 500 14px/20px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttf-card__new { font: 700 16px/24px var(--ss-font); color: var(--ss-text); }
+
+  /* The rail's marker */
+  .ttf-dots { display: flex; justify-content: center; gap: 6px; padding-top: 4px; }
+  .ttf-dots > span { width: 6px; height: 6px; border-radius: 3px; background: var(--ss-ink-4); transition: width 200ms ease, background 200ms ease; }
+  .ttf-dots > span[data-on] { width: 20px; background: #fff; }
+
+  /* «باقتك»: the plan in one line, one quiet way in */
+  .ttf-plan { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ttf-plan__text { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+  .ttf-plan__name { display: flex; align-items: center; gap: 6px; font: 700 16px/20px var(--ss-font); }
+  .ttf-plan__line { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+
+  .ttb-sheet > .ttf-art { margin-bottom: 4px; }
+}

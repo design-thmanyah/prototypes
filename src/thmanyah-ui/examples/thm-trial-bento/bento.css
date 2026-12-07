@@ -1,0 +1,63 @@
+/* thm-trial-bento: «اشتراك ثمانية» as one bento. The shell and sheets come
+   from thm-trial-benefits and thm-trial-final; this is the grid. One frame
+   for every tile: 16 radius, 16 padding, an 8 gap, the words under the
+   number. */
+
+.ttg {
+  .ttg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 16px 128px; }
+  .ttg-tile {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--ss-ink-1);
+  }
+  .ttg-tile[data-tap] { cursor: pointer; }
+  .ttg-tile[data-span="2"] { grid-column: span 2; }
+  .ttg-tile[data-rows="2"] { grid-row: span 2; justify-content: space-between; }
+  .ttg-label { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttg-label b { font-weight: 700; color: #fff; }
+
+  /* The lead: the one number that gets to be big */
+  .ttg-lead { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; padding-block: 20px; }
+  .ttg-lead__n { font: 700 57px/64px var(--ss-font); }
+  .ttg-lead__text { display: flex; flex-direction: column; gap: 2px; }
+  .ttg-lead__label { font: 700 18px/22px var(--ss-font); }
+
+  /* A stat: number, then its line; one quiet mark at the end of the row */
+  .ttg-stat { display: flex; flex-direction: column; gap: 4px; }
+  .ttg-stat__top { display: flex; align-items: center; justify-content: space-between; }
+  .ttg-stat__n { font: 700 32px/38px var(--ss-font); }
+  .ttg-stat__mark { flex: none; color: var(--ss-text-faint); }
+  .ttg-stat__tag { padding: 1px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--thm-border-input); font: 700 10px/12px var(--ss-font); color: var(--ss-text); }
+
+  /* 4K: the menu's rows, the unpicked ones stepping back */
+  .ttg-menu { display: flex; flex-direction: column; gap: 14px; padding-bottom: 4px; }
+  .ttg-menu > :nth-child(2) { opacity: 0.55; }
+  .ttg-menu > :nth-child(3) { opacity: 0.3; }
+
+  /* Events: the number at the start, the strip filling the rest */
+  .ttg-wide { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
+  .ttg-wide .ttg-stat { flex: none; }
+  .ttg-strip { flex: 1; min-width: 0; }
+  /* A finished match's strip: its events only, no clock label, no live badge */
+  .ttg-strip :is(.thm-m-tl__minute, .thm-m-badge) { display: none; }
+
+  /* Two devices: a television and a phone showing the same match */
+  .ttg-devices__art { position: relative; height: 54px; }
+  .ttg-devices__art > span { position: absolute; background: var(--ttf-pitch); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
+  .ttg-devices__art > :first-child { inset-inline-start: 0; top: 0; width: 88px; height: 50px; border-radius: 6px; }
+  .ttg-devices__art > :last-child { inset-inline-start: 72px; top: 12px; width: 24px; height: 42px; border-radius: 6px; box-shadow: 0 0 0 2px #101010, 0 0 0 3px rgba(255, 255, 255, 0.25); }
+
+  .ttg-untried { background: none; box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .ttg-untried__row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .ttg-plan__name { display: flex; align-items: center; gap: 6px; font: 700 16px/20px var(--ss-font); }
+
+  /* The foot button sits over the grid's end: black rises behind it */
+  .ttg-foot { inset-inline: 0; bottom: 0; padding: 40px 16px 50px; background: linear-gradient(rgba(0, 0, 0, 0), #000 36px); pointer-events: none; }
+  .ttg-foot .thm-btn { pointer-events: auto; }
+}

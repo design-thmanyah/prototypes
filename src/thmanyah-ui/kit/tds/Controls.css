@@ -1,0 +1,157 @@
+/* TDS core controls the kit didn't have: Checkbox and Radio (177:9019),
+   Badge and StatusBadge (280:26625, 7721:3143), Search Field (128:8391),
+   Watching Button (3556:2865) */
+
+@layer stageshow {
+  .thm-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ss-font);
+  }
+  .thm-check__box {
+    display: inline-flex;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--ss-ink-2);
+    color: var(--thm-brand);
+  }
+  .thm-check__box[data-focus] { box-shadow: var(--thm-ring-tertiary); }
+  .thm-check[data-disabled] .thm-check__box { color: var(--ss-icon-faint); }
+  .thm-check__label { font: 500 12px/16px var(--ss-font); color: var(--thm-text-secondary); }
+
+  .thm-radio {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: var(--ss-font);
+  }
+  .thm-radio__ring {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ss-ink-1);
+    box-shadow: inset 0 0 0 1.5px var(--thm-border-strong);
+    transition: box-shadow 0.2s ease;
+  }
+  .thm-radio__ring[data-size="sm"] { width: 18px; height: 18px; }
+  .thm-radio__ring::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: #fff;
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .thm-radio__ring[data-checked] { box-shadow: inset 0 0 0 1.5px #fff; }
+  .thm-radio__ring[data-checked]::after { transform: scale(1); }
+  .thm-radio[data-disabled] .thm-radio__ring { background: var(--ss-ink-2); box-shadow: inset 0 0 0 1.5px var(--ss-ink-2); }
+  .thm-radio__text { display: flex; flex-direction: column; gap: 8px; }
+  .thm-radio__label { font: 500 14px/20px var(--ss-font); color: #fff; }
+  .thm-radio__hint { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+
+  .thm-radio-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--ss-radius-lg);
+    box-shadow: inset 0 0 0 1px var(--thm-border-input);
+    transition: box-shadow 0.2s ease;
+  }
+  .thm-radio-card[data-checked] { box-shadow: inset 0 0 0 1px #fff; }
+  .thm-radio-card__logos { display: inline-flex; align-items: center; gap: 8px; }
+
+  .thm-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 25px;
+    padding-inline: 12px;
+    border-radius: var(--ss-radius-pill);
+    background: var(--ss-ink-2);
+    backdrop-filter: blur(10px);
+    color: var(--ss-text);
+    font: 500 13px/18px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-badge[data-square] { border-radius: 4px; padding-inline: 6px; }
+  .thm-badge[data-size="lg"] { height: 34px; padding-inline: 12px; font-size: 14px; line-height: 20px; }
+  .thm-badge[data-size="sm"] { height: 20px; padding-inline: 8px; font-size: 12px; line-height: 16px; }
+  .thm-badge[data-size="xs"] { height: 16px; padding-inline: 6px; font-size: 10px; line-height: 12px; }
+  .thm-badge[data-color="black"] { background: rgba(0, 0, 0, 0.4); }
+  .thm-badge[data-color="red"] { background: var(--thm-live); color: #fff; backdrop-filter: none; }
+  .thm-badge[data-color="green"] { background: var(--thm-brand); color: #000; backdrop-filter: none; }
+  .thm-badge[data-color="yellow"] { background: #ffdd4a; color: #000; backdrop-filter: none; }
+  .thm-badge[data-color="white"] { background: #fff; color: #000; backdrop-filter: none; }
+
+  .thm-status {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 4px 6px;
+    border-radius: var(--ss-radius-sm);
+    background: var(--ss-ink-2);
+    color: #fff;
+    font: 400 14px/20px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-status[data-size="sm"] { height: 22px; padding: 2px 4px; border-radius: 4px; font-size: 13px; line-height: 18px; }
+  .thm-status[data-size="xs"] { height: 20px; padding: 2px 4px; border-radius: 4px; font-size: 12px; line-height: 16px; }
+  .thm-status[data-status="neutral"] { backdrop-filter: blur(10px); }
+  .thm-status[data-status="danger"] { background: rgba(239, 70, 50, 0.12); color: var(--ss-danger); }
+  .thm-status[data-status="success"] { background: rgba(0, 188, 109, 0.1); color: var(--thm-brand); }
+  .thm-status[data-status="warning"] { background: rgba(255, 221, 74, 0.1); color: #ffdd4a; }
+
+  .thm-search {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--ss-font);
+  }
+  .thm-search__field {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-block: 12px;
+    padding-inline: 16px 12px;
+    border-radius: 32px;
+    background: var(--ss-ink-2);
+    color: #fff;
+  }
+  .thm-search__value { display: flex; flex: 1; min-width: 0; align-items: center; height: 20px; }
+  .thm-search__text { font: 500 14px/20px var(--ss-font); white-space: nowrap; }
+  .thm-search__placeholder { font: 300 14px/20px var(--ss-font); color: var(--ss-text-faint); white-space: nowrap; }
+  .thm-search__cancel { flex: none; font: 500 14px/20px var(--ss-font); color: #fff; }
+
+  .thm-watch { gap: 8px; }
+  .thm-watch__rail {
+    position: relative;
+    width: 42px;
+    height: 6px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+  }
+  .thm-watch__rail > span {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    border-radius: 9px;
+    background: #000;
+  }
+}
+
+/* Outside the layer: see ActionForm.css */
+.thm-search__input::-webkit-search-cancel-button,
+.thm-search__input::-webkit-search-decoration { display: none; -webkit-appearance: none; }

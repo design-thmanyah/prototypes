@@ -1,0 +1,83 @@
+/* The TV prototype's own layout: screens other than home, the player, the
+   toast dock and the key hint. Parts come from kit/tds/tv. */
+.ttv .ss-stage { background: #000; }
+
+.ttv-search {
+  display: flex;
+  gap: 48px;
+  padding-block: 48px 32px;
+  padding-inline: 96px 40px;
+}
+.ttv-search__keys { display: flex; flex: none; flex-direction: column; gap: 20px; }
+.ttv-search__query {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  font: 700 20px/24px var(--ss-font);
+}
+.ttv-search__query[data-empty] { color: var(--ss-text-faint); font-weight: 400; }
+.ttv-search__query > i { width: 2px; height: 22px; background: #fff; animation: ttv-caret 1s steps(1) infinite; }
+@keyframes ttv-caret { 50% { opacity: 0; } }
+.ttv-search__results { display: flex; flex: 1; flex-direction: column; gap: 16px; overflow: hidden; }
+.ttv-grid { display: grid; grid-template-columns: repeat(3, 144px); gap: 20px 16px; padding: 6px; }
+.ttv-grid .thm-tv-card[data-kind="show"] .thm-tv-card__art { width: 144px; height: 180px; }
+
+.ttv-settings { display: flex; padding-block: 48px 32px; padding-inline: 96px 58px; }
+.ttv-settings__list {
+  display: flex;
+  width: 362px;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding-inline-end: 32px;
+  border-inline-end: 1px solid var(--ss-line);
+}
+.ttv-settings__title { margin-bottom: 12px; font: 700 24px/28px var(--ss-font); }
+.ttv-settings__pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 52px 36px 0;
+}
+.ttv-dim { margin-bottom: 12px; opacity: 0.5; }
+.ttv-help { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.ttv-help__title { font: 700 16px/20px var(--ss-font); }
+.ttv-help__body { max-width: 300px; font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+
+.ttv-player { position: absolute; inset: 0; }
+.ttv-player__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  filter: brightness(0.75);
+  transition: filter 0.3s ease;
+}
+.ttv-player::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.75));
+  pointer-events: none;
+}
+.ttv-player .thm-tv-info { z-index: 2; }
+.ttv-player[data-sheet] .ttv-player__video { filter: brightness(0.4); }
+
+.ttv-toast { position: absolute; top: 40px; left: 50%; z-index: 10; transform: translateX(-50%); pointer-events: none; }
+.ttv-hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--ss-text-faint);
+  font: 400 11px/14px var(--ss-font);
+  pointer-events: none;
+}

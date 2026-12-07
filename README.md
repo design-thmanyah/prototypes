@@ -44,13 +44,18 @@ Then open http://localhost:4173.
 
 ## Built prototypes
 
-`paywall/`, `match-reminder/`, `trial-nudges/` and `plan-stats/` are Vite builds of examples from the thmanyah-ui skill (`examples/thm-paywall-proto`, `thm-reminder`, `thm-trial-nudges`, `thm-plan-stats`). To change one, edit the example there, rebuild, and copy the `dist/` folder over the prototype's folder. `rounded-font/` is the static part of the font studio: the Export button uses the ready-made fonts in `exports/`, since the custom font builder (`serve.py`) only runs locally.
+`paywall/`, `match-reminder/`, `trial-nudges/`, `plan-stats/` and `plan-stats-v2/` are Vite builds of examples from the thmanyah-ui skill (`examples/thm-paywall-proto`, `thm-reminder`, `thm-trial-nudges`, `thm-plan-stats`). To change one, edit the example there, rebuild, and copy the `dist/` folder over the prototype's folder. The plan-stats source lives in this repo under `src/thmanyah-ui/` (examples `thm-plan-stats` and `thm-plan-stats-v2`, entries `export-plan-stats*`; its `kit/` is tds-proto's `src/`, and v2's feature shots in `thm-plan-stats-v2/shot.tsx` are built from its `MobilePlayer`, `Sheet`, `GlassMenuItem`, `PlayerPortrait` and `DeviceItem`; `npm ci && npm run fonts` there first) and `src/plan-stats-entry/` for `plan-stats/entry.html`. `src/` is kept out of the deploy by `.vercelignore`.
+
+```bash
+cd src/thmanyah-ui && npx vite build export-plan-stats-v2 --config export-plan-stats-v2/vite.config.ts --outDir ../../../plan-stats-v2 --emptyOutDir
+``` `rounded-font/` is the static part of the font studio: the Export button uses the ready-made fonts in `exports/`, since the custom font builder (`serve.py`) only runs locally.
 
 ## Prototypes
 
 | Prototype | Folder |
 |---|---|
 | كتب ثمانية — رف الكتب (3D bookshelf, desktop + mobile) | [`bookshelf/`](bookshelf/) |
+| أرقامك في الاشتراك · النسخة المعتمدة (CompletionCard settings entry, feature cards animated on the TDS player, manage page) | [`plan-stats-v2/`](plan-stats-v2/) |
 | أرقامك في الاشتراك (subscription page stats, plus the entry point at `entry.html`) | [`plan-stats/`](plan-stats/) |
 | ثمانية المدوّر — استوديو الخط (Thmanyah Rounded font studio) | [`rounded-font/`](rounded-font/) |
 | تحفيز استخدام المزايا أثناء التجربة (free-trial nudges) | [`trial-nudges/`](trial-nudges/) |

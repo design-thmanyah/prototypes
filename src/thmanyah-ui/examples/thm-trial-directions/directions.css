@@ -1,0 +1,162 @@
+/* thm-trial-directions: three places the trial's usage can live, as one
+   clickable prototype. Only the demo's own layout lives here. */
+
+@keyframes ttd-in { from { opacity: 0; transform: translateX(-16px); } }
+
+.ttd {
+  .ttd-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    padding: 24px;
+  }
+  .ttd-stage[data-layout="compact"] { flex-direction: column; gap: 16px; padding: 12px; }
+  .ttd-phone { flex: none; }
+
+  /* The direction picker: three radio cards beside the phone */
+  .ttd-pick { display: flex; flex-direction: column; gap: 12px; width: 400px; }
+  .ttd-opt {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--ss-raised);
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+    color: var(--ss-text);
+    cursor: pointer;
+    transition: box-shadow 160ms ease, background 160ms ease;
+  }
+  .ttd-opt[data-on] { box-shadow: inset 0 0 0 1.5px #fff; color: #fff; }
+  .ttd-opt__n {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ss-ink-2);
+    font: 700 13px/18px var(--ss-font);
+    color: #fff;
+  }
+  .ttd-opt[data-on] .ttd-opt__n { background: #fff; color: #000; }
+  .ttd-opt__text { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+  .ttd-opt__name { font: 700 16px/20px var(--ss-font); color: #fff; }
+  .ttd-opt__line { font: 400 13px/18px var(--ss-font); }
+  .ttd-opt__path { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .ttd-stage[data-layout="compact"] .ttd-pick { flex-direction: row; gap: 8px; width: 396px; }
+  .ttd-stage[data-layout="compact"] .ttd-opt { flex: 1; align-items: center; padding: 8px 10px; border-radius: 999px; }
+  .ttd-stage[data-layout="compact"] .ttd-opt__line,
+  .ttd-stage[data-layout="compact"] .ttd-opt__path,
+  .ttd-stage[data-layout="compact"] .ttd-opt__n { display: none; }
+  .ttd-stage[data-layout="compact"] .ttd-opt__name { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .ttd-app {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: var(--ss-font);
+  }
+  .ttd-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    animation: ttd-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ttd-scroll::-webkit-scrollbar { display: none; }
+
+  /* The nav stays put and covers what scrolls under the status bar */
+  .ttd-sticky { position: sticky; top: 0; z-index: 5; background: #000; }
+
+  .ttd-account { display: flex; flex-direction: column; gap: 24px; padding: 78px 16px 48px; }
+  .ttd-list { display: flex; flex-direction: column; gap: 24px; }
+  .ttd-list [aria-hidden] { cursor: default; }
+  .ttd-body { display: flex; flex-direction: column; gap: 24px; padding: 8px 16px 56px; }
+  .ttd-body[data-fixed-foot] { padding-bottom: 120px; }
+  .ttd-block { display: flex; flex-direction: column; gap: 12px; }
+
+  /* The plan card, as the Figma page draws it */
+  .ttd-plan { border-radius: 16px; background: var(--ss-ink-1); }
+  .ttd-plan__head { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttd-plan__name { display: flex; align-items: center; gap: 8px; font: 700 20px/24px var(--ss-font); font-feature-settings: "ss01" 1; }
+  .ttd-plan__desc { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttd-plan__trial { padding: 16px; }
+
+  .ttd-trial { display: flex; flex-direction: column; gap: 12px; }
+  .ttd-trial__left { font: 700 14px/18px var(--ss-font); }
+  .ttd-trial__note { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+  .ttd-rail-bar { display: flex; height: 4px; border-radius: 2px; background: var(--ss-ink-2); overflow: hidden; }
+  .ttd-rail-bar > span { border-radius: 2px; background: #fff; }
+
+  /* The one big number */
+  .ttd-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ttd-hero__text { display: flex; align-items: baseline; gap: 8px; }
+  .ttd-hero__num { font: 700 40px/46px var(--ss-font); }
+  .ttd-hero[data-big] .ttd-hero__num { font-size: 57px; line-height: 64px; }
+  .ttd-hero__label { font: 500 14px/20px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttd-crests { display: flex; flex: none; gap: 8px; }
+  .ttd-pair { display: flex; flex: none; gap: 6px; }
+
+  .ttd-usage { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttd-usage .ttd-hero { margin-bottom: 4px; }
+  .ttd-usage .ttd-line__label { font-weight: 400; color: var(--ss-text); }
+  .ttd-usage .ttd-line__value { font-weight: 500; color: #fff; }
+
+  .ttd-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+  .ttd-line__label { font: 500 14px/20px var(--ss-font); }
+  .ttd-line__value { font: 400 14px/20px var(--ss-font); color: var(--ss-text-faint); white-space: nowrap; }
+  .ttd-details { display: flex; flex-direction: column; gap: 16px; }
+  .ttd-pay { display: flex; align-items: center; gap: 6px; }
+  .ttd-store { display: grid; flex: none; place-items: center; width: 26px; height: 20px; border-radius: 4px; background: var(--ss-ink-2); color: #fff; }
+
+  /* Direction 1: the hub's opening */
+  .ttd-hubhero { display: flex; flex-direction: column; gap: 16px; padding: 8px 0 0; }
+
+  /* Benefits: a rail of tiles that runs off the end */
+  .ttd-rail { display: flex; gap: 8px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; }
+  .ttd-rail::-webkit-scrollbar { display: none; }
+  .ttd-tile {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    width: 132px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--ss-ink-1);
+    cursor: pointer;
+  }
+  .ttd-tile > svg { margin-bottom: 8px; color: #fff; }
+  .ttd-tile__title { font: 700 14px/18px var(--ss-font); white-space: nowrap; }
+  .ttd-tile__stat { font: 400 12px/16px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttd-tile[data-untried] .ttd-tile__stat { color: var(--ss-text-faint); }
+
+  /* Direction 3: the card on «حسابي» */
+  .ttd-card { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 16px; background: var(--ss-raised); box-shadow: inset 0 0 0 1px var(--ss-line); cursor: pointer; }
+  .ttd-card__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ttd-card__plan { display: flex; align-items: center; gap: 6px; font: 700 14px/18px var(--ss-font); }
+  .ttd-card__left { font: 400 12px/16px var(--ss-font); color: var(--ss-text); }
+  .ttd-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ttd-cell { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--ss-ink-1); }
+  .ttd-cell__n { align-self: flex-start; font: 700 18px/22px var(--ss-font); }
+  .ttd-cell__label { font: 400 12px/16px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+
+  .ttd-foot { position: absolute; inset-inline: 16px; bottom: 50px; z-index: 2; display: flex; }
+  .ttd-foot .thm-btn, .ttd-inline-foot .thm-btn { flex: 1; }
+  .ttd-inline-foot { display: flex; }
+
+  .ttd-sheet { display: flex; flex-direction: column; gap: 20px; padding: 4px 16px 16px; }
+  .ttd-sheet__lead { font: 400 14px/20px var(--ss-font); color: var(--thm-text-secondary); }
+  .ttd-points { display: flex; flex-direction: column; gap: 12px; }
+  .ttd-point { display: flex; align-items: flex-start; gap: 8px; font: 400 14px/20px var(--ss-font); }
+  .ttd-point > svg { flex: none; margin-top: 2px; }
+
+  .ttd-toast { position: absolute; left: 50%; bottom: 112px; z-index: 70; translate: -50% 0; }
+}

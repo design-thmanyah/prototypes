@@ -1,0 +1,76 @@
+/* thm-trial-bento5: one tile system, five ideas on it. The shell and sheets
+   come from thm-trial-benefits and thm-trial-final. Every tile shares one
+   frame: 16 radius, 16 padding, an 8 gap, name at the top, number under it. */
+
+@keyframes ttv-fade { from { opacity: 0; transform: translateY(4px); } }
+@keyframes ttv-pip { from { background: var(--ss-ink-2); } }
+
+.ttv {
+  .ttv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 16px 128px; }
+
+  /* The one anatomy: name, then the number and its unit on one baseline */
+  .ttv-tile { display: flex; min-width: 0; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttv-tile[data-tap] { cursor: pointer; }
+  .ttv-name { font: 400 13px/18px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttv-num { display: flex; align-items: baseline; gap: 6px; animation: ttv-fade 220ms ease; }
+  .ttv-n { font: 700 32px/38px var(--ss-font); }
+  .ttv-unit { font: 500 14px/20px var(--ss-font); color: var(--thm-text-secondary); white-space: nowrap; }
+  .ttv-sub { font: 400 13px/18px var(--ss-font); color: var(--ss-text); animation: ttv-fade 220ms ease; }
+
+  /* Full-width tiles: the lead, what is left, the plan */
+  .ttv-lead, .ttv-untried, .ttv-plan, .ttv-switch, .ttv-group { grid-column: span 2; }
+  .ttv-lead .ttv-n { font-size: 57px; line-height: 64px; }
+  .ttv-lead .ttv-unit { font: 700 18px/22px var(--ss-font); color: #fff; }
+  .ttv-lead .ttv-num { gap: 12px; }
+  .ttv-untried { gap: 12px; background: none; box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .ttv-untried__row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ttv-plan { gap: 12px; }
+  .ttv-plan__name { display: flex; align-items: center; gap: 6px; font: 700 16px/20px var(--ss-font); }
+
+  /* 1: two quiet group titles carry the structure */
+  .ttv-group { padding: 12px 4px 0; font: 700 14px/18px var(--ss-font); }
+
+  /* 2: the picture is a thumbnail at the top of the tile: a match frame
+     inset 4 from the tile's edge (so its radius is the tile's minus 4), the
+     same size everywhere. The words start under it, on the tile's surface. */
+  .ttv-grid[data-idea="drawn"] .ttv-tile:not(.ttv-lead, .ttv-untried, .ttv-plan) { padding: 4px 4px 16px; }
+  .ttv-grid[data-idea="drawn"] .ttv-tile:not(.ttv-lead, .ttv-untried, .ttv-plan) > :not(.ttv-pic) { margin-inline: 12px; }
+  .ttv-pic { position: relative; display: grid; place-items: center; height: 76px; margin-bottom: 4px; border-radius: 12px; overflow: hidden; background: var(--ttf-pitch); }
+  /* Format marks: outlined tags, the one place a picture carries letters */
+  .ttv-p-tag { padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 0 0 1.5px #fff; font: 700 16px/20px var(--ss-font); color: #fff; }
+  .ttv-p-tag[data-corner] { position: absolute; top: 8px; right: 8px; padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px #fff; font-size: 10px; line-height: 12px; }
+  /* HDR: half the frame flat, a hairline and a handle between */
+  .ttv-p-flat { position: absolute; inset: 0 50% 0 0; background: rgba(34, 34, 34, 0.72); }
+  .ttv-p-handle { position: absolute; inset-block: 0; left: 50%; width: 2px; background: #fff; translate: -50% 0; }
+  .ttv-p-handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; translate: -50% -50%; }
+  .ttv-p-levels { display: flex; align-items: center; gap: 4px; height: 40px; }
+  .ttv-p-levels > span { width: 4px; border-radius: 2px; background: #fff; }
+  .ttv-p-rail { position: absolute; inset-inline: 14px; bottom: 22px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.4); }
+  .ttv-p-dot { position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); translate: -50% -50%; }
+  .ttv-p-dot[data-goal] { width: 12px; height: 12px; background: #fff; }
+  .ttv-p-played { position: absolute; inset: 0 40% 0 0; border-radius: 1px; background: #fff; }
+  .ttv-p-thumb { position: absolute; left: 60%; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; translate: -50% -50%; }
+  .ttv-p-live { position: absolute; right: 0; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--thm-live); translate: 50% -50%; }
+  .ttv-p-phone { position: absolute; right: 14px; bottom: -6px; width: 30px; height: 54px; border-radius: 8px; background: var(--ttf-pitch); box-shadow: 0 0 0 3px #0c0c0c, 0 0 0 4px rgba(255, 255, 255, 0.3); }
+
+  /* 3: an open tile takes the grid's width and shows its detail */
+  .ttv-tile[data-open] { grid-column: span 2; background: var(--ss-raised); }
+  .ttv-more { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; animation: ttv-fade 240ms ease; }
+  .ttv-more__line { margin-top: 4px; font: 700 14px/20px var(--ss-font); }
+  .ttv-more__about { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+
+  /* 4: eight pips, one per match, filling from the start */
+  .ttv-pips { display: flex; gap: 4px; margin-top: 4px; }
+  .ttv-pips > span { flex: 1; height: 6px; border-radius: 3px; background: var(--ss-ink-2); }
+  .ttv-pips > span[data-on] { background: #fff; animation: ttv-pip 400ms ease backwards; }
+
+  /* 5: the switch, and a tile on the free plan stepping back */
+  .ttv-switch { display: flex; justify-content: center; padding-bottom: 4px; }
+  .ttv-free { font: 700 16px/38px var(--ss-font); color: var(--ss-text-faint); white-space: nowrap; animation: ttv-fade 220ms ease; }
+  .ttv-tile[data-free] { background: none; box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .ttv-lead[data-free] { background: var(--ss-ink-1); box-shadow: none; }
+
+  /* The foot button over a fade */
+  .ttv-foot { inset-inline: 0; bottom: 0; padding: 40px 16px 50px; background: linear-gradient(rgba(0, 0, 0, 0), #000 36px); pointer-events: none; }
+  .ttv-foot .thm-btn { pointer-events: auto; }
+}

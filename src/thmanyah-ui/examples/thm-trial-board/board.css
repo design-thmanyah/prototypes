@@ -1,0 +1,12 @@
+/* thm-trial-board: the frames laid out for Figma, one row per group. */
+.tbd {
+  .tbd-board { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 120px; padding: 80px; background: #000; color: #fff; font-family: var(--ss-font); }
+  .tbd-row { display: flex; flex-direction: column; gap: 40px; }
+  .tbd-head { display: flex; flex-direction: column; gap: 8px; }
+  .tbd-title { font: 700 40px/46px var(--ss-font); }
+  .tbd-line { font: 400 18px/26px var(--ss-font); color: var(--ss-text); }
+  .tbd-frames { display: flex; gap: 40px; }
+  .tbd-frame { display: flex; flex: none; flex-direction: column; gap: 16px; width: 400px; margin: 0; }
+  .tbd-label { font: 700 18px/24px var(--ss-font); }
+  .tbd-note { margin: 0; font: 400 14px/20px var(--ss-font); color: var(--ss-text-faint); }
+}

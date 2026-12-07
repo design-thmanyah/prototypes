@@ -1,0 +1,67 @@
+/* thm-trial-viz: the usage cards as data visualization. Monochrome, as the
+   house look is: the fill is white, the track is a lighter step of the same
+   ink (12%), figures wear text tokens. One type ramp: label 13, figure 32
+   (hero 57), unit 14, detail 12. */
+
+.ttz {
+  .ttz-body { display: flex; flex-direction: column; gap: 28px; padding: 8px 16px 132px; }
+  .ttz-block { display: flex; flex-direction: column; gap: 12px; }
+  .ttz-head { display: flex; flex-direction: column; gap: 2px; }
+  .ttz-head__title { font: 700 16px/20px var(--ss-font); }
+  .ttz-head__line { font: 400 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+  .ttz-card { display: flex; flex-direction: column; padding: 16px; border-radius: 16px; background: var(--ss-ink-1); }
+
+  /* A figure: the number and its unit on one baseline, the unit smaller */
+  .ttz-label { font: 400 13px/18px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttz-fig { display: flex; align-items: baseline; gap: 6px; }
+  .ttz-fig__n { font: 700 32px/38px var(--ss-font); }
+  .ttz-fig__n[data-size="hero"] { font-size: 57px; line-height: 64px; }
+  .ttz-fig__u { font: 500 14px/20px var(--ss-font); color: var(--thm-text-secondary); white-space: nowrap; }
+
+  /* Hero: two figures, labels above, the big one first */
+  .ttz-hero { display: flex; align-items: flex-end; gap: 32px; padding: 20px 16px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttz-kpi { display: flex; flex-direction: column; gap: 2px; }
+  .ttz-kpi + .ttz-kpi { padding-inline-start: 32px; box-shadow: inset -1px 0 0 var(--ss-line); }
+
+  /* 1. Meter list */
+  .ttz-card:has(.ttz-meter) { gap: 18px; }
+  .ttz-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; }
+  .ttz-meter__name { font: 500 14px/20px var(--ss-font); }
+  .ttz-meter__fig { font: 500 13px/18px var(--ss-font); color: var(--thm-text-secondary); white-space: nowrap; }
+  .ttz-meter__fig > bdi:first-child { font: 700 16px/20px var(--ss-font); color: #fff; }
+  .ttz-meter__detail { grid-column: 1 / -1; margin-top: -2px; font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .ttz-bar { grid-column: 1 / -1; display: flex; height: 6px; border-radius: 3px; background: var(--ss-ink-2); }
+  .ttz-bar > span { border-radius: 3px; background: #fff; }
+
+  /* 2. Uniform tiles: every slot at a fixed place, so heights match */
+  .ttz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ttz-tile { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding: 14px 14px 12px; border-radius: 16px; background: var(--ss-ink-1); }
+  .ttz-tile .ttz-fig__u { font-size: 13px; }
+  .ttz-segs { display: flex; gap: 3px; margin-top: 8px; }
+  .ttz-segs > span { flex: 1; height: 6px; border-radius: 3px; background: var(--ss-ink-2); }
+  .ttz-segs > span[data-on] { background: #fff; }
+  .ttz-tile__detail { min-height: 16px; font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); white-space: pre; }
+
+  /* 3. Matrix: a crest pair, then one 28px column per benefit */
+  .ttz-matrix { gap: 6px; padding: 12px; }
+  .ttz-mrow { display: grid; grid-template-columns: 64px repeat(6, minmax(0, 1fr)); align-items: center; min-height: 28px; }
+  .ttz-mrow__lead { display: flex; align-items: center; gap: 4px; font: 500 12px/16px var(--ss-font); color: var(--ss-text); }
+  .ttz-mrow__lead > img { width: 22px; height: 22px; object-fit: contain; }
+  .ttz-mcol { justify-self: center; font: 500 11px/14px var(--ss-font); color: var(--ss-text); white-space: nowrap; }
+  .ttz-mrow--head { min-height: 20px; }
+  .ttz-mrow--foot { margin-top: 4px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--ss-line); }
+  .ttz-mcol--n { font: 700 14px/18px var(--ss-font); color: #fff; }
+  .ttz-mcell { display: grid; place-items: center; }
+  .ttz-dot { display: inline-grid; flex: none; place-items: center; width: 10px; height: 10px; border-radius: 50%; background: var(--ss-ink-2); vertical-align: middle; }
+  .ttz-dot[data-on] { background: #fff; }
+  .ttz-dot:has(bdi) { width: 18px; height: 18px; color: #000; font: 700 11px/1 var(--ss-font); }
+  .ttz-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+  .ttz-key .ttz-dot + .ttz-dot, .ttz-key .ttz-dot { margin-inline-start: 6px; }
+
+  /* Not tried: a quiet list, outside the measured set */
+  .ttz-untried { gap: 14px; background: none; box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .ttz-urow { display: flex; align-items: center; gap: 10px; color: var(--ss-text); }
+  .ttz-urow > svg { flex: none; }
+  .ttz-urow__name { flex: 1; font: 500 14px/20px var(--ss-font); color: #fff; }
+  .ttz-urow__promise { font: 400 13px/18px var(--ss-font); }
+}

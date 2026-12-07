@@ -1,0 +1,108 @@
+/* TDS Mobile Tab Bar (3278:20): iPhone (3524:17), iPad (3524:388), iPhone
+   Duo (3525:477) and _Tab Bar Button - iPhone Duo (3525:247). Liquid Glass
+   Bar capsules on the soft bottom edge; Home at the start */
+
+@layer stageshow {
+  .thm-m-tabbar {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    /* The library lays out a 54 row 16 apart and draws the glass 4 beyond
+       it, so the glass sits 8 apart and 21 in. Laid out by the glass here */
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 12px 21px 21px;
+    font-family: var(--ss-font);
+  }
+  .thm-m-tabbar[data-mode="search"] { padding-inline: 12px; }
+  .thm-m-tabbar[data-mode="tablet"] { justify-content: center; padding: 0; }
+  .thm-m-tabbar[data-mode="tablet"][data-framed] { padding: 12px 21px 21px; }
+  .thm-m-tabbar[data-mode="tablet"] .thm-m-tabs { flex: none; width: 351px; }
+
+  /* The capsule: the glass 4 beyond the 54 row on every side */
+  .thm-m-tabs {
+    display: flex;
+    flex: 1;
+    box-sizing: border-box;
+    height: 62px;
+    padding: 4px;
+  }
+  .thm-m-tabs > .thm-lens { flex: 1; min-width: 0; height: 100%; touch-action: pan-y; }
+  .thm-m-tabs .thm-lens__content { display: flex; height: 100%; }
+  /* The selected tab's #121212 pill, under the sliding lens (TabBar.tsx) */
+  .thm-m-tabs__pill,
+  .thm-m-dtabbar__pill {
+    position: absolute;
+    border-radius: 100px;
+    background: #121212;
+    pointer-events: none;
+  }
+  .thm-m-tab {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 6px 8px 7px;
+    border-radius: 100px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .thm-m-tab + .thm-m-tab { margin-inline-start: -10px; }
+  .thm-m-tab[data-on] { color: #fff; }
+  .thm-m-tab > svg { transition: transform 0.2s ease; }
+  .thm-m-tab[data-tap]:active > svg { transform: scale(0.9); }
+  .thm-m-tab__label {
+    font: 400 10px/12px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-m-tab[data-on] .thm-m-tab__label { font-weight: 500; }
+
+  /* The circles: 54 (glass 62) for search, 40 (glass 48) minimized and close */
+  .thm-m-tabbar__circle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    color: #fff;
+    transition: transform 0.15s ease;
+  }
+  .thm-m-tabbar__circle[data-size="54"] { width: 62px; height: 62px; }
+  .thm-m-tabbar__circle[data-size="40"] { width: 48px; height: 48px; }
+  .thm-m-tabbar__circle > svg { position: relative; }
+  .thm-m-tabbar__circle[data-tap]:not([data-glass-interactive]):active { transform: scale(0.94); }
+
+  /* Duo, vertical: 48 wide, the tabs column (gap 2) and the search square 12 below */
+  .thm-m-dtabbar { display: flex; flex-direction: column; gap: 12px; width: 48px; }
+  .thm-m-dtabbar__col { display: flex; flex-direction: column; gap: 2px; width: 48px; }
+  .thm-m-dtabbar__lens { width: 48px; touch-action: pan-x; }
+  .thm-m-dtabbar__lens .thm-lens__content { display: flex; flex-direction: column; gap: 2px; }
+  /* In the column the lens draws the selection; a lone button keeps its own circle */
+  .thm-m-dtabbar__lens .thm-m-dtab::before { display: none; }
+  .thm-m-dtab {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: #fff;
+  }
+  .thm-m-dtab::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: #121212;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .thm-m-dtab[data-on]::before { opacity: 1; transform: none; }
+  .thm-m-dtab > svg { position: relative; opacity: 0.6; transition: opacity 0.2s ease, transform 0.2s ease; }
+  .thm-m-dtab[data-on] > svg { opacity: 1; }
+  .thm-m-dtab[data-tap]:active > svg { transform: scale(0.9); }
+}

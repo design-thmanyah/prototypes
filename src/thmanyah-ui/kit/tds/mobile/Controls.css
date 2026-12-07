@@ -1,0 +1,158 @@
+/* TDS mobile controls: Button 4186:653, Icon Button 4188:714, Button Group
+   4220:66722, Toggle 3535:18, Segmented Control 3559:87 */
+
+@layer stageshow {
+  /* Button: a full pill. Sizes from the library's auto layout */
+  .thm-m-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 36px;
+    border-radius: var(--thm-m-radius-full);
+    font: var(--thm-m-label-lg);
+    white-space: nowrap;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .thm-m-btn[data-size="md"] { height: 36px; padding-inline: 24px; font: var(--thm-m-label-md); }
+  .thm-m-btn[data-size="sm"] { height: 32px; padding-inline: 12px; font: var(--thm-m-label-md); }
+  .thm-m-btn[data-size="xs"] { height: 26px; padding-inline: 8px; gap: 4px; font: var(--thm-m-label-xxs); }
+  .thm-m-btn[data-block] { display: flex; width: 100%; }
+  .thm-m-btn__label { unicode-bidi: isolate; }
+
+  .thm-m-btn:not([data-glass])[data-hierarchy="primary"] { background: var(--thm-m-btn-primary-bg); color: var(--thm-m-btn-primary-fg); }
+  .thm-m-btn:not([data-glass])[data-hierarchy="primary-gold"] { background: var(--thm-m-btn-gold-bg); color: var(--thm-m-btn-gold-fg); }
+  .thm-m-btn:not([data-glass])[data-hierarchy="secondary"] { background: var(--thm-m-btn-secondary-bg); color: var(--thm-m-btn-secondary-fg); }
+  .thm-m-btn:not([data-glass])[data-hierarchy="tertiary"] {
+    background: var(--thm-m-btn-tertiary-bg);
+    color: var(--thm-m-btn-tertiary-fg);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+  .thm-m-btn[data-hierarchy="ghost"] { background: none; color: var(--thm-m-btn-ghost-fg); }
+  .thm-m-btn:not([data-glass])[data-hierarchy="danger"] { background: var(--thm-m-btn-danger-bg); color: var(--thm-m-btn-danger-fg); }
+  .thm-m-btn:not([data-glass])[data-hierarchy="disabled"] { background: var(--thm-m-btn-disabled-bg); color: var(--thm-m-btn-disabled-fg); }
+  .thm-m-btn[data-tap]:not([data-glass-interactive]):active { transform: scale(0.97); }
+
+  /* Icon Button: 52 / 44 / 36 / 32 circles */
+  .thm-m-ibtn {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #fff;
+    transition: transform 0.15s ease;
+  }
+  .thm-m-ibtn[data-size="xl"] { width: 52px; height: 52px; }
+  .thm-m-ibtn[data-size="md"] { width: 36px; height: 36px; }
+  .thm-m-ibtn[data-size="sm"] { width: 32px; height: 32px; }
+  .thm-m-ibtn:not([data-glass])[data-hierarchy="secondary"] { background: #fff; color: #000; }
+  .thm-m-ibtn:not([data-glass])[data-hierarchy="tertiary"],
+  .thm-m-ibtn:not([data-glass])[data-hierarchy="tertiary-outline"] {
+    background: var(--thm-m-btn-tertiary-bg);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+  .thm-m-ibtn[data-hierarchy="tertiary-outline"] { box-shadow: inset 0 0 0 1px var(--thm-m-border-secondary); }
+  .thm-m-ibtn[data-glass][data-hierarchy="tertiary-outline"] { box-shadow: var(--thm-m-glass-shadow), inset 0 0 0 1px var(--thm-m-border-secondary); }
+  .thm-m-ibtn[data-tap]:not([data-glass-interactive]):active { transform: scale(0.94); }
+
+  /* Button Group */
+  .thm-m-btngroup { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .thm-m-btngroup[data-layout="horizontal"] { flex-direction: row; }
+  .thm-m-btngroup > * { flex: 1 1 0; min-width: 0; }
+
+  /* Toggle: 64 × 28, the knob 38 × 24 two in. The knob is a GlassLens:
+     white at rest, a 58 × 38 clear lens while held (Controls.tsx) */
+  .thm-m-toggle {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 64px;
+    height: 28px;
+    border-radius: 100px;
+    touch-action: none;
+  }
+  .thm-m-toggle[data-disabled] { opacity: 0.5; }
+  .thm-m-toggle > .thm-lens { position: absolute; inset: -6px; }
+  .thm-m-toggle .thm-lens__target,
+  .thm-m-toggle .thm-lens__content { padding: 6px; }
+  .thm-m-toggle__track {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 28px;
+    border-radius: 100px;
+    background: var(--thm-m-bg-secondary);
+    transition: background-color 0.25s ease;
+  }
+  .thm-m-toggle[data-on] .thm-m-toggle__track { background: var(--thm-m-brand); }
+  /* What the lens shows: the track brightened, as the glass gathers light */
+  .thm-m-toggle__track[data-lit] { filter: brightness(1.35) saturate(1.2); background: rgba(255, 255, 255, 0.2); }
+  .thm-m-toggle[data-on] .thm-m-toggle__track[data-lit] { background: var(--thm-m-brand); }
+  /* AX marks: a bar when on (in the start half), a ring when off (in the end half) */
+  .thm-m-toggle__ax {
+    position: absolute;
+    top: 9px;
+    inset-inline-end: 12px;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+  }
+  .thm-m-toggle[data-on] .thm-m-toggle__ax {
+    inset-inline: 16px auto;
+    width: 0;
+    border-radius: 1px;
+    border-color: #fff;
+    border-width: 0 0 0 1.5px;
+  }
+
+  /* Segmented Control: Small 32 / Large 50, 2 in, 4 between. The selected
+     pill sits under a GlassLens that springs between segments */
+  .thm-m-seg {
+    display: flex;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 2px;
+    border-radius: var(--thm-m-radius-full);
+    background: var(--thm-m-bg-secondary);
+    touch-action: pan-y;
+  }
+  .thm-m-seg[data-size="large"] { height: 50px; }
+  .thm-m-seg[data-disabled] { opacity: 0.5; }
+  .thm-m-seg > .thm-lens { flex: 1; min-width: 0; }
+  .thm-m-seg .thm-lens__content { height: 100%; }
+  .thm-m-seg__row { position: relative; display: flex; gap: 4px; height: 100%; }
+  .thm-m-seg__pill {
+    position: absolute;
+    border-radius: var(--thm-m-radius-full);
+    background: var(--thm-m-bg-tertiary);
+    pointer-events: none;
+  }
+  .thm-m-seg__item {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 12px;
+    border-radius: var(--thm-m-radius-full);
+    color: var(--thm-m-text-secondary);
+    font: 400 14px/20px var(--ss-font);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .thm-m-seg__item[data-on] { color: #fff; font-weight: 500; }
+  /* On glass (a bar): the glass is the track; over light art the labels and
+     the selection follow the flipped glass */
+  .thm-m-seg.thm-glass { background: none; }
+  .thm-m-seg.thm-glass[data-glass-light] .thm-m-seg__item { color: rgba(0, 0, 0, 0.6); }
+  .thm-m-seg.thm-glass[data-glass-light] .thm-m-seg__item[data-on] { color: #000; }
+  .thm-m-seg.thm-glass[data-glass-light] .thm-m-seg__pill { background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+}

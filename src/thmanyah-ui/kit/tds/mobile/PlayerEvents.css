@@ -1,0 +1,177 @@
+/* A match's events in the player (PlayerEvents.tsx): _Player / Event Preview
+   4677:139, _Player Events Panel 4678:220. Prefix thm-m-player-. */
+
+@layer stageshow {
+  .thm-m-player-glyph { display: inline-flex; flex: none; color: #fff; }
+  .thm-m-player-glyph[data-kind="yellow"] { color: var(--thm-m-yellow); }
+  .thm-m-player-glyph[data-kind="red"],
+  .thm-m-player-glyph[data-kind="own-goal"],
+  .thm-m-player-glyph[data-kind="injury"],
+  .thm-m-player-glyph[data-kind="player-off"] { color: var(--thm-m-red); }
+  .thm-m-player-glyph[data-kind="player-on"] { color: var(--thm-m-brand); }
+  .thm-m-player-glyph[data-kind="second-yellow"] path:first-child { fill: var(--thm-m-yellow); }
+  .thm-m-player-glyph[data-kind="second-yellow"] path:last-child { fill: var(--thm-m-red); }
+  .thm-m-player-glyph[data-kind="substitution"] path:first-child { fill: var(--thm-m-brand); }
+  .thm-m-player-glyph[data-kind="substitution"] path:last-child { fill: var(--thm-m-red); }
+
+  /* Event Preview: 210 wide, frame over the event, 6 apart */
+  .thm-m-player-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 210px;
+    color: #fff;
+  }
+  .thm-m-player-preview__thumb {
+    position: relative;
+    display: block;
+    width: 210px;
+    height: 118px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--thm-m-bg-tertiary);
+    box-shadow: inset 0 0 0 1px var(--thm-m-border-secondary);
+  }
+  .thm-m-player-preview__thumb img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .thm-m-player-preview__thumb { isolation: isolate; }
+  .thm-m-player-preview__event { display: flex; align-items: center; gap: 4px; }
+  .thm-material.thm-m-player-preview__chip[data-tint],
+  .thm-material.thm-m-player-preview__club[data-tint] { --thm-glass-fill: var(--thm-m-alpha-black-60); }
+  .thm-m-player-preview__chip,
+  .thm-m-player-preview__club {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 32px;
+    box-shadow: inset 0 0 0 1px var(--thm-m-border-secondary), var(--thm-m-glass-shadow);
+  }
+  .thm-m-player-preview__chip { gap: 6px; padding-inline: 12px; font: 500 13px/18px var(--ss-font); white-space: nowrap; }
+  .thm-m-player-preview__club { justify-content: center; width: 32px; }
+  .thm-m-player-preview__club img { width: 20px; height: 20px; object-fit: contain; }
+  .thm-m-player-preview__label bdi { unicode-bidi: isolate; }
+
+  /* Events Panel: 320, black, a 20% rule on the inner (left) edge */
+  .thm-m-player-panel {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 320px;
+    height: 100%;
+    padding: 16px 12px 0;
+    background: #000;
+    border-left: 1px solid var(--thm-m-border-secondary);
+    color: #fff;
+  }
+  .thm-m-player-panel__head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: 41px;
+    padding: 0 8px 16px;
+    border-bottom: 1px solid var(--thm-m-border-secondary);
+  }
+  .thm-m-player-panel__title { padding-top: 1px; font: 700 18px/22px var(--ss-font); }
+  .thm-m-player-panel__close { display: inline-flex; }
+  .thm-m-player-panel__list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .thm-m-player-panel__list::-webkit-scrollbar { display: none; }
+
+  /* Match Event Row: pad 4, 8 apart; minute 32, glyph disc 24, the lines, media 54×36 */
+  .thm-m-player-ev {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .thm-m-player-ev[data-active] { background: var(--thm-m-bg-raised); }
+  .thm-m-player-ev__minute {
+    flex: none;
+    width: 32px;
+    font: 500 12px/16px var(--ss-font);
+    text-align: right;
+    unicode-bidi: isolate;
+  }
+  .thm-m-player-ev__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .thm-m-player-ev__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+  }
+  .thm-m-player-ev__name { display: inline-flex; align-items: center; gap: 4px; font: 500 12px/16px var(--ss-font); }
+  .thm-m-player-ev__name img { width: 16px; height: 16px; object-fit: contain; }
+  .thm-m-player-ev__detail { font: 400 12px/16px var(--ss-font); color: var(--thm-m-text-secondary); }
+  .thm-m-player-ev__media {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 8px;
+    isolation: isolate;
+  }
+  .thm-m-player-ev__media[data-media="thumbnail"] { background: var(--thm-m-bg-tertiary); }
+  .thm-m-player-ev__media img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+  }
+
+  /* Match Event Note (Divider): rules either side of a 5% pill */
+  .thm-m-player-note { display: flex; flex: none; align-items: center; gap: 8px; height: 36px; }
+  .thm-m-player-note__rule { flex: 1; height: 1px; background: var(--thm-m-border-secondary); }
+  .thm-m-player-note__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    box-sizing: border-box;
+    padding: 6px 12px;
+    border-radius: var(--thm-m-radius-full);
+    background: rgba(255, 255, 255, 0.05);
+    font: 400 12px/16px var(--ss-font);
+    white-space: nowrap;
+  }
+  .thm-m-player-note__pill bdi { font: 500 12px/16px var(--ss-font); unicode-bidi: isolate; }
+}

@@ -1,0 +1,175 @@
+/* TDS Mobile toolbars (Navigation Bar page 3278:18): _Toolbar Button
+   (137:8344) and - Duo (3405:15939), _Toolbar - Top - iPhone (3286:57),
+   - iPhone Duo (3402:8638), _Toolbar - Vertical - iPhone Duo (3468:3930),
+   _Toolbar Title / Brand and / Profile (3363:29758, 3363:29767) */
+
+@layer stageshow {
+  /* ---- _Toolbar Button ---- */
+  .thm-m-tbtn {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-sizing: border-box;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 4px;
+    border-radius: 296px;
+    font-family: var(--ss-font);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .thm-m-tbtn.thm-m-tbtn[data-hierarchy="tertiary"] { color: #bfbfbf; }
+  .thm-m-tbtn.thm-m-tbtn[data-hierarchy="secondary"] { color: #000; }
+  .thm-m-tbtn[data-flat][data-hierarchy="secondary"] { background: #fff; }
+  .thm-m-tbtn[data-flat][data-hierarchy="tertiary"] { background: rgba(120, 120, 128, 0.32); }
+  .thm-m-tbtn__hit {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  .thm-m-tbtn__hit[data-tap]:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.08); }
+  .thm-m-tbtn[data-tap] { transition: transform 0.15s ease; }
+  .thm-m-tbtn[data-tap]:not([data-glass-interactive]):active { transform: scale(0.94); }
+  .thm-m-tbtn[data-type="text"] { gap: 8px; padding: 0 12px; }
+  .thm-m-tbtn__label { position: relative; font: 500 14px/20px var(--ss-font); font-feature-settings: "ss01"; }
+  .thm-m-tbtn > svg { position: relative; }
+  /* Duo: 48, 6 in */
+  .thm-m-tbtn[data-device="duo"] { height: 48px; min-width: 48px; padding: 0 6px; }
+  .thm-m-tbtn[data-device="duo"][data-type="text"] { padding: 0 12px; }
+  .thm-m-tbtn[data-device="duo"][data-orientation="vertical"] { flex-direction: column; width: 48px; height: auto; min-height: 48px; padding: 6px; }
+
+  /* ---- _Toolbar - Top - iPhone ---- */
+  .thm-m-tbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    height: 60px;
+    padding: 0 16px 16px;
+    color: #fff;
+    font-family: var(--ss-font);
+  }
+  .thm-m-tbar__slot { display: flex; flex: none; align-items: center; gap: 8px; height: 44px; }
+  .thm-m-tbar__spacer { flex: 1; min-width: 0; }
+  .thm-m-tbar__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    text-align: start;
+  }
+  .thm-m-tbar__title {
+    overflow: hidden;
+    font: 500 16px/20px var(--ss-font);
+    font-feature-settings: "ss01";
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .thm-m-tbar__sub { overflow: hidden; color: rgba(255, 255, 255, 0.5); font: 400 12px/16px var(--ss-font); text-overflow: ellipsis; white-space: nowrap; }
+  /* Inline: the title centred in the whole 60, 68 in from each side */
+  .thm-m-tbar[data-style="inline"] > .thm-m-tbar__text {
+    position: absolute;
+    inset: 0 68px;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .thm-m-tbar__center {
+    position: absolute;
+    inset: 0 68px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+  }
+  .thm-m-tbar[data-style="compact"] .thm-m-tbar__title { font: 700 20px/24px var(--ss-font); font-feature-settings: "ss01"; }
+  .thm-m-tbar[data-style="large"] { flex-direction: column; align-items: stretch; height: auto; min-height: 110px; }
+  .thm-m-tbar__bar { display: flex; align-items: center; gap: 8px; height: 44px; }
+  .thm-m-tbar[data-style="large"] .thm-m-tbar__title { font: 700 32px/38px var(--ss-font); font-feature-settings: "ss01"; }
+  .thm-m-tbar[data-style="large"] .thm-m-tbar__sub { font-size: 14px; line-height: 20px; }
+
+  /* ---- _Toolbar - Top - iPhone Duo ---- */
+  .thm-m-dtbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    min-height: 82px;
+    padding: 24px 24px 10px;
+    color: #fff;
+    font-family: var(--ss-font);
+  }
+  .thm-m-dtbar[data-style="compact"],
+  .thm-m-dtbar[data-style="leading"],
+  .thm-m-dtbar[data-style="outer-portrait"] { min-height: 84px; }
+  .thm-m-dtbar[data-style="leading"],
+  .thm-m-dtbar[data-style="outer-portrait"] { padding-bottom: 12px; }
+  .thm-m-dtbar__slot { display: flex; flex: none; align-items: center; gap: 10px; height: 48px; }
+  .thm-m-dtbar__spacer { flex: 1; }
+  .thm-m-dtbar__text { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 0; min-width: 0; min-height: 48px; text-align: start; }
+  .thm-m-dtbar__text .thm-m-tbar__title,
+  .thm-m-dtbar__text > :first-child { overflow: hidden; font: 500 16px/20px var(--ss-font); font-feature-settings: "ss01"; text-overflow: ellipsis; white-space: nowrap; }
+  .thm-m-dtbar__text > :nth-child(2) { margin-top: -2px; color: rgba(255, 255, 255, 0.5); font: 400 12px/16px var(--ss-font); }
+  .thm-m-dtbar[data-style="compact"] .thm-m-dtbar__text > :first-child,
+  .thm-m-dtbar[data-style="large"] .thm-m-dtbar__text > :first-child { font-size: 28px; line-height: 36px; }
+  .thm-m-dtbar[data-style="compact"] .thm-m-dtbar__text > :nth-child(2) { margin-top: 0; }
+  .thm-m-dtbar[data-style="large"] { flex-direction: column; align-items: stretch; gap: 10px; min-height: 126px; }
+  .thm-m-dtbar[data-style="large"] .thm-m-dtbar__text { min-height: 34px; }
+  .thm-m-dtbar[data-style="large"] .thm-m-dtbar__text > :first-child { line-height: 34px; }
+  .thm-m-dtbar[data-style="large"] .thm-m-dtbar__text > :nth-child(2) { margin-top: 0; font-size: 14px; line-height: 20px; }
+  .thm-m-dtbar__row { display: flex; align-items: center; gap: 12px; height: 48px; }
+  /* The status bar holds the physical right (the hinge camera's side) */
+  .thm-m-dtbar__status { position: relative; display: flex; flex: none; order: 99; }
+  .thm-m-dtbar__status:dir(rtl) { order: -1; }
+  .thm-m-dtbar__camera {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #1b2440 0 6px, #050505 7px);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+
+  /* ---- _Toolbar - Vertical - iPhone Duo ---- */
+  .thm-m-vtbar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 84px;
+    height: 678px;
+    padding: 24px 24px 24px 12px;
+    color: #fff;
+  }
+  .thm-m-vtbar__camera { flex: none; width: 48px; height: 42px; }
+  .thm-m-vtbar__top { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 12px; min-height: 0; }
+  .thm-m-vtbar__actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+  /* ---- _Toolbar Title / Brand, / Profile ---- */
+  .thm-m-ttitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .thm-m-ttitle[data-kind="brand"] .thm-m-ttitle__label { font: 900 18px/22px var(--ss-font-display, var(--ss-font)); font-feature-settings: "ss01"; }
+  .thm-m-ttitle[data-kind="profile"] .thm-m-ttitle__label { font: 500 16px/20px var(--ss-font); }
+  .thm-m-ttitle__badge { display: inline-flex; flex: none; }
+}

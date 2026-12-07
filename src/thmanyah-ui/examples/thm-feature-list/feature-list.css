@@ -1,0 +1,114 @@
+/* thm-feature-list: six lighter ways to show «ما تشمله باقتك». Built on
+   thm-trial-figma's page (figma.css: tfg-bar, tfg-plan, tfg-status, tfg-mark)
+   and its fills: 6% white cards, 16 radii, 16 padding. */
+
+.tfl {
+  /* The picker and the plan switch, stacked beside the phone */
+  .tfl-side { display: flex; flex-direction: column; gap: 16px; }
+  .tfl-plan { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--ss-raised); box-shadow: inset 0 0 0 1px var(--ss-line); }
+  .tfl-plan__opt { flex: 1; padding: 8px 12px; border-radius: 999px; text-align: center; font: 500 13px/18px var(--ss-font); color: var(--ss-text); cursor: pointer; transition: background 160ms ease, color 160ms ease; }
+  .tfl-plan__opt[data-on] { background: #fff; color: #000; }
+  .ttb-stage[data-layout="compact"] .tfl-side { gap: 8px; }
+  .ttb-stage[data-layout="compact"] .tfl-plan { width: 396px; box-sizing: border-box; }
+  .ttb-stage[data-layout="compact"] .ttb-pick { flex-wrap: wrap; }
+  .ttb-stage[data-layout="compact"] .ttb-opt { flex: 1 0 30%; }
+
+  /* figma.css gives .tfg-status a green fill for its manage page; the
+     outlined label has none */
+  .tfg-status[data-st="device"] { background: none; }
+
+  /* Shared row: mark, name, then whatever ends it */
+  .tfl-card { display: flex; flex-direction: column; border-radius: 16px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+  .tfl-row { display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 12px 16px; cursor: pointer; transition: background 160ms ease; }
+  .tfl-row:active { background: rgba(255, 255, 255, 0.04); }
+  .tfl-card > .tfl-row + .tfl-row, .tfl-acc__item + .tfl-acc__item { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+  .tfl-row__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+  .tfl-row__name { flex: 1; min-width: 0; font: 500 15px/20px var(--ss-font); }
+  .tfl-row__text > .tfl-row__name { flex: none; }
+  .tfl-row__sub { font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.6); }
+  .tfl-row__go { flex: none; color: rgba(255, 255, 255, 0.4); }
+  /* What he can't use here steps back; the label still reads */
+  .tfl-row:is([data-st="locked"], [data-st="device"]) :is(.tfg-mark, .tfl-row__name) { opacity: 0.55; }
+
+  /* 2. Groups: the heading is the status */
+  .tfl-groups { display: flex; flex-direction: column; gap: 20px; }
+  .tfl-group { display: flex; flex-direction: column; gap: 8px; }
+  .tfl-group__title { display: flex; align-items: center; gap: 6px; font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.6); }
+  .tfl-group[data-st="new"] .tfl-group__title { color: #fff; }
+  .tfl-group[data-st="locked"] .tfl-group__title { color: var(--thm-gold, #ffba00); }
+  .tfl-group[data-st="new"] .tfl-row { min-height: 64px; }
+  .tfl-group:not([data-st="new"]) .tfl-card { background: rgba(255, 255, 255, 0.04); }
+
+  /* 3. Grid: two columns, untried tiles filled, the rest quieter */
+  .tfl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tfl-grid[data-odd] > .tfl-tile:last-child { grid-column: span 2; }
+  .tfl-tile { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border-radius: 15px; background: rgba(255, 255, 255, 0.06); cursor: pointer; transition: transform 160ms var(--tfg-ease-out), background 160ms ease; }
+  .tfl-tile:active { transform: scale(0.97); }
+  .tfl-tile__name { font: 500 14px/20px var(--ss-font); }
+  .tfl-tile .tfg-status { margin-top: 4px; }
+  .tfl-tile:is([data-st="used"], [data-st="device"], [data-st="locked"]) { background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .tfl-tile:is([data-st="locked"], [data-st="device"]) :is(.tfg-mark, .tfl-tile__name) { opacity: 0.55; }
+
+  /* 4. Table: his plan's column lit, gold only for the premium heading */
+  .tfl-table { display: flex; flex-direction: column; border-radius: 16px; background: rgba(255, 255, 255, 0.04); overflow: hidden; }
+  .tfl-table__head, .tfl-table__row { display: grid; grid-template-columns: 1fr 72px 72px; align-items: stretch; }
+  .tfl-table__head > span { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 12px 0; font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.6); }
+  .tfl-table__col[data-col="premium"] { color: var(--thm-gold, #ffba00); }
+  .tfl-table__row { cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+  .tfl-table__row:active { background: rgba(255, 255, 255, 0.03); }
+  .tfl-table__name { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; font: 500 14px/20px var(--ss-font); }
+  .tfl-table__st { display: inline-flex; align-items: center; gap: 4px; font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+  .tfl-table__st[data-st="new"] { color: #fff; }
+  .tfl-table__st[data-st="locked"] { color: var(--thm-gold, #ffba00); }
+  .tfl-table__cell { display: grid; place-items: center; color: #fff; }
+  :is(.tfl-table__col, .tfl-table__cell)[data-mine] { background: rgba(255, 255, 255, 0.07); }
+  .tfl-table__head > [data-mine] { box-shadow: inset 0 2px 0 #fff; }
+  .tfl-dash { width: 12px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.3); }
+
+  /* 5. Thumbnails: a 16:10 scene (art.tsx), 112 wide, with the 12% hairline over it */
+  .tfl-thumbs { display: flex; flex-direction: column; gap: 16px; }
+  .tfl-thumb { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; transition: transform 160ms var(--tfg-ease-out); }
+  .tfl-thumb:active { transform: scale(0.98); }
+  .tfl-thumb__art { position: relative; flex: none; width: 112px; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #1a1a1a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  .tfl-thumb__art::after { content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); pointer-events: none; }
+  .tfl-thumb__text { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .tfl-thumb__text .tfg-status { margin-top: 4px; }
+  /* What he can't use here: the drawing steps back and holds still */
+  .tfl-thumb:is([data-st="locked"], [data-st="device"]) .tfa * { animation: none !important; }
+
+  /* 6. Accordion: one open at a time, the body grows from 0 */
+  .tfl-acc__chev { flex: none; color: rgba(255, 255, 255, 0.5); transition: rotate 240ms var(--tfg-ease-out); }
+  .tfl-acc__item[data-on] .tfl-acc__chev { rotate: 180deg; }
+  .tfl-acc__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 280ms var(--tfg-ease-drawer); }
+  .tfl-acc__item[data-on] .tfl-acc__body { grid-template-rows: 1fr; }
+  .tfl-acc__inner { min-height: 0; overflow: hidden; }
+  .tfl-acc__demo { gap: 6px; padding: 0 16px 16px; animation: tfg-fade 240ms ease both; }
+  .tfl-acc__demo .ttl-demo__media { margin-bottom: 6px; border-radius: 12px; }
+  .tfl-acc__head { font: 700 16px/22px var(--ss-font); }
+  .tfl-acc__demo .ttl-demo__body { margin-top: 0; }
+
+  /* The sheet: the label sits over the headline */
+  .tfl-sheet { gap: 8px; }
+  .tfl-sheet > .tfg-status { align-self: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tfl :is(.tfl-acc__body, .tfl-acc__chev) { transition: none; }
+  .tfl :is(.tfl-tile, .tfl-thumb):active { transform: none; }
+}
+
+
+/* الأساسية, three ways to show the higher plan */
+.tfl .tfl-diff__row { justify-content: space-between; }
+.tfl .tfl-diff__label { font: 400 15px/20px var(--ss-font); color: var(--ss-text, #fff); }
+.tfl .tfl-diff__vals { display: flex; align-items: center; gap: 8px; font: 500 15px/20px var(--ss-font); }
+.tfl .tfl-diff__mine { color: rgba(255, 255, 255, 0.45); }
+.tfl .tfl-diff__arrow { color: rgba(255, 255, 255, 0.3); }
+.tfl .tfl-diff__up { color: #ffba00; }
+.tfl :is(.tfl-diff__btn, .tfl-inline-up) { justify-content: center; gap: 8px; width: 100%; height: 44px; margin-top: 12px; box-sizing: border-box; }
+.tfl .tfl-inline-up { margin-top: -24px; }
+.tfl .tfl-thumb .tfl-row__name { display: inline-flex; align-items: center; gap: 6px; }
+.tfl .tfl-upline { display: flex; align-self: stretch; align-items: center; gap: 12px; margin-top: -4px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; }
+.tfl .tfl-upline__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.tfl .tfl-upline__title { font: 500 15px/20px var(--ss-font); }
+.tfl .tfl-upline__go { flex: none; color: rgba(255, 255, 255, 0.4); }
