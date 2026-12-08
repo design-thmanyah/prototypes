@@ -9,12 +9,112 @@
   canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   canvas { transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1); }   /* reduced-motion feedback dims the scene */
+  @font-face { font-family: "Thmanyah Serif Display"; src: url("../assets/fonts/Thmanyahserifdisplay12-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+
+  /* ── In-app view: the upsell page that opens with the app (from the subscription designs) ──
+     Phone geometry is the thmanyah-ui kit's (phone.css / phone.tsx, pro frame, dark stage): the iPhone 18 Pro
+     screen 402 × 874pt, a 3pt titanium band and 10pt of glass, the island 95 × 37 at 14, the status bar laid out
+     as Apple's iOS 27 kit (mirrored in Arabic: time on the right), the home indicator 144 × 5 at 8. */
+  body.app { background: #000; }
+  #phone { display: none; position: fixed; left: 50%; top: 50%; width: 428px; height: 900px; padding: 3px; box-sizing: border-box;
+    border-radius: 77px; transform-origin: 50% 50%;
+    background: linear-gradient(153deg, #5b5c61 0%, #2b2c2f 22%, #48494d 48%, #232427 74%, #404145 100%);
+    box-shadow: 0 40px 80px -16px rgba(50, 50, 93, 0.25), 0 24px 48px -24px rgba(0, 0, 0, 0.3); }
+  body.app #phone { display: block; }
+  .glass { height: 100%; box-sizing: border-box; padding: 10px; border-radius: 74px; background: #0b0b0c; box-shadow: inset 0 0 0 0.75px #2c2c2d; }
+  .screen { position: relative; width: 402px; height: 874px; border-radius: 64px; overflow: hidden; background: #000; color: #fff; isolation: isolate; }
+  /* Behind the page: the app's home as a still skeleton, the screen a full-screen cover slides over.
+     House alphas on black (TDS: no gray ramp): 6% for surfaces, 12% for text bars; TDS mobile sizes
+     (16 hero and video cards, 18 show posters at 4:5, the glass tab bar capsule with its search circle). */
+  .skeleton { position: absolute; inset: 0; padding: 70px 20px 0; overflow: hidden; pointer-events: none; }
+  .skeleton i { display: block; background: rgba(255, 255, 255, 0.06); }
+  .skeleton b { display: block; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); }
+  .sk-head { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+  .sk-head b { width: 120px; height: 18px; border-radius: 9px; }
+  .sk-head i { width: 36px; height: 36px; border-radius: 50%; }
+  .sk-hero { height: 214px; margin-top: 16px; border-radius: 16px; }
+  .sk-rail-title { width: 96px; margin: 28px 0 12px; }
+  .sk-rail { display: flex; gap: 12px; margin-inline-end: -20px; }
+  .sk-rail i { flex: none; width: 112px; aspect-ratio: 4 / 5; border-radius: 18px; }
+  .sk-rail.sk-video i { width: 220px; aspect-ratio: 16 / 9; border-radius: 16px; }
+  .sk-tabs { position: absolute; bottom: 25px; inset-inline: 20px; display: flex; gap: 12px; }
+  .sk-tabs i:first-child { flex: 1; height: 62px; border-radius: 31px; }
+  .sk-tabs i:last-child { width: 62px; height: 62px; border-radius: 50%; }
+  .page { position: absolute; inset: 0; }
+  #phone:not([data-presented]) .page { transform: translateY(100%); }   /* off-screen until presented */
+  #phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ui { position: absolute; inset: 0; pointer-events: none; color: #fff; font-family: "Thmanyah Sans", system-ui, sans-serif; letter-spacing: 0; }
+  .ui > * { pointer-events: auto; }
+  .status { position: absolute; top: 0; inset-inline: 0; height: 62px; pointer-events: none; }
+  .status time { position: absolute; top: 21.5px; inset-inline-start: 0; width: 138.5px; text-align: center; unicode-bidi: plaintext;
+    font: 590 17.67px/22px "SF Pro Text", -apple-system, system-ui, sans-serif; font-variation-settings: "opsz" 17; }
+  .status .glyphs { position: absolute; top: 25.33px; inset-inline-start: 285.25px; display: flex; align-items: flex-start; gap: 8px; }
+  .status .glyphs svg { display: block; }
+  .island { position: absolute; top: 14px; left: 50%; width: 95px; height: 37px; margin-left: -47.5px; border-radius: 18.5px; background: #000; pointer-events: none; }
+  .home { position: absolute; bottom: 8px; left: 50%; width: 144px; height: 5px; margin-left: -72px; border-radius: 2.5px; background: #fff; pointer-events: none; }
+
+  /* TDS Mobile GlassButton (_Buttons - Top): a 44 Liquid Glass circle with the 24 Thmanyah close glyph */
+  .close { position: absolute; top: 70px; inset-inline-end: 16px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; cursor: pointer;
+    background: rgba(44, 44, 46, 0.55); -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .close:active { transform: scale(0.94); }
+
+  /* Subscription heading in Serif Display at TDS Headline 32/40; body 14/20 at text-tertiary (75%) */
+  .copy { position: absolute; top: 328px; inset-inline: 24px; text-align: center; }
+  .copy h1 { margin: 0; font: 700 32px/40px "Thmanyah Serif Display", serif; }
+  .copy p { margin: 12px auto 0; max-width: 330px; font: 400 14px/20px "Thmanyah Sans", system-ui, sans-serif; color: rgba(255, 255, 255, 0.75); }
+
+  /* TDS Button lg (44, Label 16/24 Medium): the pay pill in the plan's colour (green basic / gold premium), then a ghost pill.
+     TDS presses are colour changes, not a moving pill. */
+  .actions { position: absolute; bottom: 42px; inset-inline: 20px; display: grid; gap: 8px; }
+  .cta, .later { height: 44px; min-width: 160px; padding: 0 36px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 500 16px/24px "Thmanyah Sans", system-ui, sans-serif; transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .cta { background: var(--accent); color: #000; }
+  .cta { transition-duration: 220ms; }   /* matches the copy's fade-in when the plan switches */
+  .cta:active { background: var(--accent-pressed); }
+  .later { background: transparent; color: #fff; }
+  .later:active { background: rgba(255, 255, 255, 0.12); }
+  .cta:active, .later:active { transition-duration: 0ms; }   /* the press lands at once; only the release eases */
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/styles.css">
 <script src="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/browser.global.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="phone" aria-label="صفحة الاشتراك داخل التطبيق">
+  <div class="glass"><div class="screen">
+    <div class="skeleton" aria-hidden="true">
+      <div class="sk-head"><b></b><i></i></div>
+      <i class="sk-hero"></i>
+      <b class="sk-rail-title"></b>
+      <div class="sk-rail"><i></i><i></i><i></i><i></i></div>
+      <b class="sk-rail-title"></b>
+      <div class="sk-rail sk-video"><i></i><i></i></div>
+      <div class="sk-tabs"><i></i><i></i></div>
+    </div>
+    <div class="page">
+    <div class="ui">
+      <button class="close" type="button" aria-label="إغلاق"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.72 5.22C18.01 4.93 18.49 4.93 18.78 5.22C19.07 5.51 19.07 5.99 18.78 6.28L13.06 12L18.78 17.72C19.07 18.01 19.07 18.49 18.78 18.78C18.49 19.07 18.01 19.07 17.72 18.78L12 13.06L6.28 18.78C5.99 19.07 5.51 19.07 5.22 18.78C4.93 18.49 4.93 18.01 5.22 17.72L10.94 12L5.22 6.28C4.93 5.99 4.93 5.51 5.22 5.22C5.51 4.93 5.99 4.93 6.28 5.22L12 10.94L17.72 5.22Z"/></svg></button>
+      <div class="copy"><h1 id="app-title"></h1><p id="app-sub"></p></div>
+      <div class="actions"><button class="cta" type="button">استعرض الباقات</button><button class="later" type="button">لاحقًا</button></div>
+    </div>
+    </div>
+    <div class="status" aria-hidden="true">
+      <time>4:25</time>
+      <span class="glyphs">
+        <svg viewBox="0 0 20.33 13.67" width="20.33" height="13.67" style="margin-top:1px"><rect x="0" y="7.34" width="3.333" height="6.33" rx="1.667" fill="currentColor"/><rect x="5.667" y="5" width="3.333" height="8.67" rx="1.667" fill="currentColor"/><rect x="11.334" y="2.67" width="3.333" height="11" rx="1.667" fill="currentColor" opacity=".35"/><rect x="17" y="0" width="3.333" height="13.67" rx="1.667" fill="currentColor" opacity=".35"/></svg>
+        <svg viewBox="0 0 19.33 14.33" width="19.33" height="14.33"><path fill-rule="evenodd" fill="currentColor" d="M0.415933 5.54283C0.902185 6.04412 1.66017 5.95818 2.27513 5.41393C4.30595 3.58064 6.83731 2.63535 9.66901 2.63535C12.5007 2.63535 15.0464 3.60928 17.0629 5.41393C17.6636 5.97251 18.4215 6.0298 18.9221 5.54283C19.4226 5.02722 19.4942 4.2538 18.9793 3.70954C16.8341 1.51819 13.3302 0 9.66901 0C6.00783 0 2.48965 1.53251 0.358727 3.72387C-0.156127 4.2538 -0.0989213 5.02722 0.415933 5.55715L0.415933 5.54283ZM3.94841 9.13779C4.50617 9.68205 5.22124 9.62476 5.85051 9.10915C6.88022 8.29276 8.25316 7.73418 9.66901 7.7485C11.0706 7.7485 12.4435 8.29276 13.4875 9.12347C14.1168 9.63908 14.8605 9.66773 15.4039 9.12347C15.9331 8.57921 16.0189 7.7485 15.4611 7.23289C14.0739 5.98683 11.9859 5.11315 9.68332 5.11315C7.38077 5.11315 5.27845 5.98683 3.9055 7.23289C3.41925 7.69121 3.31914 8.47896 3.96271 9.13779L3.94841 9.13779ZM8.72511 13.8929C9.34008 14.4801 9.98365 14.4801 10.5986 13.8929L11.757 12.7757C12.372 12.1742 12.5007 11.4151 11.7999 10.8995C11.2136 10.4841 10.4699 10.212 9.66901 10.212C8.86813 10.212 8.11015 10.4841 7.53809 10.9138C6.83731 11.4151 6.98033 12.1885 7.59529 12.7757L8.73942 13.8929L8.72511 13.8929Z"/></svg>
+        <svg viewBox="0 0 29.33 13.67" width="29.33" height="13.67" style="margin-top:.33px"><path fill="currentColor" opacity=".35" d="M0 6.4C0 4.16 0 3.04.436 2.184A4 4 0 0 1 2.184.436C3.04 0 4.16 0 6.4 0h13.533c2.24 0 3.36 0 4.216.436a4 4 0 0 1 1.748 1.748c.436.856.436 1.976.436 4.216v.867c0 2.24 0 3.36-.436 4.216a4 4 0 0 1-1.748 1.748c-.856.436-1.976.436-4.216.436H6.4c-2.24 0-3.36 0-4.216-.436A4 4 0 0 1 .436 11.483C0 10.627 0 9.507 0 7.267Z"/><rect x="2" y="2" width="16.5" height="9.67" rx="3" fill="currentColor"/><path fill="currentColor" opacity=".35" transform="translate(27.33 4.33)" d="M0 0v5c.6-.14 2-1.25 2-2.5S.6.14 0 0Z"/></svg>
+      </span>
+    </div>
+    <span class="island" aria-hidden="true"></span>
+    <span class="home" aria-hidden="true"></span>
+  </div></div>
+</div>
 
 <script type="importmap">
 { "imports": {
@@ -50,24 +150,37 @@ const VERSIONS = {
   green: {
     svg: "badge.svg",
     tint: "#dcfde8", glow: "#1fae5a", depth: "#2fa865", spec: "#d8ffe6", streak: "#d9fff0",
-    bg: ["#0e3a22", "#082616", "#02100a"],
+    bg: ["#0e3a22", "#082616", "#02100a"], appBg: ["#2b7448", "#103a22", "#04150c"],
     ambient: "#0b2a18", key: "#bfffd6", fill: "#3dff8a", rim: "#9affc2",
+    // TDS: green #00bc6d is the basic plan's subscribe pill (pressed #008a50); gold #ffba00 is premium
+    accent: "#00bc6d", accentPressed: "#008a50", title: "شاهد المباريات بجودة<br>عالية <bdi>1080</bdi>",
+    sub: "استمتع بالمباريات المباشرة وكل مزايا الباقة الأساسية مقابل <bdi>35</bdi> ر.س شهريًا.",
   },
   gold: {
     svg: "badge-gold.svg",
     tint: "#fff3d2", glow: "#d8960f", depth: "#e2a619", spec: "#fff0c4", streak: "#fff1d4",
-    bg: ["#3a2908", "#231805", "#0f0a02"],
+    bg: ["#3a2908", "#231805", "#0f0a02"], appBg: ["#8a5f10", "#40290a", "#140d03"],
     ambient: "#2a1d08", key: "#fff0c8", fill: "#ffb52e", rim: "#ffe29a",
+    accent: "#ffba00", accentPressed: "#d99e00", title: "شاهد المباريات بجودة<br>تصل إلى <bdi>4K</bdi>",
+    sub: "شاهد المباريات بجودة تصل إلى <bdi>4K</bdi> بتقنية <bdi>HDR</bdi>، وكل مزايا الباقة المميزة مقابل <bdi>70</bdi> ر.س شهريًا.",
   },
 };
 
 // ── Background: deep glow top-left falling off to black ─────────────────────
-const bgCanvas = document.createElement("canvas");
-bgCanvas.width = bgCanvas.height = 1024;
-const bgTex = new THREE.CanvasTexture(bgCanvas);
-bgTex.colorSpace = THREE.SRGBColorSpace;
+// Two layouts, each painted at its own shape so the glow never stretches:
+//  model: a square, the glow spreading wide behind the object;
+//  app:   the phone screen (402 × 874), as the subscription designs draw it: brightest in the
+//         top-left corner, spread along the top, pure black from about the middle down.
+function grain(g, w, h) {   // light grain so the gradient doesn't band
+  const img = g.getImageData(0, 0, w, h);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 3;
+    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
+  }
+  g.putImageData(img, 0, 0);
+}
 function paintBackground([c0, c1, c2], cv) {
-  const w = 1024, h = 1024, g = cv.getContext("2d");
+  const w = cv.width, h = cv.height, g = cv.getContext("2d");
   g.fillStyle = "#000";
   g.fillRect(0, 0, w, h);
   const rg = g.createRadialGradient(w * 0.12, h * 0.2, 0, w * 0.12, h * 0.2, w * 1.05);
@@ -77,20 +190,42 @@ function paintBackground([c0, c1, c2], cv) {
   rg.addColorStop(1.0, "#000000");
   g.fillStyle = rg;
   g.fillRect(0, 0, w, h);
-  // light grain so the gradient doesn't band
-  const img = g.getImageData(0, 0, w, h);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 3;
-    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
-  }
-  g.putImageData(img, 0, 0);
+  grain(g, w, h);
 }
-// each version's background is painted once; switching draws (or cross-fades) the finished canvases
-const makeCanvas = () => Object.assign(document.createElement("canvas"), { width: 1024, height: 1024 });
-const BG = Object.fromEntries(Object.entries(VERSIONS).map(([k, v]) => { const cv = makeCanvas(); paintBackground(v.bg, cv); return [k, cv]; }));
-const bgFrom = makeCanvas();   // snapshot of the old background during a cross-fade
-function showBackground(k) { bgCanvas.getContext("2d").drawImage(BG[k], 0, 0); bgTex.needsUpdate = true; }
-scene.background = bgTex;
+function paintAppBackground([c0, c1, c2], cv) {
+  const w = cv.width, h = cv.height, g = cv.getContext("2d");
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, w, h);
+  // an ellipse wider than tall, centred just inside the top-left corner
+  g.save();
+  g.translate(w * 0.06, h * 0.03);
+  g.scale(1.35, 1);
+  const r = h * 0.56, rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  rg.addColorStop(0.0, c0);
+  rg.addColorStop(0.32, c1);
+  rg.addColorStop(0.68, c2);
+  rg.addColorStop(1.0, "#000000");
+  g.fillStyle = rg;
+  g.fillRect(-w, -h, w * 3, h * 3);
+  g.restore();
+  grain(g, w, h);
+}
+function makeBgLayer(w, h, paint, key) {
+  const make = () => Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const cv = make(), tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  // each version's background is painted once; switching draws (or cross-fades) the finished canvases
+  const src = Object.fromEntries(Object.entries(VERSIONS).map(([k, v]) => { const c = make(); paint(v[key], c); return [k, c]; }));
+  return { cv, tex, src, from: make() };   // from: snapshot of the old background during a cross-fade
+}
+const BG_LAYERS = {
+  model: makeBgLayer(1024, 1024, paintBackground, "bg"),
+  app: makeBgLayer(512, 1114, paintAppBackground, "appBg"),
+};
+let bg = BG_LAYERS.model, bgKey = "green";
+function showBackground(k) { bgKey = k; bg.cv.getContext("2d").drawImage(bg.src[k], 0, 0); bg.tex.needsUpdate = true; }
+function useBackground(v) { bg = BG_LAYERS[v]; scene.background = bg.tex; showBackground(bgKey); }
+scene.background = bg.tex;
 
 // ── Environment (reflections) ────────────────────────────────────────────────
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -114,9 +249,43 @@ scene.add(rim);
 // Path 1 is the badge outline, path 2 the rim, path 3 the ٨. Everything below comes from those paths.
 const SIZE = 2.5;                          // badge width in scene units
 const N = 1440;
-const ICON_DEPTH = 0.1;
+let RELIEF = 0.055;      // how far the ٨ stands out of the face (Logo › Rise); RECESS is where it reaches the rim
 const RECESS = 0.07;     // how far the face sits below the rim
 const CH = 0.02;         // chamfer
+const ICON_DIV = 32;   // points per curve of the ٨ outline
+// Winding that agrees with the intended normal, so double-sided materials light the right side.
+function windTri(pos, idx, a, b, c, nx, ny, nz) {
+  const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2];
+  const ux = pos[b * 3] - ax, uy = pos[b * 3 + 1] - ay, uz = pos[b * 3 + 2] - az;
+  const vx = pos[c * 3] - ax, vy = pos[c * 3 + 1] - ay, vz = pos[c * 3 + 2] - az;
+  const d = (uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz;
+  d >= 0 ? idx.push(a, b, c) : idx.push(a, c, b);
+}
+// The relief: the ٨ standing out of the face with straight walls and a flat top, built from its
+// exact outline, so the apex, the feet and the notch stay as sharp as the logo. Each wall facet
+// has its own normal: no smoothing, nothing rounds a corner.
+function buildRelief(outlines, h) {
+  const pos = [], nor = [], idx = [];
+  for (const pts of outlines) {
+    const M = pts.length;
+    for (let i = 0; i < M; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % M];
+      const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l;
+      const b = pos.length / 3;
+      pos.push(x0, y0, 0, x1, y1, 0, x1, y1, h, x0, y0, h);
+      for (let k = 0; k < 4; k++) nor.push(nx, ny, 0);
+      windTri(pos, idx, b, b + 1, b + 2, nx, ny, 0); windTri(pos, idx, b, b + 2, b + 3, nx, ny, 0);
+    }
+    const top = pts.map(([x, y]) => new THREE.Vector2(x, y)), tb = pos.length / 3;
+    for (const v of top) { pos.push(v.x, v.y, h); nor.push(0, 0, 1); }
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(top, [])) windTri(pos, idx, tb + a, tb + b, tb + c, 0, 0, 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
+  return g;
+}
 async function loadShape(file) {
   const svg = new SVGLoader().parse(await (await fetch(file)).text());
   const [outlinePath, , iconPath] = svg.paths;
@@ -144,14 +313,19 @@ async function loadShape(file) {
     if (!rings.has(inset)) rings.set(inset, outline.map(([x, y], i) => ({ x: x - normals[i][0] * inset, y: y - normals[i][1] * inset, nx: normals[i][0], ny: normals[i][1] })));
     return rings.get(inset);
   };
-  // the badge's own ٨ (path 3), kept at its exact size and position in the badge
-  const iconGeo = new THREE.ExtrudeGeometry(SVGLoader.createShapes(iconPath), {
-    depth: ICON_DEPTH, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.11, bevelSegments: 1, curveSegments: 48,   // bevelSize is in svg units (scaled next)
+  // the badge's own ٨ (path 3), kept at its exact size and position: its outline is cut out of
+  // the face, and the ٨ rises out of it in black glass
+  const iconOutlines = SVGLoader.createShapes(iconPath).map((sh) => {
+    // getPoints divides each curve on its own, so every corner of the ٨ is an exact vertex
+    const pts = sh.getPoints(ICON_DIV).map((p) => [(p.x - CX) * U, -(p.y - CY) * U]);
+    const [fx, fy] = pts[0], [lx, ly] = pts[pts.length - 1];
+    if (Math.hypot(fx - lx, fy - ly) < 1e-6) pts.pop();   // closed: drop the repeated first point
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length]; a += x0 * y1 - x1 * y0; }
+    if (a < 0) pts.reverse();   // counter-clockwise, so (dy, -dx) points out of the ٨
+    return pts;
   });
-  iconGeo.translate(-CX, -CY, -ICON_DEPTH / 2);
-  iconGeo.scale(U, -U, -1);   // two flips keep the faces pointing outward
-  iconGeo.computeVertexNormals();
-  return { ringAt, RIM: (19.6564 - 18.5654) * U, iconGeo };   // rim width from path 2 (1.09 svg units in both)
+  return { ringAt, RIM: (19.6564 - 18.5654) * U, iconOutlines };   // rim width from path 2 (1.09 svg units in both)
 }
 const SHAPES = Object.fromEntries(await Promise.all(Object.entries(VERSIONS).map(async ([k, v]) => [k, await loadShape(v.svg)])));
 let shape = SHAPES.green;
@@ -190,12 +364,17 @@ function buildBadge(H, caps = true) {
       tri(a, c, b, n); tri(b, c, d, n);
     }
   }
-  // flat caps: bottom, and the recessed face inside the rim
-  if (caps) for (const [inset, z, nz] of [[PROFILE[0][0], 0, -1], [RIM, H - RECESS, 1]]) {
-    const R = ringAt(inset), base = pos.length / 3, n = new THREE.Vector3(0, 0, nz);
-    pos.push(0, 0, z); nor.push(0, 0, nz);
-    for (const p of R) { pos.push(p.x, p.y, z); nor.push(0, 0, nz); }
+  // flat caps: the bottom, and the recessed face inside the rim with the ٨ cut out of it
+  if (caps) {
+    const R = ringAt(PROFILE[0][0]), base = pos.length / 3, n = new THREE.Vector3(0, 0, -1);
+    pos.push(0, 0, 0); nor.push(0, 0, -1);
+    for (const p of R) { pos.push(p.x, p.y, 0); nor.push(0, 0, -1); }
     for (let i = 0; i < N; i++) tri(base, base + 1 + i, base + 1 + ((i + 1) % N), n);
+    const outer = ringAt(RIM).map((p) => new THREE.Vector2(p.x, p.y));
+    const holes = shape.iconOutlines.map((pts) => pts.map(([x, y]) => new THREE.Vector2(x, y)));
+    const fb = pos.length / 3, up = new THREE.Vector3(0, 0, 1);
+    for (const v of [outer, ...holes].flat()) { pos.push(v.x, v.y, H - RECESS); nor.push(0, 0, 1); }
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(outer, holes)) tri(fb + a, fb + b, fb + c, up);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -256,8 +435,9 @@ wallMat.onBeforeCompile = (sh) => {
 wallMat.customProgramCacheKey = () => "frosted-glass-walls";
 const walls = new THREE.Mesh(buildBadge(H, false), wallMat);
 
-// ── The ٨ inside ─────────────────────────────────────────────────────────────
-// Black glass: a near-black dielectric with a mirror finish. It reads as black because it is
+// ── The ٨, carved out of the face ────────────────────────────────────────────
+// A black-glass relief standing on the glass face (the face under it is cut away), so it is seen
+// directly, never through the frosted glass. Black glass: a near-black dielectric with a mirror finish. It reads as black because it is
 // darker than the glass around it, and as glass because of what it reflects — a faint room
 // plus a long softbox streak.
 const iconMat = new THREE.MeshPhysicalMaterial({
@@ -265,11 +445,14 @@ const iconMat = new THREE.MeshPhysicalMaterial({
   metalness: 0,
   roughness: 0.05,
   ior: 1.52,
-  specularIntensity: 1,
+  specularIntensity: 0.5,
   clearcoat: 1,
   clearcoatRoughness: 0.03,
   envMapIntensity: 0.12,      // a very faint room: more lifts the ٨ above the dark face around it
-  side: THREE.DoubleSide,
+  side: THREE.FrontSide,
+  // Drawn in the transparent pass (still fully opaque): the glass's refraction copy only holds
+  // opaque objects, so the ٨ on its face no longer shows up as a ghost refracted through it.
+  transparent: true,
 });
 // The softbox streak. A flat face mirrors only a narrow cone, so a real softbox shows up as
 // all-or-nothing; this paints its reflection instead. The band sits along the ٨'s diagonal and
@@ -291,20 +474,27 @@ iconMat.onBeforeCompile = (sh) => {
       float s = dot(vIconXY, vec2(0.7071, 0.7071)) + dot(refl.xy, vec2(-0.7071, 0.7071)) * 1.6;
       // at rest the reflection term is ~0.69, so 0.64 puts the line just left of the ٨'s middle
       float streak = exp(-pow((s - 0.64) / 0.045, 2.0)) * streakStrength   // the sharp softbox line
-                   + exp(-pow((s - 0.64) / 0.28, 2.0)) * 0.12;             // its soft falloff
+                   + exp(-pow((s - 0.64) / 0.28, 2.0)) * 0.025;            // its soft falloff (faint: the ٨ is open to view, not dimmed by glass)
       outgoingLight += streakColor * streak * pow(facing, 3.0);
       #include <opaque_fragment>`);
 };
-const icon = new THREE.Mesh(shape.iconGeo, iconMat);
-const placeIcon = () => { icon.position.z = H / 2 - RECESS - ICON_DEPTH / 2 - 0.05; };   // just under the face, inside the glass
+const icon = new THREE.Mesh(buildRelief(shape.iconOutlines, RELIEF), iconMat);
+// The same ٨ in the badge's own glass, under the black one. Logo › Black fades the black away
+// to reveal it, so at 0 the ٨ is made of exactly the badge's glass (same material object:
+// frost, tint, glow, IOR and density always match whatever the badge is set to).
+const iconGlass = new THREE.Mesh(icon.geometry, glassMat);
+const placeIcon = () => { icon.position.z = iconGlass.position.z = H / 2 - RECESS; };   // its foot on the face, rising out of it
 placeIcon();
 
 const model = new THREE.Group();
-model.add(icon, walls, glass);
+model.add(icon, iconGlass, walls, glass);
 scene.add(model);
 
 // Base pose, matched to the reference: nearly face-on, so the badge keeps its true proportions.
 const BASE = new THREE.Euler(-0.1, -0.22, 0, "YXZ");
+// In the app the badge sits at a stronger three-quarter angle, like the subscription designs,
+// so its thickness reads at phone size.
+const POSES = { model: [-0.1, -0.22], app: [-0.3, -0.5] };
 const pose = { x: 0, y: 0 };      // drag offset, as shown
 const target = { x: 0, y: 0 };    // drag offset, as dragged
 const fling = { x: 0, y: 0 };     // rad/s carried after a flick
@@ -315,7 +505,8 @@ function rebuild() {
   glass.geometry = buildBadge(H);
   walls.geometry = buildBadge(H, false);
   glassMat.thickness = H;
-  icon.geometry = shape.iconGeo;
+  icon.geometry.dispose();
+  icon.geometry = iconGlass.geometry = buildRelief(shape.iconOutlines, RELIEF);
   placeIcon();
 }
 
@@ -346,12 +537,29 @@ canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
 
 // ── Resize ───────────────────────────────────────────────────────────────────
+const phone = document.getElementById("phone"), screenEl = phone.querySelector(".screen"), pageEl = phone.querySelector(".page");
+let view = "model";
+const APP = { w: 402, h: 874, width: 0.38, centerY: 0.215 };   // screen size (css px), badge width share, badge centre from the top
 function resize() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  // keep the object the same share of the frame on narrow screens
-  camera.position.z = w / h < 1 ? 7.6 / (w / h) * 0.85 : 7.6;
+  if (view === "app") {
+    // the phone scales to fit the window; the canvas renders at the size it is shown
+    const s = Math.min(1, (innerHeight - 40) / (APP.h + 26), (innerWidth - 40) / (APP.w + 26));
+    phone.style.transform = `translate(-50%, -50%) scale(${s})`;
+    renderer.setPixelRatio(Math.min(devicePixelRatio * s, 2));
+    renderer.setSize(APP.w, APP.h, false);
+    camera.aspect = APP.w / APP.h;
+    // distance that makes the badge APP.width of the screen, then shift the view so it sits high
+    camera.position.z = (SIZE * APP.h) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * APP.width * APP.w);
+    camera.setViewOffset(APP.w, APP.h, 0, (0.5 - APP.centerY) * APP.h, APP.w, APP.h);
+  } else {
+    const w = innerWidth, h = innerHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // keep the object the same share of the frame on narrow screens
+    camera.position.z = w / h < 1 ? 7.6 / (w / h) * 0.85 : 7.6;
+    camera.clearViewOffset();
+  }
   camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize);
@@ -384,7 +592,7 @@ const popState = { x: 1, v: 0, target: 1 };      // model scale
 let swayAmt = 1;                                 // idle sway weight, eased in and out
 let turnQueued = false, releaseAt = Infinity;
 // turns from rest until the badge is edge-on, per spin axis (≈ 0.285 around Y, ≈ 0.266 around X)
-const EDGE_ON = { y: (Math.PI / 2 - BASE.y) / (2 * Math.PI), x: (Math.PI / 2 - BASE.x) / (2 * Math.PI) };
+const edgeOn = (axis) => (Math.PI / 2 - BASE[axis]) / (2 * Math.PI);
 
 // Spin styles: one spring engine, four choreographies. Each one's spring, delay and lean load
 // into the Spin controls when you pick it, so every style stays tunable.
@@ -425,6 +633,9 @@ function cubicBezier(x1, y1, x2, y2) {
   };
 }
 const easeInOut = cubicBezier(0.77, 0, 0.175, 1);
+const easeOut = cubicBezier(0.23, 1, 0.32, 1);
+const BG_REVEAL = { from: 0.25, duration: 0.7 };   // the glow swells with the badge's pop on a fresh open
+let bgReveal = null;                                // { start } in clock seconds while it runs
 const SCENE_FADE = 0.36;   // seconds
 
 // DialKit springs come back as stiffness/damping/mass or as visualDuration/bounce
@@ -456,18 +667,109 @@ function playSpin() {
   if (atRest && style.windup) spinState.target = Math.round(spinState.target) - style.windup;   // anticipation
   if (style.rise) riseState.target = -style.rise * 0.4;   // crouch before the hop
 }
+// ── In-app view ──────────────────────────────────────────────────────────────
+// The upsell page that opens with the app. It is presented whole (see presentPage); switching the
+// plan cross-fades the copy and the button colour together.
+const ui = {
+  title: document.getElementById("app-title"), sub: document.getElementById("app-sub"),
+  copy: phone.querySelector(".copy"),
+};
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+function setAccent(P) { phone.style.setProperty("--accent", P.accent); phone.style.setProperty("--accent-pressed", P.accentPressed); }
+// The screen's corner as the kit traces it from Apple's bezel: a superellipse 71pt across, exponent 2.31
+(function clipScreen() {
+  const w = APP.w, h = APP.h, a = 71, e = 2 / 2.31, pts = [];
+  [[w - a, a, 1, -1], [w - a, h - a, 1, 1], [a, h - a, -1, 1], [a, a, -1, -1]].forEach(([cx, cy, sx, sy], c) => {
+    for (let i = 0; i <= 32; i++) {
+      const t = (i / 32) * Math.PI / 2, u = c % 2 ? Math.cos(t) : Math.sin(t), v = c % 2 ? Math.sin(t) : Math.cos(t);
+      pts.push(`${(cx + sx * a * u ** e).toFixed(2)} ${(cy + sy * a * v ** e).toFixed(2)}`);
+    }
+  });
+  screenEl.style.clipPath = `path('M${pts.join("L")}Z')`;
+})();
+function setAppCopy(k, animate) {
+  const P = VERSIONS[k];
+  const apply = () => { ui.title.innerHTML = P.title; ui.sub.innerHTML = P.sub; setAccent(P); };
+  if (!animate || view !== "app") return apply();
+  // the copy fades out, swaps, fades back in; the button colour turns at the swap, over the same 220 ms
+  ui.copy.getAnimations().forEach((a) => a.cancel());
+  const out = ui.copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_OUT, fill: "forwards" });
+  out.finished.then(() => {
+    ui.title.innerHTML = P.title; ui.sub.innerHTML = P.sub; setAccent(P);   // the button turns with the new words
+    ui.copy.animate([{ opacity: 0, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 220, easing: EASE_OUT, fill: "backwards" });
+    out.cancel();   // drop the held fade-out, or it keeps the copy hidden after the fade-in ends
+  }).catch(() => {});
+}
+let started = false;   // true once the warm-up is done (before that, nothing animates)
+function setView(v) {
+  dismissing = false; pageEl.style.pointerEvents = "";
+  view = v;
+  if (sceneFade) sceneFade.start = -Infinity;   // a version fade in flight finishes on the old layout
+  useBackground(v);
+  document.body.classList.toggle("app", v === "app");
+  (v === "app" ? pageEl : document.body).prepend(canvas);
+  [BASE.x, BASE.y] = POSES[v];
+  resize();
+  if (started) (v === "app" ? presentPage() : openPage(true));
+}
+function openPage(fresh = false) {
+  playSpin();
+  if (fresh && view === "model" && !reduce && !still) {   // in the app the page arrives lit, like any native screen
+    scene.backgroundIntensity = BG_REVEAL.from;
+    bgReveal = { start: clock.getElapsedTime() + SPIN.delay };   // rises from the moment the spin lets go
+  }
+}
+// The page is a full-screen cover: it slides up from the bottom in one piece (iOS drawer curve),
+// background, copy and buttons already in place, as iOS presents any screen. Only the badge moves on
+// its own, spinning once the page has landed. «لاحقًا» and the close button slide it down; it comes back after a pause.
+const PRESENT = { duration: 450, easing: "cubic-bezier(0.32, 0.72, 0, 1)", openAt: 320 };
+const DISMISS = { duration: 250, easing: "cubic-bezier(0.32, 0.72, 0, 1)", gap: 900 };
+let presentTimer = 0, dismissing = false;
+function presentPage() {
+  clearTimeout(presentTimer);
+  pageEl.getAnimations().forEach((a) => a.cancel());
+  phone.dataset.presented = "";
+  if (still) return;
+  if (reduce) {
+    pageEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT, fill: "backwards" });
+    openPage(true);
+    return;
+  }
+  pageEl.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: PRESENT.duration, easing: PRESENT.easing, fill: "backwards" });
+  presentTimer = setTimeout(() => openPage(true), PRESENT.openAt);
+}
+function dismissPage(gap = DISMISS.gap) {
+  if (dismissing || view !== "app") return;
+  dismissing = true;
+  clearTimeout(presentTimer);
+  pageEl.getAnimations().forEach((a) => a.cancel());
+  pageEl.style.pointerEvents = "none";
+  const out = reduce
+    ? pageEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: EASE_OUT, fill: "forwards" })
+    : pageEl.animate([{ transform: "none" }, { transform: "translateY(100%)" }], { duration: DISMISS.duration, easing: DISMISS.easing, fill: "forwards" });
+  out.finished.then(() => setTimeout(() => {
+    if (!dismissing) return;   // a view change took over
+    pageEl.style.pointerEvents = "";
+    dismissing = false;
+    presentPage();
+  }, gap)).catch(() => { pageEl.style.pointerEvents = ""; dismissing = false; });
+}
+phone.querySelector(".close").addEventListener("click", () => dismissPage());
+phone.querySelector(".later").addEventListener("click", () => dismissPage());
+
 function settleNow() {          // reduced motion switched on: stop and rest facing front
   spinState.x = spinState.target = spinState.v = 0; turnQueued = false;
   riseState.x = riseState.target = riseState.v = 0;
   popState.x = popState.target = 1; popState.v = 0;
   if (pendingSwap) { applyBadge(pendingSwap.key); pendingSwap = null; }
   if (sceneFade) sceneFade.start = -Infinity;   // finishes on the next frame
+  bgReveal = null; scene.backgroundIntensity = 1;
 }
 reduceQuery.addEventListener("change", () => {
   reduce = reduceQuery.matches || still;
   if (reduce) settleNow();
 });
-addEventListener("keydown", (ev) => { if (ev.code === "Space" && ev.target === document.body) { ev.preventDefault(); playSpin(); } });
+addEventListener("keydown", (ev) => { if (ev.code === "Space" && ev.target === document.body) { ev.preventDefault(); openPage(); } });
 
 function applyBadge(k) {             // the badge's own look, swapped in one frame
   const P = VERSIONS[k], g = dial.values.glass;
@@ -477,39 +779,60 @@ function applyBadge(k) {             // the badge's own look, swapped in one fra
 }
 function startSceneFade(k, t) {      // the scene's light cross-fades with the spin
   const P = VERSIONS[k], l = dial.values.lighting;
-  bgFrom.getContext("2d").drawImage(bgCanvas, 0, 0);
+  bgKey = k;
+  bg.from.getContext("2d").drawImage(bg.cv, 0, 0);
   sceneFade = {
     start: t,
     from: { ambient: ambient.color.clone(), key: key.color.clone(), fill: fill.color.clone(), rim: rim.color.clone() },
     to: { ambient: new THREE.Color(P.ambient), key: new THREE.Color(l.keyColor), fill: new THREE.Color(l.fillColor), rim: new THREE.Color(l.rimColor) },
-    bgTo: BG[k],
+    layer: bg, bgTo: bg.src[k],
   };
 }
+
+// ── Looks: three judged glass settings ───────────────────────────────────────
+// Material only: each plan keeps its own colours (tint, glow, depth, lights).
+//  satin: frosted and lit through, the ٨ crisp. The best balance, and the default.
+//  deep:  thick, dense glass; a juicy rim around a dark core. Richest in gold.
+//  jade:  heavily frosted, milky and soft; the ٨ pushed up so it still reads.
+const LOOKS = {
+  satin: { badge: { thickness: 1.0, frost: 40 }, glass: { edgeGlow: 3.2, glowFalloff: 2.6, ior: 1.28, density: 4.5 }, logo: { shine: 1.2, reflections: 0.1, gloss: 0.08 }, lighting: { environment: 0.5 } },
+  deep:  { badge: { thickness: 1.3, frost: 8 },  glass: { edgeGlow: 3.8, glowFalloff: 2.2, ior: 1.45, density: 6 },   logo: { shine: 1.8, reflections: 0.18, gloss: 0.03 }, lighting: { environment: 0.65 } },
+  jade:  { badge: { thickness: 0.8, frost: 65 }, glass: { edgeGlow: 1.8, glowFalloff: 3.2, ior: 1.3, density: 2.4 },  logo: { shine: 1.6, reflections: 0.14, gloss: 0.1 },  lighting: { environment: 0.85 } },
+};
+const L0 = LOOKS.satin;
 
 // ── Controls (DialKit) ───────────────────────────────────────────────────────
 const V0 = VERSIONS.green;
 DialKit.createDialRoot({ position: "top-left", theme: "dark", defaultOpen: !still }).element.dir = "ltr";   // DialKit lays itself out left-to-right
 const dial = DialKit.createDialKit("زجاج ثمانية", {
+  view: { type: "select", options: [{ value: "model", label: "المجسم" }, { value: "app", label: "داخل التطبيق" }], default: new URLSearchParams(location.search).has("app") ? "app" : "model" },
+  look: { type: "select", options: [
+    { value: "satin", label: "ساتان — مصنفر مضيء" },
+    { value: "deep", label: "عميق — زجاج سميك" },
+    { value: "jade", label: "يشم — حليبي ناعم" },
+  ], default: "satin" },
   reset: { type: "action", label: "أعد الضبط" },
   badge: {
     version: { type: "select", options: [{ value: "green", label: "الأساسية (أخضر)" }, { value: "gold", label: "المميزة (ذهبي)" }], default: "green" },
-    thickness: [0.8, 0.2, 1.6, 0.01],
-    frost: [15, 0, 100, 1],
+    thickness: [L0.badge.thickness, 0.2, 1.6, 0.01],
+    frost: [L0.badge.frost, 0, 100, 1],
   },
   logo: {
     color: { type: "color", default: "#010101" },
-    shine: [1.4, 0, 3, 0.05],
-    reflections: [0.12, 0, 1, 0.01],
-    gloss: [0.05, 0, 0.6, 0.01],
+    shine: [L0.logo.shine, 0, 3, 0.05],
+    reflections: [L0.logo.reflections, 0, 1, 0.01],
+    gloss: [L0.logo.gloss, 0, 0.6, 0.01],
+    rise: [0.055, 0.005, 0.2, 0.005],
+    black: [1, 0, 1, 0.01],   // 1 = black glass, 0 = the badge's own glass
   },
   glass: {
     tint: { type: "color", default: V0.tint },
     glow: { type: "color", default: V0.glow },
     depth: { type: "color", default: V0.depth },
-    edgeGlow: [2.6, 0, 6, 0.05],
-    glowFalloff: [3.2, 1, 8, 0.1],
-    ior: [1.33, 1, 2.2, 0.01],
-    density: [3, 0.3, 10, 0.1],
+    edgeGlow: [L0.glass.edgeGlow, 0, 6, 0.05],
+    glowFalloff: [L0.glass.glowFalloff, 1, 8, 0.1],
+    ior: [L0.glass.ior, 1, 2.2, 0.01],
+    density: [L0.glass.density, 0.3, 10, 0.1],
     _collapsed: true,
   },
   spin: {
@@ -528,7 +851,7 @@ const dial = DialKit.createDialKit("زجاج ثمانية", {
   },
   lighting: {
     exposure: [1, 0.3, 2, 0.01],
-    environment: [0.55, 0, 2, 0.01],
+    environment: [L0.lighting.environment, 0, 2, 0.01],
     key: [2.4, 0, 6, 0.05],
     keyColor: { type: "color", default: V0.key },
     fill: [2.2, 0, 6, 0.05],
@@ -539,18 +862,25 @@ const dial = DialKit.createDialKit("زجاج ثمانية", {
   },
 }, {
   onAction: (path) => {
-    if (path.endsWith("replay")) playSpin();
+    if (path.endsWith("replay")) view === "app" ? dismissPage(300) : openPage();
     if (path === "reset") dial.resetValues();
   },
 });
 
-let version = null, pendingRebuild = false;
+let version = null, pendingRebuild = false, lookKey = "satin";
 dial.subscribe((v) => {
   const { badge, logo, glass: g, spin, lighting: l } = v;
+  if (v.view !== view) setView(v.view);
+  if (v.look !== lookKey) {                  // a look loads its material settings; the sliders stay free to tweak
+    lookKey = v.look;
+    dial.setValues(LOOKS[lookKey]);
+    return;   // setValues calls back in with the new values
+  }
   // switching version swaps the outline and loads that version's palette into the colour controls
   if (badge.version !== version) {
     const first = version === null;
     const k = version = badge.version;
+    setAppCopy(k, !first);
     const P = VERSIONS[k];
     const swapNow = () => {
       shape = SHAPES[k]; pendingRebuild = true;
@@ -567,6 +897,7 @@ dial.subscribe((v) => {
     }
   }
   if (badge.thickness !== H) { H = badge.thickness; pendingRebuild = true; }   // rebuilt at most once per frame
+  if (logo.rise !== RELIEF) { RELIEF = logo.rise; pendingRebuild = true; }
   // One frost amount drives everything that makes glass look frosted:
   // blur through it, a matte surface (wider, softer highlights) and milky scattered light.
   const f = badge.frost / 100;
@@ -575,6 +906,9 @@ dial.subscribe((v) => {
   glow.base.value = 0.02 + f * 0.22;
 
   iconMat.color.set(logo.color);
+  iconMat.opacity = logo.black;
+  icon.visible = logo.black > 0;
+  iconGlass.visible = logo.black < 1;   // fully black hides the glass under it (no extra transmission draw)
   streak.strength.value = logo.shine;
   iconMat.envMapIntensity = logo.reflections;
   iconMat.roughness = logo.gloss;
@@ -633,7 +967,7 @@ function frame() {
     releaseBase = Math.round(spinState.target);      // drops the wind-up offset
     spinState.target = releaseBase + style.turns; spinState.v += style.impulse;
     turnQueued = false; popState.target = 1; riseState.target = 0;
-    if (pendingSwap && pendingSwap.at === null) { pendingSwap.at = releaseBase + EDGE_ON[style.axis]; startSceneFade(pendingSwap.key, t); }
+    if (pendingSwap && pendingSwap.at === null) { pendingSwap.at = releaseBase + edgeOn(style.axis); startSceneFade(pendingSwap.key, t); }
   }
   const k = SPIN.omega * SPIN.omega, c = 2 * SPIN.zeta * SPIN.omega;
   const kp = POP.omega * POP.omega, cp = 2 * POP.zeta * POP.omega;
@@ -658,15 +992,20 @@ function frame() {
     key.color.copy(F.from.key).lerp(F.to.key, w);
     fill.color.copy(F.from.fill).lerp(F.to.fill, w);
     rim.color.copy(F.from.rim).lerp(F.to.rim, w);
-    const g2 = bgCanvas.getContext("2d");
-    g2.globalAlpha = 1; g2.drawImage(bgFrom, 0, 0);
+    const g2 = F.layer.cv.getContext("2d");
+    g2.globalAlpha = 1; g2.drawImage(F.layer.from, 0, 0);
     g2.globalAlpha = w; g2.drawImage(F.bgTo, 0, 0); g2.globalAlpha = 1;
-    bgTex.needsUpdate = true;
+    F.layer.tex.needsUpdate = true;
     if (p >= 1) {
       sceneFade = null;
       const l = dial.values.lighting;   // land on whatever the panel says now
       key.color.set(l.keyColor); fill.color.set(l.fillColor); rim.color.set(l.rimColor);
     }
+  }
+  if (bgReveal) {
+    const p = Math.min(Math.max((t - bgReveal.start) / BG_REVEAL.duration, 0), 1);
+    scene.backgroundIntensity = BG_REVEAL.from + (1 - BG_REVEAL.from) * easeOut(p);
+    if (p >= 1) bgReveal = null;
   }
   if (pendingRebuild) { rebuild(); pendingRebuild = false; }
 
@@ -697,7 +1036,10 @@ function frame() {
 // ── Warm-up ──────────────────────────────────────────────────────────────────
 // Compile every shader and render one full frame before anything is shown or timed.
 // Otherwise the first render stalls ~0.7 s and the stall eats the start of the spin.
-if (!still && !reduce) { popState.x = POP.from; swayAmt = 0; riseState.x = -style.rise; }   // the entrance starts small and still (and low, for the flip)
+if (!still && !reduce) {         // the entrance starts still; in the model view also small, dim (and low, for the flip)
+  swayAmt = 0;
+  if (view === "model") { popState.x = POP.from; riseState.x = -style.rise; scene.backgroundIntensity = BG_REVEAL.from; }
+}
 if (pendingRebuild) { rebuild(); pendingRebuild = false; }   // warm up the meshes that will actually be drawn
 model.scale.setScalar(popState.x);
 await renderer.compileAsync(scene, camera);
@@ -710,7 +1052,9 @@ for (let i = 0; i < 2; i++) { renderer.render(scene, camera); gl.readPixels(0, 0
 for (let i = 0; i < 2; i++) { await new Promise(requestAnimationFrame); renderer.render(scene, camera); }
 await new Promise(requestAnimationFrame);
 clock.start();                      // time starts on the first frame the viewer sees
-if (!still) playSpin();             // as if the sheet had just opened
+started = true;
+if (!still) (view === "app" ? presentPage() : openPage(true));   // as if the app had just opened (and presented the page)
+else phone.dataset.presented = "";
 frame();
 </script>
 </body>
