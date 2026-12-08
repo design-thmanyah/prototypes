@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>زجاج ثمانية المصنفر</title>
+<link rel="preload" href="../assets/fonts/Thmanyahserifdisplay12-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="../assets/fonts/thmanyahsans-Regular.otf" as="font" type="font/otf" crossorigin>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   canvas { transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1); }   /* reduced-motion feedback dims the scene */
-  @font-face { font-family: "Thmanyah Serif Display"; src: url("../assets/fonts/Thmanyahserifdisplay12-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
-  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Thmanyah Serif Display"; src: url("../assets/fonts/Thmanyahserifdisplay12-Bold.otf") format("opentype"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Regular.otf") format("opentype"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Bold.otf") format("opentype"); font-weight: 700; font-display: block; }
 
   /* ── In-app view: the upsell page that opens with the app (from the subscription designs) ──
      Phone geometry is the thmanyah-ui kit's (phone.css / phone.tsx, pro frame, dark stage): the iPhone 18 Pro
@@ -64,6 +66,7 @@
   .close:active { transform: scale(0.94); }
 
   /* Subscription heading in Serif Display at TDS Headline 32/40; body 14/20 at text-tertiary (75%) */
+  .riyal { width: 0.85em; height: 1.25em; vertical-align: -0.25em; fill: currentColor; }
   .copy { position: absolute; top: 328px; inset-inline: 24px; text-align: center; }
   .copy h1 { margin: 0; font: 700 32px/40px "Thmanyah Serif Display", serif; }
   .copy p { margin: 12px auto 0; max-width: 330px; font: 400 14px/20px "Thmanyah Sans", system-ui, sans-serif; color: rgba(255, 255, 255, 0.75); }
@@ -146,6 +149,9 @@ camera.position.set(0, 0, 7.6);
 // ── Versions ─────────────────────────────────────────────────────────────────
 // The two TDS «Subscription, Brand» badges, each exported from Figma untouched.
 // Same model, same ٨; only the outline (gold is a touch wider) and the colours differ.
+// The riyal sign, drawn from Thmanyah Sans's own glyph (its «ر.س» ligature). Inline, because the
+// ligature doesn't join in every browser (Safari shows a plain «ر.س»). Sized and placed like a letter.
+const RIYAL = `<svg class="riyal" viewBox="0 -1000 850 1250" role="img" aria-label="ريال"><path transform="scale(1 -1)" d="M302 679V329L105 287C93 260 85 236 82 206L302 253V127L64 76C52 50 45 25 41 -5L280 47C297 51 314 63 324 77L369 144C372 150 376 159 376 165V269L477 290V111L745 170C758 196 764 220 767 250L550 204V306L745 348C758 375 764 399 767 429L550 382V698C521 681 499 662 477 635V366L376 345V743C348 726 322 705 302 679ZM501 14C489 -12 481 -38 478 -67L745 -9C758 18 764 42 767 71Z"/></svg>`;
 const VERSIONS = {
   green: {
     svg: "badge.svg",
@@ -154,7 +160,7 @@ const VERSIONS = {
     ambient: "#0b2a18", key: "#bfffd6", fill: "#3dff8a", rim: "#9affc2",
     // TDS: green #00bc6d is the basic plan's subscribe pill (pressed #008a50); gold #ffba00 is premium
     accent: "#00bc6d", accentPressed: "#008a50", title: "شاهد المباريات بجودة<br>عالية <bdi>1080</bdi>",
-    sub: "استمتع بالمباريات المباشرة وكل مزايا الباقة الأساسية مقابل <bdi>35</bdi> ر.س شهريًا.",
+    sub: `استمتع بالمباريات المباشرة وكل مزايا الباقة الأساسية مقابل <bdi>35</bdi> ${RIYAL} شهريًا.`,
   },
   gold: {
     svg: "badge-gold.svg",
@@ -162,7 +168,7 @@ const VERSIONS = {
     bg: ["#3a2908", "#231805", "#0f0a02"], appBg: ["#8a5f10", "#40290a", "#140d03"],
     ambient: "#2a1d08", key: "#fff0c8", fill: "#ffb52e", rim: "#ffe29a",
     accent: "#ffba00", accentPressed: "#d99e00", title: "شاهد المباريات بجودة<br>تصل إلى <bdi>4K</bdi>",
-    sub: "شاهد المباريات بجودة تصل إلى <bdi>4K</bdi> بتقنية <bdi>HDR</bdi>، وكل مزايا الباقة المميزة مقابل <bdi>70</bdi> ر.س شهريًا.",
+    sub: `شاهد المباريات بجودة تصل إلى <bdi>4K</bdi> بتقنية <bdi>HDR</bdi>، وكل مزايا الباقة المميزة مقابل <bdi>70</bdi> ${RIYAL} شهريًا.`,
   },
 };
 
