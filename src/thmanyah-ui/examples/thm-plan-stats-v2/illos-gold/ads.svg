@@ -1,11 +1,11 @@
 <svg viewBox="0 22.5 120 75" fill="none" xmlns="http://www.w3.org/2000/svg">
-<!-- No ads: a megaphone struck through (illos-src/gen.mjs) -->
-<defs>
-  <g id="s0"><path d="M51 62 L60 64.6 L62.8 82.4 Q63.3 85.4 60.1 85.4 L56.5 85.4 Q54.3 85.4 53.9 83.2 Z"/><rect x="36" y="51" width="13" height="18" rx="3.5"/><path d="M48 52.5 L78 38 Q81 36.6 81 40 L81 80 Q81 83.4 78 82 L48 67.5 Z"/></g>
-  <g id="s1"><rect x="30" y="54" width="60" height="8" rx="4" transform="rotate(52 60 58)"/></g>
-</defs>
+<!-- No ads: a megaphone, flat (one face, black hairline, no extrusion), with a small white × where the sound would leave the horn -->
 <g transform="translate(60 60) rotate(-6) scale(1.1) translate(-60 -60)" stroke-linejoin="round" stroke-linecap="round">
-  <g fill="#F3E09A" stroke="#F3E09A" stroke-width="0.6"><use href="#s0" transform="translate(-0.33 0.60)"/><use href="#s0" transform="translate(-0.67 1.20)"/><use href="#s0" transform="translate(-1.00 1.80)"/><use href="#s0" transform="translate(-1.33 2.40)"/><use href="#s0" transform="translate(-1.67 3.00)"/><use href="#s0" transform="translate(-2.00 3.60)"/></g><use href="#s0" transform="translate(-2 3.6)" fill="#F3E09A" stroke="black" stroke-width="0.6"/><use href="#s0" fill="#E2B719" stroke="black" stroke-width="0.6"/>
-  <g fill="#F3E09A" stroke="#F3E09A" stroke-width="0.6"><use href="#s1" transform="translate(-0.33 0.60)"/><use href="#s1" transform="translate(-0.67 1.20)"/><use href="#s1" transform="translate(-1.00 1.80)"/><use href="#s1" transform="translate(-1.33 2.40)"/><use href="#s1" transform="translate(-1.67 3.00)"/><use href="#s1" transform="translate(-2.00 3.60)"/></g><use href="#s1" transform="translate(-2 3.6)" fill="#F3E09A" stroke="black" stroke-width="0.6"/><use href="#s1" fill="white" stroke="black" stroke-width="0.6"/>
+  <g transform="translate(-6 0)" fill="#E2B719" stroke="black" stroke-width="0.6">
+    <path d="M51 62 L60 64.6 L62.8 82.4 Q63.3 85.4 60.1 85.4 L56.5 85.4 Q54.3 85.4 53.9 83.2 Z"/>
+    <rect x="36" y="51" width="13" height="18" rx="3.5"/>
+    <path d="M48 52.5 L78 38 Q81 36.6 81 40 L81 80 Q81 83.4 78 82 L48 67.5 Z"/>
+  </g>
+  <path d="M90 52 L100 62 M100 52 L90 62" stroke="white" stroke-width="3.2" fill="none"/>
 </g>
 </svg>

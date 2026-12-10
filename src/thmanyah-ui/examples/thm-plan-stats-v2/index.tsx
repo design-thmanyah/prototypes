@@ -50,10 +50,10 @@ type Screen = 'settings' | 'plan' | 'manage'
 // أ the card as it is, ب its small card (?v=2c).
 type Version = 'v1' | 'v4' | 'v4b' | 'v4c' | 'v4d' | 'v3' | 'v2' | 'v2c' | 'v2d' | 'v2e' | 'v2f' | 'v2g' | 'v2h' | 'v2i'
 const VERSIONS: [Version, string, string, string | null][] = [
-  ['v4', '1 · شاشاتك', 'شاشتاه مرسومتان باسميهما: تمتلئ حيث شاهد, وتعرض الأخرى عليه.', null],
-  ['v4b', '2 · جرّبها', 'ميزة واحدة من باقته برسمتها وزر واحد, وما جرّبه حين لا يبقى غيره.', '4b'],
-  ['v4c', '3 · مزاياك', 'رف يسحبه: ميزة في كل صفحة, ما استمتع به أولًا ثم ما لم يجرّبه.', '4c'],
-  ['v4d', '4 · اسمع الآن', 'حلقة واحدة يشغّلها من البطاقة نفسها.', '4d'],
+  ['v4', '1 · شاشاتك', 'رسمة واحدة لتلفازه وجواله: تمتلئ الشاشة التي شاهد عليها.', null],
+  ['v4b', '2 · جرّبها', 'ميزة واحدة من باقته برسمتها وزر واحد.', '4b'],
+  ['v4c', '3 · مزاياك', 'رف يسحبه: ما استمتع به أولًا ثم ما لم يجرّبه.', '4c'],
+  ['v4d', '4 · جودتك', 'يختار جودة مبارياتك مرة واحدة من البطاقة.', '4d'],
   ['v3', 'السابقة · من البحث', 'رقم واحد وشريط الحالة, والاشتراك صفوفًا تُفتح ومربعات لما لم يجرّبه.', '3'],
 ]
 const startVersion = (): Version => {
@@ -177,7 +177,7 @@ export default function ThmPlanStatsV2() {
   // The four v4 versions are one design with four settings cards
   const ver = d.version as Version
   const v: Version = ver.startsWith('v4') ? 'v4' : ver
-  const cardLook: CardLook = ({ v4: 'screens', v4b: 'try', v4c: 'shelf', v4d: 'listen' } as Record<string, CardLook>)[ver] ?? 'screens'
+  const cardLook: CardLook = ({ v4: 'screens', v4b: 'try', v4c: 'shelf', v4d: 'quality' } as Record<string, CardLook>)[ver] ?? 'screens'
   const st = STATES.find((x) => x.id === d.member.state)!
   // A state loads its numbers; the sliders stay free to tweak after
   const [loaded, setLoaded] = useState(d.member.state)
@@ -241,8 +241,13 @@ function App({ x4, setStatus, v, s, plan, period, screen, onScreen, demo, onDemo
   const steps = useSteps()
   const [dir, setDir] = useState<'in' | 'back'>('in')
   const [toast, setToast] = useState<string | null>(null)
-  // Listen: the episode keeps playing through re-renders and screen changes
-  const [playing, setPlaying] = useState(false)
+  // Quality (4 · جودتك): his choice, null until he taps; reset when the
+  // member's state or plan changes (each state has its own default)
+  const q4Key = `${s.id}/${plan}`
+  const [q4Pick, setQ4Pick] = useState<{ key: string; q: 'auto' | 'max' } | null>(null)
+  const q4 = q4Pick?.key === q4Key ? q4Pick.q : null
+  const setQ4 = (q: 'auto' | 'max') => setQ4Pick({ key: q4Key, q })
+  useEffect(() => { setQ4Pick((was) => (was && was.key !== q4Key ? null : was)) }, [q4Key])
   const setDemo = onDemo
   const say = (words: string) => {
     setToast(words)
@@ -332,6 +337,8 @@ function App({ x4, setStatus, v, s, plan, period, screen, onScreen, demo, onDemo
     if (a.startsWith('feature:')) return pick(a.slice(8))
     if (a === 'numbers' || a === 'first') return go('plan')
     if (a === 'remind') return say('سنذكّرك قبل الجولة')
+    if (a === 'quality:max') { setQ4('max'); return say(basic ? 'ستبدأ مبارياتك بجودة FHD' : 'ستبدأ مبارياتك بدقة 4K على التلفاز') }
+    if (a === 'quality:auto') { setQ4('auto'); return say('عادت الجودة تلقائية') }
     if (a === 'tv') return say(basic ? 'افتح ثمانية على التلفاز وسجّل الدخول بحسابك' : 'افتح ثمانية على التلفاز واختر «قصوى 4K»')
     setStatus('active')
     say(a === 'payment' ? 'حدّثنا طريقة الدفع, اشتراكك مستمر' : a === 'resume' ? 'استأنفنا اشتراكك' : 'عاد اشتراكك, يتجدد كالمعتاد')
@@ -345,7 +352,7 @@ function App({ x4, setStatus, v, s, plan, period, screen, onScreen, demo, onDemo
             <div className="tp2-settings tp2-settings--v2" data-look="flat">
               {/* No avatar header: the subscription card leads, and his account
                   follows as a row under «حسابك» (Careem's account screen) */}
-              {v === 'v4' && <V4Card i={i4} look={x4.card} onAct={act} onOpen={() => go('plan')} playing={playing} onPlay={() => setPlaying((on) => !on)} />}
+              {v === 'v4' && <V4Card i={i4} look={x4.card} onAct={act} onOpen={() => go('plan')} quality={q4 ?? (s.id === 'all' ? 'max' : 'auto')} />}
               {v === 'v3' && <ResearchCard basic={basic} planName={head.planName} trial={trial} hero={hero} since={since} strip={strip} foot={foot} onOpen={head.onOpen} glass={head.glass} />}
               {v === 'v2' && <ProCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} />}
               {v === 'v2c' && <MiniCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} />}
