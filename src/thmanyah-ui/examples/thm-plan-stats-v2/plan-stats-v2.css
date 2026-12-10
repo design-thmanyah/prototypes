@@ -148,3 +148,164 @@
 .tp2 .tp2-points > li { display: flex; align-items: flex-start; gap: 8px; font: 400 14px/20px var(--thm-m-font); color: var(--thm-m-text-secondary, rgba(255, 255, 255, 0.85)); }
 .tp2 .tp2-points > li > svg, .tp2 .tp2-points > li > .thm-icon { flex: none; margin-top: 2px; color: var(--thm-m-text-tertiary, rgba(255, 255, 255, 0.75)); }
 .tp2 .tp2-chip--top { top: 92px; }
+
+/* ── Version picker, above the states ── */
+.tp2 .tp2-version { display: flex; flex-direction: column; gap: 6px; width: 400px; }
+.tp2 .tp2-version__box { position: relative; display: block; }
+.tp2 .tp2-version select { appearance: none; width: 100%; height: 48px; padding: 0 16px 0 44px; border: 0; border-radius: 14px; background: var(--ss-raised); box-shadow: inset 0 0 0 1.5px #fff; color: var(--ss-text, #fff); font: 700 15px/20px var(--ss-font); direction: rtl; cursor: pointer; }
+.tp2 .tp2-version select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tp2 .tp2-version__chev { position: absolute; inset-inline-end: 16px; top: 15px; pointer-events: none; color: var(--ss-text, #fff); }
+.tp2 .tp2-version__line { padding-inline: 4px; font: 400 12px/16px var(--ss-font); color: var(--ss-text-2, rgba(255, 255, 255, 0.6)); }
+.tp2 .ttb-stage[data-layout="compact"] .tp2-version { width: 396px; }
+.tp2 .ttb-stage[data-layout="compact"] .tp2-version select { height: 40px; font-size: 13px; }
+.tp2 .ttb-stage[data-layout="compact"] .tp2-version__chev { top: 11px; }
+.tp2 .ttb-stage[data-layout="compact"] .tp2-version__line { display: none; }
+
+/* ── v2: still illustrations in the gray containers ── */
+.tp2 :is(.tp2-card__art, .tp2-sheet-shot)[data-still] { display: grid; place-items: center; }
+.tp2 :is(.tp2-card__art, .tp2-sheet-shot)[data-still] .tfi { position: relative; inset: auto; width: 72%; aspect-ratio: 16 / 10; }
+.tp2 :is(.tp2-card__art, .tp2-sheet-shot)[data-still] .tfi__img { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .tp2 :is(.tp2-stat, .tp2-perk):active { transform: none; } }
+.tp2 .tp2-sheet-shot[data-still] .tfi { width: 54%; }
+
+/* v2: a small avatar, the name and number set to the right beside it */
+.tp2 .tp2-settings--v2 .thm-user__lead { gap: 12px; }
+.tp2 .tp2-settings--v2 .thm-avatar { width: 40px !important; height: 40px !important; font-size: 16px !important; }
+.tp2 .tp2-settings--v2 .thm-user__text { align-items: flex-start; gap: 2px; text-align: start; }
+.tp2 .tp2-settings--v2 .thm-user__name { font-size: 14px; line-height: 18px; }
+.tp2 .tp2-settings--v2 .thm-user__phone { font-size: 12px; line-height: 16px; }
+
+/* ── v2: shared bits ── */
+.tp2 .tp2-seal { flex: none; color: #e2b719; }
+.tp2 [data-plan="basic"] .tp2-seal { color: #00bc6d; }
+
+/* The card ground for ج, TDS plan card (.thm-plan): an 8% white layer on
+   #151515, the plan colour only as a wash from the top corner and a hairline */
+.tp2 .tp2-sub {
+  --c: 226, 183, 25;
+  position: relative; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 24px; overflow: hidden;
+  background:
+    linear-gradient(232deg, rgba(var(--c), 0.075) 15%, rgba(var(--c), 0) 50%),
+    linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
+    #151515;
+  box-shadow: inset 0 0 0 1px rgba(var(--c), 0.45);
+}
+.tp2 .tp2-sub[data-plan="basic"] { --c: 0, 188, 109; }
+.tp2 .tp2-sub__head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; cursor: pointer; }
+.tp2 .tp2-sub__title { display: flex; align-items: center; gap: 6px; font: 700 18px/24px var(--ss-font); color: #fff; }
+.tp2 .tp2-sub__status { font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-sub__chev { margin-inline-start: -2px; color: rgba(255, 255, 255, 0.64); }
+
+/* ── v2 shared: plan row, figure, feature, foot strip ──
+   The house look: black and white-alpha, the type carries the hierarchy, and
+   the colour sits only in the seal, the hairline, the drawings and the link */
+.tp2 .tp2-planrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+.tp2 .tp2-planrow__name { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/18px var(--ss-font); color: #fff; }
+.tp2 .tp2-planrow__status { font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp2-hero { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px; }
+.tp2 .tp2-hero__figure { font: 700 28px/36px var(--ss-font); color: #fff; }
+.tp2 .tp2-hero__line { font: 500 14px/20px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-art { position: relative; display: block; aspect-ratio: 16 / 10; }
+.tp2 .tp2-art img, .tp2 .tp2-mini__art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.tp2 .tp2-feat { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 0; padding: 10px 12px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); cursor: pointer; transition: transform 160ms var(--tfg-ease-out, ease-out); }
+.tp2 .tp2-feat:active { transform: scale(0.97); }
+.tp2 .tp2-feat .tp2-art { align-self: stretch; margin: 0 4px 10px; }
+.tp2 .tp2-feat__val { max-width: 100%; overflow: hidden; font: 700 15px/20px var(--ss-font); color: #fff; white-space: nowrap; text-overflow: ellipsis; }
+.tp2 .tp2-feat__name { max-width: 100%; overflow: hidden; font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.64); white-space: nowrap; text-overflow: ellipsis; }
+/* Not tried yet: no number, so the name takes its place */
+.tp2 .tp2-feat[data-fresh] .tp2-feat__name { font: 500 13px/20px var(--ss-font); color: #fff; }
+.tp2 .tp2-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 10px 16px; background: rgba(var(--c), 0.1); cursor: pointer; }
+.tp2 .tp2-foot__line { font: 500 13px/18px var(--ss-font); color: #fff; }
+.tp2 .tp2-foot__link { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-inline-start: auto; font: 700 13px/18px var(--ss-font); color: rgb(var(--c)); }
+
+/* ── v2 أ · بطاقة برو ── */
+.tp2 .tp2-pro { gap: 0; padding: 0; }
+.tp2 .tp2-pro__body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.tp2 .tp2-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+
+/* ── v2 ب · مختصرة ── */
+.tp2 .tp2-mini { flex-direction: row; align-items: stretch; gap: 0; padding: 0; cursor: pointer; }
+.tp2 .tp2-mini__text { position: relative; z-index: 1; display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; padding: 16px; }
+.tp2 .tp2-mini__plan { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-mini__head { margin-top: 10px; font: 700 20px/26px var(--ss-font); color: #fff; }
+.tp2 .tp2-mini__sub { margin-top: 2px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-mini__cta { margin-top: 14px; background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+.tp2 .tp2-mini__art { position: relative; flex: none; align-self: center; width: 136px; aspect-ratio: 16 / 10; margin-inline-end: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp2 .tp2-feat:active { transform: none; }
+}
+
+/* v2: the feature's still photo in the gray containers (sheet, الاشتراك) */
+.tp2 :is(.tp2-card__art, .tp2-sheet-shot)[data-still] { overflow: hidden; }
+.tp2 :is(.tp2-card__art, .tp2-sheet-shot)[data-still] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }
+.tp2 :is(.tp2-card__art, .tp2-sheet-shot)[data-still] > img[data-contain] { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; transform: none; }
+
+/* v2 sheet: the moving mockup without the finger */
+.tp2 .tp2-sheet-shot[data-nofinger] .tp2-touch { display: none; }
+
+/* ── v2 look (مسطّحة, picked 8 Dec 2026 over بلا إطار and مقسّمة): the card
+   without the plan-colour border and wash. The colour stays in the seal, the
+   drawings and the link ── */
+.tp2 .tp2-pro__head { display: flex; flex-direction: column; gap: 12px; }
+.tp2 [data-look] .tp2-sub { background: none; box-shadow: none; }
+.tp2 [data-look] .tp2-foot { background: rgba(255, 255, 255, 0.04); }
+
+/* مسطّحة: one surface, the app's 8% layer on black, the foot a step lighter */
+.tp2 [data-look="flat"] .tp2-sub { background: rgba(255, 255, 255, 0.08); }
+.tp2 [data-look="flat"] .tp2-feat { background: rgba(255, 255, 255, 0.06); }
+.tp2 [data-look="flat"] .tp2-foot { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+
+
+/* ── The reference round: ج–ز, on the same flat surface ── */
+.tp2 .tp2-feat__try { font: 700 14px/20px var(--ss-font); color: rgb(var(--c)); }
+.tp2 .tp2-mark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: #fff; }
+.tp2 .tp2-mark__badge { display: grid; place-items: center; min-width: 22px; height: 15px; box-sizing: border-box; padding: 0 2px; border-radius: 3.5px; box-shadow: inset 0 0 0 1.4px currentColor; font: 700 9px/1 var(--ss-font); }
+
+/* ج: the value row, label and its time on the start side, the number on the end */
+.tp2 .tp2-vrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.tp2 .tp2-vrow__text { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; }
+.tp2 .tp2-vrow__label { font: 500 15px/20px var(--ss-font); color: #fff; }
+.tp2 .tp2-vrow__since { font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp2-vrow__num { flex: none; font: 700 28px/36px var(--ss-font); color: #fff; }
+
+/* د: Uber's promo tile, the drawing off the bottom and end corner */
+.tp2 .tp2-promo { flex-direction: row; align-items: stretch; gap: 0; min-height: 132px; padding: 0; cursor: pointer; }
+.tp2 .tp2-promo__text { position: relative; z-index: 1; display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; padding: 16px; padding-inline-end: 0; }
+.tp2 .tp2-promo__plan { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; font: 500 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-promo__head { font: 700 17px/24px var(--ss-font); color: #fff; text-wrap: balance; }
+.tp2 .tp2-promo__head--sm { font-size: 15px; line-height: 20px; }
+.tp2 .tp2-promo__sub { font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-promo__art { position: relative; flex: none; width: 118px; overflow: visible; }
+.tp2 .tp2-promo__art img { position: absolute; inset-inline-end: -26px; bottom: -14px; width: 150px; height: auto; aspect-ratio: 16 / 10; transform: rotate(-8deg); }
+
+/* هـ: YouTube's list, rows on the card with no dividers */
+.tp2 .tp2-list { gap: 0; padding: 0; }
+.tp2 .tp2-list__body { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; }
+.tp2 .tp2-list__rows { display: flex; flex-direction: column; }
+.tp2 .tp2-lrow { display: flex; align-items: center; gap: 12px; height: 48px; cursor: pointer; }
+.tp2 .tp2-lrow__name { flex: 1; min-width: 0; font: 400 15px/20px var(--ss-font); color: #fff; }
+.tp2 .tp2-lrow__val { flex: none; font: 700 15px/20px var(--ss-font); color: #fff; }
+.tp2 .tp2-lrow__try { flex: none; font: 700 14px/20px var(--ss-font); color: rgb(var(--c)); }
+
+/* و: Careem's card, only the figure and the date */
+.tp2 .tp2-one { gap: 0; padding: 18px 16px; cursor: pointer; }
+.tp2 .tp2-one__plan { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/18px var(--ss-font); color: #fff; }
+.tp2 .tp2-one__label { margin-top: 18px; font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-one__num { font: 700 36px/44px var(--ss-font); color: #fff; }
+.tp2 .tp2-one__date { margin-top: 2px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+
+/* ز: Uber's tiles, one fact each, 8px apart */
+.tp2 .tp2-stack { --c: 226, 183, 25; display: flex; flex-direction: column; gap: 8px; }
+.tp2 .tp2-stack[data-plan="basic"] { --c: 0, 188, 109; }
+.tp2 .tp2-vtile { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.tp2 .tp2-vtile__plan { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font: 500 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-stack .tp2-promo { min-height: 112px; }
+
+/* ح: Uber One, the figure as one sentence on an inner tile, glyphs in the plan colour */
+.tp2 .tp2-uone { gap: 12px; padding: 16px 16px 8px; }
+.tp2 .tp2-uone__line { padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); font: 700 17px/24px var(--ss-font); color: #fff; cursor: pointer; }
+.tp2 .tp2-uone__num { color: rgb(var(--c)); }
+.tp2 .tp2-uone__group { display: flex; flex-direction: column; }
+.tp2 .tp2-uone__title { margin: 4px 0 2px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-uone__row .tp2-mark { color: rgb(var(--c)); }

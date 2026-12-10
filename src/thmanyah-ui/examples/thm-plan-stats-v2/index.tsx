@@ -7,6 +7,7 @@ import { Line } from '../thm-trial-benefits'
 import { DurNum, durText } from '../thm-plan-stats/dur'
 import { Shot } from './shot'
 import { HEADLINE, SmallBanner } from './banner'
+import { FigureCard, ListCard, MiniCard, OneCard, Photo, ProCard, PromoCard, TilesCard, ValueCard, type Feat, type Foot, type Hero } from './subcard'
 import '../thm-trial-benefits/benefits.css'
 import '../thm-trial-final/final.css'
 import '../thm-trial-tiles/tiles.css'
@@ -35,6 +36,28 @@ type Plan = 'premium' | 'basic'
 type Period = 'trial' | 'joined'
 type StateId = 'none' | 'watched' | 'some' | 'all'
 type Screen = 'settings' | 'plan' | 'manage'
+// The versions, side by side in one page. v1 is the round we deployed, kept
+// as it was. v2 is after محمد / كريم (7 Dec 2026): one subscription card
+// replaces the banner and the «إدارة الاشتراك» row, and still illustrations
+// replace the moving shots.
+// v2 comes in three directions, all close to talabat pro's account card:
+// أ the card as it is, ب its small card (?v=2c).
+type Version = 'v1' | 'v2' | 'v2c' | 'v2d' | 'v2e' | 'v2f' | 'v2g' | 'v2h' | 'v2i'
+const VERSIONS: [Version, string, string, string | null][] = [
+  ['v2', 'النسخة الثانية أ · بطاقة برو', 'رقم كبير, ثلاث مزايا, وشريط بلون الباقة لما لم يجرّبه.', null],
+  ['v2c', 'النسخة الثانية ب · مختصرة', 'عنوان وسطر وزر, والرسمة على الجانب.', '2c'],
+  ['v2d', 'المراجع ج · سطر القيمة', 'طلبات برو وأوبر: الرقم في سطر, منذ متى, و«جرّبها» مكان الرقم.', '2d'],
+  ['v2e', 'المراجع د · بطاقة عرض', 'أوبر: عنوان وسطر, والرسمة تخرج من الزاوية, بلا زر.', '2e'],
+  ['v2f', 'المراجع هـ · قائمة', 'يوتيوب بريميوم: ما استمتع به صفوفًا, ورقمه في آخر الصف.', '2f'],
+  ['v2g', 'المراجع و · رقم واحد', 'كريم بلس: الرقم وموعد التجديد فقط.', '2g'],
+  ['v2h', 'المراجع ز · مربعات', 'شاشة حساب أوبر: الرقم في مربع, وما بقي في مربع.', '2h'],
+  ['v2i', 'المراجع ح · أوبر ون', 'الرقم جملة واحدة بلون الباقة, وتحتها المزايا صفوفًا.', '2i'],
+  ['v1', 'النسخة الأولى · البانر', 'بانر الإعلانات فوق «إدارة الاشتراك», ولقطات متحركة.', '1'],
+]
+const startVersion = (): Version => {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('v') : null
+  return VERSIONS.find(([, , , p]) => p !== null && p === q)?.[0] ?? 'v2'
+}
 type State = { id: StateId; name: string; line: string; matches: number; minutes: number; used: Record<string, number> }
 const STATES: State[] = [
   { id: 'none', name: 'لم يشاهد بعد', line: 'الإعدادات تعرّفه بمزايا باقته, والاشتراك يعرضها.', matches: 0, minutes: 0, used: {} },
@@ -94,12 +117,30 @@ export default function ThmPlanStatsV2() {
   const [id, setId] = useState<StateId>('some')
   const [plan, setPlan] = useState<Plan>('premium')
   const [period, setPeriod] = useState<Period>('trial')
+  const [v, setV] = useState<Version>(startVersion)
+  const pickVersion = (to: Version) => {
+    setV(to)
+    const u = new URL(location.href)
+    const param = VERSIONS.find(([k]) => k === to)![3]
+    if (param) u.searchParams.set('v', param)
+    else u.searchParams.delete('v')
+    history.replaceState(null, '', u)
+  }
   const s = STATES.find((x) => x.id === id)!
   return (
-    <Stage width={940} height={1010} compact={{ below: 940, width: 420, height: 1080 }} interactive specimen className="ttb ttf ttl tfg tfl tps tp2">
+    <Stage width={940} height={1010} compact={{ below: 940, width: 420, height: 1140 }} interactive specimen className="ttb ttf ttl tfg tfl tps tp2">
       {(_s, _rect, stage) => (
         <div className="ttb-stage" data-layout={stage}>
           <div className="tfl-side">
+            <label className="tp2-version">
+              <span className="tp2-version__box">
+                <select value={v} onChange={(e) => pickVersion(e.target.value as Version)} aria-label="النسخة">
+                  {VERSIONS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+                </select>
+                <Icon name="chevron-down" size={18} className="tp2-version__chev" />
+              </span>
+              <span className="tp2-version__line">{VERSIONS.find(([k]) => k === v)![2]}</span>
+            </label>
             <div className="ttb-pick" role="radiogroup" aria-label="الحالة">
               {STATES.map((w, i) => (
                 <div key={w.id} className="ttb-opt" data-on={id === w.id || undefined} {...tap(() => setId(w.id))} role="radio" aria-checked={id === w.id}>
@@ -115,7 +156,7 @@ export default function ThmPlanStatsV2() {
             <Pick label="الباقة" value={plan} set={setPlan} options={[['premium', 'المميزة'], ['basic', 'الأساسية']]} />
           </div>
           <Phone width={420} dark className="ttb-phone">
-            <App key={id + plan + period} s={s} plan={plan} period={period} />
+            <App key={v + id + plan + period} v={v} s={s} plan={plan} period={period} />
           </Phone>
         </div>
       )}
@@ -123,7 +164,7 @@ export default function ThmPlanStatsV2() {
   )
 }
 
-function App({ s, plan, period }: { s: State; plan: Plan; period: Period }) {
+function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: Period }) {
   const steps = useSteps()
   const [screen, setScreen] = useState<Screen>('settings')
   const [dir, setDir] = useState<'in' | 'back'>('in')
@@ -170,10 +211,67 @@ function App({ s, plan, period }: { s: State; plan: Plan; period: Period }) {
         onCta: () => go('plan'),
       }
 
+  const isV2 = v !== 'v1'
+  // v2: his figure for each feature he used, ad-free time first
+  const valueOf = (fid: string): ReactNode | undefined => {
+    if (fid === 'ads') return s.minutes > 0 ? durText(s.minutes) : undefined
+    const n = s.used[fid]
+    if (n === undefined) return undefined
+    return TIMED.includes(fid) ? durText(n) : <><bdi>{n.toLocaleString('en-US')}</bdi> {unit(n, 'time')}</>
+  }
+  const used: Feat[] = mine.filter((f) => valueOf(f.id) !== undefined).map((f) => ({ id: f.id, name: f.name, value: valueOf(f.id) }))
+    .sort((x, y) => (x.id === 'ads' ? -1 : y.id === 'ads' ? 1 : 0))
+  const untried: Feat[] = rest.map((f) => ({ id: f.id, name: f.name }))
+  // The figure the plan got him. Ad-free time is the one every match gives,
+  // so it leads; before his first match, the count of what's waiting
+  const hero: Hero = s.matches === 0
+    ? { figure: features(mine.length), line: 'في باقتك', art: untried[0]?.id ?? 'ads' }
+    : { figure: durText(s.minutes), line: 'بدون إعلانات', art: 'ads' }
+  const foot: Foot = s.matches === 0
+    ? { line: 'جاهزة لأول مباراة تشاهدها', link: 'اكتشفها', onLink: () => go('plan') }
+    : untried.length > 0
+      ? { line: <>باقي {features(untried.length)} ما جرّبتها</>, link: 'اكتشفها', onLink: () => go('plan') }
+      : { line: 'جرّبت كل مزايا باقتك', link: 'شوف أرقامك', onLink: () => go('plan') }
+  const since = s.matches === 0 ? undefined : trial ? 'منذ بدأت تجربتك' : 'منذ اشتراكك'
+  // The ad-free time is the figure; the tiles are the rest
+  const tilesUsed = used.filter((f) => f.id !== 'ads')
+  const head = {
+    basic,
+    planName: basic ? 'الباقة الأساسية' : 'الباقة المميزة',
+    status: trial ? <>تجربة حتى <bdi>6</bdi> ديسمبر</> : <>حتى <bdi>12</bdi> أكتوبر <bdi>2027</bdi></>,
+    onOpen: () => go('plan'),
+  }
+
   return (
     <div className="ttb-app">
       <div className="tfg-screen" data-dir={dir} key={screen}>
-        {screen === 'settings' && (
+        {screen === 'settings' && isV2 && (
+          <div className="ttb-scroll">
+            <div className="tp2-settings tp2-settings--v2" data-look="flat">
+              {/* No seal on the avatar: the card's colour says which plan */}
+              <UserInfo name="عبدالرحمن" phone="0532328624" initial="ع" onOpen={() => say('فتحنا ملفك')} />
+              {v === 'v2' && <ProCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} />}
+              {v === 'v2c' && <MiniCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} />}
+              {v === 'v2d' && <ValueCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
+              {v === 'v2e' && <PromoCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
+              {v === 'v2f' && <ListCard {...head} hero={hero} used={tilesUsed} all={used} untried={untried} foot={foot} onPick={pick} />}
+              {v === 'v2g' && <FigureCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
+              {v === 'v2i' && <OneCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
+              {v === 'v2h' && <TilesCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
+              <div className="ttb-list">
+                <NavItem icon="translate" title="اللغة" value="العربية" aria-hidden />
+                <NavItem icon="bell" title="الإشعارات" aria-hidden />
+                <NavItem icon="devices" title="الأجهزة المرتبطة" aria-hidden />
+                <NavItem icon="mic" title="تفضيلات الصوت" value="المعلّقين" aria-hidden />
+                <NavItem icon="help" title="مركز المساعدة" aria-hidden />
+                <NavItem icon="lock" title="سياسة الخصوصية" aria-hidden />
+                <NavItem icon="power-logout" title="تسجيل الخروج" aria-hidden />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {screen === 'settings' && v === 'v1' && (
           <div className="ttb-scroll">
             <div className="tp2-settings">
               <UserInfo name="عبدالرحمن" phone="0532328624" initial="ع" subscribed onOpen={() => say('فتحنا ملفك')} />
@@ -250,7 +348,7 @@ function App({ s, plan, period }: { s: State; plan: Plan; period: Period }) {
                   <div className="tps-cards">
                     {rest.map((f) => (
                       <div key={f.id} className="tps-card" {...tap(() => pick(f.id))}>
-                        <span className="tps-card__art tp2-card__art"><Shot id={f.id} /></span>
+                        <span className="tps-card__art tp2-card__art" data-still={isV2 || undefined}>{isV2 ? <Photo id={f.id} /> : <Shot id={f.id} />}</span>
                         <span className="tps-card__name">{f.name}</span>
                       </div>
                     ))}
@@ -287,12 +385,16 @@ function App({ s, plan, period }: { s: State; plan: Plan; period: Period }) {
         <SheetTop title={<span>{pickedDemo?.name}</span>} onGrabber={() => setDemo(null)} onClose={() => setDemo(null)} flatClose />
         {pickedDemo && (
           <div className="ttl-demo tfl-sheet tp2-sheet" key={pickedDemo.id}>
-            <span className="tp2-sheet-shot"><Shot id={pickedDemo.id} size="sheet" /></span>
+            {/* The feature's moving mockup, its title and its text. v2 plays it
+                without the finger (the meeting dropped the fake touch) */}
+            <span className="tp2-sheet-shot" data-nofinger={isV2 || undefined}><Shot id={pickedDemo.id} size="sheet" /></span>
             <span className="ttl-demo__head">{MORE[pickedDemo.id]?.head ?? COPY[pickedDemo.id]?.head}</span>
             <span className="ttl-demo__body">{MORE[pickedDemo.id]?.body ?? COPY[pickedDemo.id]?.body}</span>
-            <ul className="tp2-points">
-              {MORE[pickedDemo.id]?.points.map((pt, i) => <li key={i}><Icon name="check" size={16} />{pt}</li>)}
-            </ul>
+            {!isV2 && (
+              <ul className="tp2-points">
+                {MORE[pickedDemo.id]?.points.map((pt, i) => <li key={i}><Icon name="check" size={16} />{pt}</li>)}
+              </ul>
+            )}
           </div>
         )}
       </Sheet>
