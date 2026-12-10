@@ -1,4 +1,4 @@
-# PATTERNS: the subscription card on الإعدادات (synthesis, 10 Dec 2026; section 2 revised after review 2)
+# PATTERNS: the subscription card on الإعدادات (synthesis, 10 Dec 2026; section 2 revised after review 3)
 
 Synthesis of five research files (Mobbin screens, web evidence, Thmanyah's Amplitude, Figma, repo brief) into ranked patterns and four card directions to build.
 
@@ -99,24 +99,37 @@ Ranked by strength of evidence times fit with our data and rules.
 
 **Left out on purpose:** club-coloured card (needs team identity, which is banned); Wrapped-style recap and "you saved" figures (no retention evidence, [Fortune](https://fortune.com/2019/12/11/spotify-wrapped-playlist-app-download/)); loss-framed copy ([FTC dark-patterns report](https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf)); milestone badges ([YouTube](https://mobbin.com/screens/aeba2c60-7203-43db-8841-3e31b5c73ee1?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), too near the rejected 3D badges); completion rings ([Uber "3/7"](https://mobbin.com/screens/b5becf3a-7859-4932-a272-b5523dab5ddb?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), already rejected).
 
-## 2. The four directions (final, after review 2)
+## 2. The four directions (final, after review 3)
+
+Build detail for this round is in `spec-4.md` (scratchpad); the text below is the same.
 
 | # | Menu name | `CardLook` | Mechanism | The object in the card | Shows a usage number? |
 |---|---|---|---|---|---|
-| 1 | «1 · شاشاتك» | `screens` | a picture of the screens he owns (pattern 4) | one drawing: a TV with the quality word in it, his phone in front | never |
+| 1 | «1 · على التلفاز» | `tv` | a task finished on the card: he types his TV's sign-in code | a code field, beside the TV drawing | never |
 | 2 | «2 · جرّبها» | `try` | one feature, one action (pattern 3) | one feature drawing and a verb pill | never |
 | 3 | «3 · مزاياك» | `shelf` | a shelf he swipes (patterns 7 + 6) | one benefit a page: one page of proof, then invitations | one 13px line, only from 5 hours or 3 uses |
-| 4 | «4 · جودتك» | `quality` | a choice made once on the card, delivered in every match | a two-segment choice: «تلقائية» or his plan's best quality | never |
+| 4 | «4 · شاركها» | `share` | an invitation: he sends his plan's second screen to someone at home | a verb pill that opens the phone's share sheet | never |
 
-**Review 2 verdicts and what was done:**
-- **2 «جرّبها» passed.** Three polish items applied (verb pills, the drawing on the chevron's edge).
-- **3 «مزاياك» failed, fixable.** The cut drawing read as a clipping bug, «6 مرات» had no meaning, a one-match member was told «أكثر من ساعتين», and the heavy shelf was a ledger. Fixed: verbs, higher floors, one proof page, a deliberate half-drawing peek, a redrawn «بدون إعلانات».
-- **1 «شاشاتك» failed.** Two grey boxes read as the rejected two tiles and as a wireframe; the phone was drawn empty to a member holding it. Redrawn as one flat drawing of a TV and a phone.
-- **4 «اسمع الآن» was dropped.** A podcast episode shows nothing the plan gave and leads to no plan feature; under the plan's name it read as an advert; its title was a placeholder and «بدون إعلانات» is unconfirmed for podcasts. Pattern 11 stays a home-screen job. Replaced by «جودتك».
+**Review 3 verdicts and what was done:**
+- **2 «جرّبها» passed again.** Two polish items: each drawing trimmed to its ink so it shares the chevron's edge, and the microphone and events drawings flattened like `4k.svg`.
+- **3 «مزاياك» failed narrowly.** The half-drawing peek still read as a clipping bug (a cut «5», «K», «DR») and 40% opacity turned gold to olive. Fixed: the next drawing shows whole, dimmer, trimmed to the title's edge; a single page puts its drawing on the end side. The proof page stays: it is the only place a card shows what the plan gave him.
+- **1 «شاشاتك» was dropped.** For the 64% who do not watch on a TV it was an outline TV that read as a disabled object; the filled state had no job; «جهازان معًا» beside «أضف جهازًا» contradicted its own picture; and its pill only raised a toast. The reviewer called it direction 2 with a fixed subject. Its insight (the TV is where the plan's quality shows) moves to the new direction 1, which gives the TV journey a real ending.
+- **4 «جودتك» was dropped, cannot be saved.** A two-segment switch at the top of a settings list is a settings control; it showed nothing the plan gave him; the brightest thing on the screen was the non-plan answer; an account-level default quality is unconfirmed; forcing 4K on a weak line produces the buffering that is already 14.3% of cancel reasons.
 
-**Dropped in round 1 (still dropped):** «ذكّرني» (a label and a switch is the rejected light settings row; it belongs in «الإشعارات» or a push) and «الإيصال» (the head alone for eleven months, then the «ما استمتعت به» tiles retyped as a table).
+**Dropped in earlier rounds (still dropped):** «ذكّرني» and «الإيصال» (round 1), «اسمع الآن» (round 2).
 
-**A limit worth knowing.** A member who has watched nothing can honestly be shown only what he owns (1), an invitation (2, and 3's first page), or a choice to make (4). For that member 2 and 3 open on the same page; they part from his first feature above the floor.
+**What the lead proposed for the two empty places, and what was decided:**
+
+- **(a) «على التلفاز» as a code shown on the card. Kept, turned around.** The proposal showed a device code on the phone («4K7-2QX») with copy and refresh. Three problems: (1) it reverses the real flow. In this repo the TV shows the code (`references/screens.md`: "Sign in on TV: `TvQr` with a code"), as Netflix and YouTube do; the phone is where the code is typed. (2) A sign-in code that is always visible on the settings screen must expire, which brings a refresh control and a countdown (a countdown is not allowed, and the motion would have no cause of his). (3) A large Latin code under the plan's name has the silhouette of the rejected big figure. **Decision:** the card holds the other half of the TV's sign-in screen, a field where he types the TV's code. The object is new (a field, not a drawing with a pill), nothing is displayed that could leak, and nothing moves until he types.
+- **(b) «شاركها». Specified, with low confidence.** Honest reading of the evidence:
+  - The 0.8% device-limit popup does not show an unused benefit. It counts attempts beyond the limit, and it is 0.8% on both plans (781 of 98,554 on المميزة, 525 of 67,073 on الأساسية). There is **no event** for two devices in use (amplitude.md), so how many members use the second screen is unknown.
+  - web.md has **nothing** on household or shared accounts and retention. It lists the Netflix device-count correlation as not verified and calls the multi-device link vendor-level (C). The one practice found is Duolingo's seats (Mobbin, C). The evidence is weak to absent.
+  - The app signs in by phone number and a one-time code. A second person cannot join without his code, so an invitation needs a new capability (a one-time sign-in link he approves). That is unconfirmed, and it failed «جودتك» on the same ground.
+  - الأساسية has one screen, and it is the larger share of new paid starts (57,646 of 77,646). On الأساسية this direction has nothing true to offer and falls back to direction 2.
+  - Its face is a name, a verb pill and the `devices` drawing: direction 2 with a fixed subject, which the reviewer has failed twice. The two drawings that would make it distinct (two seats, two screens) are the rejected season ticket and device slots.
+  - Nothing better was found for this place. Every other candidate either collapses into direction 2 (a tour, "new in your plan", most-used first, 4K first) or is on the rejected list (reminder, round card, quality, figures). **Build it last, and only after the product question in section 3 is answered yes. If the answer is no, show three directions.**
+
+**A limit worth knowing.** A member who has watched nothing can honestly be shown only what he owns, an invitation (2, and 3's first page), or a task he can do now (1). For that member 2 and 3 open on the same page; they part from his first feature above the floor.
 
 None of the four is proven. They are candidates for a test.
 
@@ -132,273 +145,248 @@ None of the four is proven. They are candidates for a test.
 </div>
 ```
 
-- Head and PlanFoot are unchanged from round 2 (review 2 found them sound). No kicker, no heading.
-- Tap on the card opens الاشتراك (`onOpen`). Inner controls use `inner()` (stop propagation).
+- Head and PlanFoot are unchanged (reviews 2 and 3 found them sound). No kicker, no heading.
+- Tap on the card opens الاشتراك (`onOpen`). Inner controls stop propagation (`inner()`).
 - CSS prefix `tp6-`, scoped under `.tp2`.
-- `CardLook = 'screens' | 'try' | 'shelf' | 'quality'`. In `index.tsx`: `{ v4: 'screens', v4b: 'try', v4c: 'shelf', v4d: 'quality' }`.
-- Menu (`VERSIONS`): «1 · شاشاتك», «2 · جرّبها», «3 · مزاياك», «4 · جودتك».
+- `CardLook = 'tv' | 'try' | 'shelf' | 'share'`. In `index.tsx`: `{ v4: 'tv', v4b: 'try', v4c: 'shelf', v4d: 'share' }`, default `'tv'`.
 - Colour: white and white-alpha, plus the plan colour (gold `#E2B719`, green `#00BC6D`) in the seal and in drawings. No red, no gradient, no glow, no shadow. Digits through `n()` or `<bdi>`. No letter-spacing.
-- Name line in every body: `.tp6-name` (`700 15px/20px`, white). Pill: `tfg-try` (32px high, frosted) with `::after { inset: -8px -12px }`, so the target is 48px high.
+- **One visual language, direction 2's:** name line `.tp6-name` (`700 15px/20px`, white) at the start side, one control under it (12px below), one flat plan-coloured drawing 100px wide at the end side, trimmed so its ink sits on the chevron's edge. Pill: `tfg-try` (32px high, frosted white 12%) with `::after { inset: -8px -12px }`, target 48px.
 - **Body by status, the same in all four:**
-  - active, trial (also at a charge), partner: body shown. **An active member always gets a body.**
+  - active, trial (also at a charge), partner: body shown. **An active member always gets a body**, in every state, plan and device.
   - cancelled, hold, grace, paused: body hidden (`quiet(i)`); head plus PlanFoot, whose button is the only job.
-- No team or match name anywhere. No round fact (no date, count or countdown). No zero. No figure below the floor.
+- No team or match name anywhere. No round fact. No zero. No figure below the floor.
 
----
-
-### Direction 1 · «1 · شاشاتك» (`screens`): redrawn
-
-**Mechanism:** the screens he owns (pattern 4), as **one drawing**: a TV on its stand with his phone standing in front of it. A screen he has watched on is filled with the plan colour; the TV he has not watched on is an outline. Beside the drawing: one name line and at most one pill.
-
-**How it differs from direction 2:** direction 2 picks one untried feature from seven and changes subject as he tries them. This one never changes subject: it is always his TV and his phone, and it only ever leads to two things, the TV (in 4K on المميزة) and the second device. It never shows commentary, rewind, events or multi-view.
-
-**Delete from round 2:** `tp6-screens`, `tp6-dev`, `tp6-screen`, `tp6-cap`, the `+` slot, the badges row, the 12px captions and their CSS.
-
-**Layout, top to bottom:**
-1. Head.
-2. `tp6-own`: one row, `display: flex; justify-content: space-between; align-items: center; gap: 16px` (same skeleton as `tp6-try`).
-   - Start side, `tp6-own__text`: column, `gap: 12px; align-items: flex-start; min-width: 0`. Name line, then the pill (when there is one).
-   - End side: the drawing `tp6-own__art`, `flex: none; width: 132px; margin-inline-end: -6px` (its edge sits under the chevron's edge).
-3. PlanFoot.
-
-**The drawing (inline SVG in `v4.tsx`, component `ScreensArt({ basic, tvOn })`; not an `<img>`, because its fills change):**
+**Drawing edges (used by all four).** Each drawing sits in a 120-unit-wide viewBox with empty margin on both sides. Do not change the viewBoxes (the same files are drawn on الاشتراك and in `thm-feature-list`, and would grow there). Trim in CSS from the measured ink box. Add to `v4.tsx`:
 
 ```
-<svg class="tp6-own__art" viewBox="-6 -4 148 100" fill="none" aria-hidden="true">
-  <g transform="rotate(-6 68 46)" stroke-linejoin="round" stroke-linecap="round">
-    <!-- TV: neck, foot, body. All three share one state. -->
-    <g class="tp6-own__tv" data-on={tvOn}>
-      <rect x="52.5" y="72" width="7" height="7"/>
-      <rect x="41"   y="78" width="30" height="6" rx="3"/>
-      <rect x="2"    y="10" width="108" height="63" rx="8"/>
-    </g>
-    <!-- quality word, centred in the TV's screen -->
-    <text class="tp6-own__q" x="50" y="42" text-anchor="middle" dominant-baseline="central" direction="ltr">4K | FHD</text>
-    <!-- phone, in front of the TV's lower corner; always filled -->
-    <rect class="tp6-own__gap"   x="100" y="30" width="30" height="56" rx="6"/>
-    <rect class="tp6-own__phone" x="100" y="30" width="30" height="56" rx="6"/>
-    <path class="tp6-own__ear" d="M111 36.5 H119"/>
-  </g>
-</svg>
-```
-
-House style, taken from `illos-gold/4k.svg` and `illos-gold/voice.svg`: the −6° tilt, one flat plan-colour face, a black 0.6 hairline, white detail strokes, round joins. No extrusion, no second tone, no plate behind it.
-
-| Part | Filled (watched on it) | Outline (not yet) |
-|---|---|---|
-| `.tp6-own__tv rect` | `fill: var(--tp6-plan); stroke: #000; stroke-width: 0.6` | `fill: none; stroke: rgba(255,255,255,.24); stroke-width: 1.5` |
-| `.tp6-own__q` (`font: 700 15px var(--ss-font)`, no letter-spacing) | `fill: #fff` | `fill: rgba(255,255,255,.5)` |
-| `.tp6-own__gap` | `fill: #1a1a1a; stroke: #1a1a1a; stroke-width: 4` (the card colour: it cuts the phone clear of the TV, flat) | same |
-| `.tp6-own__phone` | `fill: var(--tp6-plan); stroke: #000; stroke-width: 0.6` | never outlined |
-| `.tp6-own__ear` | `stroke: #fff; stroke-width: 2.4` | none |
-
-- `--tp6-plan`: `#E2B719` on `.tp4-entry[data-plan="premium"]`, `#00BC6D` on `[data-plan="basic"]` (use the values `planAttr` produces).
-- Quality word: «4K» on المميزة, «FHD» on الأساسية. It is in the TV in both states: bright when he has watched there, 50% white when not, so the empty TV still says what is waiting on it.
-- The SVG does not mirror in RTL (it holds Latin text).
-- **The phone is always filled.** This card is on the phone app; he is holding it. (Review 2, point 3.)
-- If the white «FHD» on green or «4K» on gold is not readable at 1x in the screenshot, switch `.tp6-own__q` on a filled TV to `#000`. Check it; do not guess.
-
-**Copy and states:**
-
-`two = !i.basic && (i.used.devices ?? 0) > 0` · `tvOn = (i.device === 'tv' && i.matches > 0) || two`
-
-| Case | TV in the drawing | Name line | Pill | Tap on pill |
-|---|---|---|---|---|
-| `!tvOn` (either plan) | outline, word at 50% | «التلفاز» | «شاهد على التلفاز» | `onAct('tv')` |
-| `tvOn`, المميزة, `!two` | filled | «جهازان معًا» | «أضف جهازًا» | `onAct('feature:devices')` |
-| `tvOn && two`, or `tvOn` on الأساسية | filled | «التلفاز والجوال» + `Icon name="check-circle-fill" size={16}` | none | none |
-
-- `aria-label` on `tp6-own` (`role="group"`): «شاشاتك: الجوال، التلفاز» and, when `!tvOn`, « · لم تشاهد على التلفاز بعد».
-- When there is no pill the text column holds the name line alone, centred on the drawing by `align-items: center` on the row.
-
-**Per member state (State dial × Device dial):**
-
-| State | جوال فقط | تلفاز |
-|---|---|---|
-| none | «التلفاز» + pill (both plans) | «التلفاز» + pill (no match yet, so the TV is not on) |
-| watched, some | «التلفاز» + pill | المميزة: «جهازان معًا» + «أضف جهازًا» · الأساسية: «التلفاز والجوال» ✓ |
-| all | المميزة (`devices` used): «التلفاز والجوال» ✓ · الأساسية: «التلفاز» + pill | المميزة: «التلفاز والجوال» ✓ · الأساسية: «التلفاز والجوال» ✓ |
-
-**Per plan:** the same drawing; the colour and the word differ (gold «4K», green «FHD»). الأساسية never gets «جهازان معًا» (one stream).
-**Per status:** active, trial, partner: shown. Cancelled, grace, hold, paused: hidden.
-**Taps:** card → الاشتراك. Pill → as in the table (existing `Act` values; `tv` shows the toast, `feature:devices` opens the feature sheet). The drawing is not a control.
-**Motion (real cause):** when `tvOn` turns true (he watched on the TV; in the prototype the Device or State dial), the TV's fill and the word's fill cross-fade over 240ms with `--tfg-ease-out` (`transition: fill, stroke`). Nothing moves on first paint; keep the `key={`${i.basic}`}` so a plan change does not animate. Reduced motion: `transition: none`.
-**Evidence:** 4K logged by 10.0% of المميزة viewers, a floor (e-crje9zga); about 36% watch on a TV (e-pwkq4ujq); stream quality is 14.3% of cancel reasons (e-nc36vxgj); Duolingo seats and Revolut limits (pattern 4, C).
-**Risks:** TV viewing does not separate renewers from cancelers (38.3% vs 37.9%). The heavy card is a finished picture with no action. «أضف جهازًا» sits four rows above «الأجهزة المرتبطة»; if the team reads it as that row, change the pill to «شاهد على جهازين».
-
----
-
-### Direction 2 · «2 · جرّبها» (`try`): passed, three polish items
-
-Everything from round 2 stays as built in `v4.tsx` (`Try`, `tryPick`, `orderOf`: one row with the name and pill at the start side and a 100px drawing at the end; untried features in order of real adoption; a used feature leads when nothing is left or the price shows; `tfg-swap` 200ms when he tries the one shown). Only these change:
-
-1. **Pill for 4K or HDR while on a phone:** «على التلفاز» → **«شاهدها على التلفاز»** (`onAct('tv')`).
-2. **Drawing on the chevron's edge:** add `margin-inline-end: -6px` to `.tp2 .tp6-try__art`.
-3. **A used feature's pill is its own verb**, in place of «افتحها»:
-
-```
-const USED_VERB: Record<string, string> = {
-  events: 'شاهد الأحداث', rewind: 'ارجع في البث', voice: 'غيّر التعليق', multi: 'افتح مباراتين', devices: 'أضف جهازًا',
+/** Empty margin of each drawing inside its 120-wide viewBox, [left, right] in viewBox units, measured from the ink (stroke included), after the round-4 flattening */
+const ART_GAP: Record<string, [number, number]> = {
+  voice: [20.3, 22.4], '4k': [21.3, 22.3], fhd: [21.3, 22.3], events: [23.6, 23.9], rewind: [29.4, 29.4],
+  multi: [10.6, 12.2], devices: [12.5, 12.5], hdr: [19.4, 25.9], ads: [26.1, 16.0],
 }
+const gapVars = (id: string) => ({ '--gl': ART_GAP[id][0], '--gr': ART_GAP[id][1] }) as CSSProperties
 ```
-   `pill = f.used ? USED_VERB[f.id] : onTv(i, f.id) ? 'شاهدها على التلفاز' : 'جرّبها'`. The `aria-label` becomes `${pill} · ${V4_TEXT[f.id]}`. Taps are unchanged (`feature:<id>`).
 
-**Per member state** (not at a charge): none, watched, some → «اختيار التعليق» + «جرّبها». all on a TV (both plans) and all on الأساسية → «أحداث المباراة» ✓ + «شاهد الأحداث». all, المميزة, phone → «دقة 4K» + «شاهدها على التلفاز».
-**At a charge (active):** a used feature leads with its verb pill, above the price. **Per status:** as the shell.
-**Known limits (say them when presenting):** none, watched and some look the same; «اختيار التعليق» sits above «تفضيلات الصوت · المعلّقين»; green drawings on الأساسية await the team's ruling.
+The gold and green files share these numbers (measured in both sets). The screen is right to left and the drawings do not mirror, so "left" is the end side.
 
 ---
 
-### Direction 3 · «3 · مزاياك» (`shelf`): fixed
+### Direction 1 · «1 · على التلفاز» (`tv`): new, replaces «شاشاتك»
 
-**Mechanism:** a shelf he swipes, one benefit a page (patterns 7 and 6). At most **one** page of proof, in the benefit's own unit and with a verb, then the benefits he has not tried.
-
-**Reviewer's fixes, decided:**
-
-| Fix | Decision |
-|---|---|
-| Amounts get a verb | Accept, copy below. |
-| Floors: 300 minutes, 3 uses | Accept. Below the floor a benefit is an invitation, never a number. |
-| One proof page only | Accept: `used.slice(0, 1)`. |
-| Deliberate peek: half a drawing at 40% | Accept. |
-| First drawing on the title's edge | Accept: `margin-inline-start: -6px`. |
-| Used page: chevron, or no action | **No action.** A second chevron under the head's chevron is clutter. A tap on the proof page is a tap on the card and opens الاشتراك, where his figures live. |
-| Redraw `ads` | Accept, spec below. |
-| (from direction 2) pill on a phone | «شاهدها على التلفاز», the same words as direction 2. |
-
-**Copy, verbatim (proof line, `tfg-body` 13px/18px, white 75%):**
-
-| Page | Name | Proof line |
-|---|---|---|
-| `ads` | «بدون إعلانات» | «شاهدت أكثر من `<h>` ساعات» |
-| `4k` | «دقة 4K» | «شاهدت بها أكثر من `<h>` ساعة» |
-| `events` | «أحداث المباراة» | «فتحتها `<k>` مرات» |
-| `rewind` | «الرجوع في البث» | «رجعت `<k>` مرات» |
-| `voice` | «اختيار التعليق» | «غيّرته `<k>` مرات» |
-| `multi` | «مباراتان في شاشة» | «فتحتها `<k>` مرات» |
-| `devices` | «جهازان معًا» | «شاهدت على جهازين» (no count) |
-
-- Hours: `Math.floor(min / 60)`, always 5 or more because of the floor, so the forms are «أكثر من 5 ساعات» … «أكثر من 10 ساعات», «أكثر من 11 ساعة» and up (`about()` already does this). Digits in `<bdi>`.
-- Counts: always 3 or more, so `n(k)` + `unit(k, 'time')` («3 مرات» … «10 مرات», «11 مرة»). The dual never appears.
-- Untried page: pill «جرّبها»; 4K or HDR on a phone: «شاهدها على التلفاز».
-
-**Data (`pagesOf`):**
-```
-q        = qualityMin(i)
-passive  = i.basic || q < 300 ? { id: 'ads', v: i.minutes, k: 'ads' } : { id: '4k', v: q, k: 'quality' }
-used     = [ ...(passive.v >= 300 ? [passive] : []),
-             ...ACTIVE(i.basic).map(id => ({ id, v: i.used[id] ?? 0, k: id })).filter(c => c.v >= 3) ]
-           .sort(by v / TYPICAL[k], highest first).slice(0, 1)
-below    = id => (id === '4k' || id === 'hdr') ? figureOf(i, id) < 300 : figureOf(i, id) < 3
-untried  = orderOf(i).filter(id => mine.includes(id) && below(id) && id is not the used page)
-pages    = [...used, ...untried]
-```
-A benefit that cleared the floor but is not the one proof page is left off the shelf (it is neither proof nor untried).
-
-**Layout:**
-1. Head.
-2. `tp6-shelf` as in round 2 (`gap: 12px; margin: -4px -16px; padding: 4px 16px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px`), with:
-   - `.tp6-page { width: calc(100% - 44px) }`: with the 12px gap, 40px of the next page shows, which is exactly half of its 80px drawing. `[data-single] .tp6-page { width: 100% }`.
-   - `.tp6-page__art { width: 80px; margin-inline-start: -6px }`.
-   - A page that is not the snapped one: `.tp6-page:not([data-in]) .tp6-page__art { opacity: .4 }` (plain opacity). `data-in` is set by one `IntersectionObserver` on the shelf (`root: shelf, threshold: 0.9`); the first page has it on first paint.
-   - Text column: name (`.tp6-name`; the proof page adds `check-circle-fill` 16 after it), then the proof line or the pill. `gap: 6px`.
-3. PlanFoot.
-
-**Taps:**
-- Card → الاشتراك. Remove the shelf's `onClick` stop: a tap on the proof page or between pages bubbles to the card.
-- Proof page: `role="img"`, `aria-label` «`<name>` · `<proof line>`». No handler.
-- Untried page: `inner(() => onAct(featAct(i, id)))`, the whole page is the target (min-height 60px); the pill has `pointer-events: none`.
-
-**Per member state:**
-
-| State | المميزة, تلفاز | المميزة, جوال | الأساسية |
-|---|---|---|---|
-| none | «اختيار التعليق» + «جرّبها»; then rewind, events, 4K, devices, multi, HDR | the same, 4K and HDR last with «شاهدها على التلفاز» | «اختيار التعليق» + «جرّبها»; then rewind, events, multi |
-| watched (130 min, no feature) | the same as none: 130 minutes is under the floor, no number | the same | the same |
-| some (events 6, rewind 4) | «أحداث المباراة» ✓ «فتحتها 6 مرات»; then «اختيار التعليق» + «جرّبها», devices, multi, HDR | the same, then 4K and HDR last | «أحداث المباراة» ✓ «فتحتها 6 مرات»; then voice, multi |
-| all | one page, full width: «أحداث المباراة» ✓ «فتحتها 14 مرة». No swipe, nothing asked. | the same, then «دقة 4K» and «ألوان HDR» + «شاهدها على التلفاز» | one page: «أحداث المباراة» ✓ «فتحتها 14 مرة» |
-
-**Per status:** as the shell. At a charge the proof page is already first, so it sits above the price.
-**Motion:** the shelf moves with his finger and snaps; the peeking drawing goes from 40% to 100% as its page snaps in (`transition: opacity 160ms`). Reduced motion: `scroll-behavior: auto; transition: none`.
-
-**Asset: redraw `ads`** (`illos-gold/ads.svg` and `thm-feature-list/illos/ads.svg`; same viewBox `0 22.5 120 75`, same −6° group):
-- Flat, like the round-2 `4k.svg`: delete the six offset copies and the pale under-layer of both shapes. One megaphone face (`#s0` paths as they are) with `fill="#E2B719"` (`#00BC6D` in the green set), `stroke="black" stroke-width="0.6"`.
-- Delete the diagonal bar (`#s1`).
-- Add a small × where the sound would leave the horn, clear of the megaphone: `<path d="M90 52 L100 62 M100 52 L90 62" stroke="white" stroke-width="3.2" fill="none"/>` (the same white 3.2 stroke as the microphone's waves). Nudge the megaphone 6 units toward the start (`translate(-6 0)`) so the pair stays centred.
-
-**Evidence:** Plum (a row that is proof when used and an invitation when not), Spotify's check, YouTube's own-unit ledger, LinkedIn's one-card carousel (C). Gated by pattern 1 (A): no number under 5 hours or 3 uses.
-**Risks:** still the nearest direction to the rejected figures; it now shows one, 13px, with a verb. For members with nothing above the floor it is direction 2 with a swipe. The swipe may not be found.
-
----
-
-### Direction 4 · «4 · جودتك» (`quality`): new, replaces «اسمع الآن»
-
-**Mechanism:** a choice he makes once, on the card, that the plan then delivers in every match. The card holds the one setting his plan pays for and most members never touch: the quality his matches start in. Two segments: «تلقائية» and his plan's best. The selected segment is his answer; it stays selected on every later visit, so the card shows what his plan gives him and that he chose it.
+**Mechanism:** a task he finishes on the card. The card names what his plan does on a TV and holds the phone's half of the TV's sign-in screen: a field for the code the TV shows. Six digits and his TV is signed in; no toast telling him where to go.
 
 **Why this one:**
-- 79.1% of المميزة playback and 79.7% of الأساسية playback is on `auto` (e-crje9zga). Only 10.0% of المميزة viewers have a playback logged as 4K. The thing المميزة charges for is left to chance.
-- Stream quality is the second reason for cancelling, 14.3% (e-nc36vxgj), after price (42.1%).
-- It shows no usage figure, so it cannot audit a light member (pattern 1, A). It is a prompt to act, not a record (fact 3, A by inference).
-- A choice he made himself is valued more, when the task is completed (Norton, Mochon, Ariely 2012, A in the lab). Here the task is one tap and it is complete at once.
-- Practice: "Set Up" beside a plan's features on Structured ([settings](https://mobbin.com/screens/af05ea9d-4709-4e15-bc5c-e88dc91cdc2c?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp), pattern 8, C). No Mobbin screen was found with a setting inside the plan card itself (not found, not proven absent).
+- The unspent value is on the TV: about 36% of subscriber viewers watch on a TV app (e-pwkq4ujq), 31.2% / 33.5% have linked a TV (e-zj93wg96), and only 10.0% of المميزة viewers have a playback logged as 4K (a floor, e-crje9zga). Stream quality is 14.3% of cancel reasons (e-nc36vxgj), and the TV is where quality shows.
+- It prompts the next use and shows no figure (facts 2 and 3; pattern 1, A).
+- Directions 2 and 3 already send the phone-only المميزة member to the TV («شاهدها على التلفاز»), and the tap ends in a toast. Here the same journey ends in his TV being signed in.
+- Practice: Netflix and YouTube pair a TV by a short code typed on the phone (general knowledge of those products; **not** in mobbin.md, not verified in this pass). In this repo the TV sign-in screen is `TvQr` with a code (`references/screens.md`).
 
-**Why it is not a rejected idea, and not 1, 2 or 3:**
-- Not the switch row or the light settings row: there is no label-and-switch on one line and nothing to opt into. It is a full-width choice between two named values, and one of them is a benefit of his plan.
-- Not direction 1 (a picture of devices; its tap only tells him where to go). Not direction 2 (a launcher that opens a feature's sheet). Not direction 3 (a record). This is the only direction where the tap itself changes what he gets.
-- No figure, no sentence about him, no round fact, no photo, no marks, no bar.
-
-**Candidates weighed for this place:**
-- «إعدادك» as three editable chips (quality, commentary, devices): commentary repeats «تفضيلات الصوت · المعلّقين» three rows below, devices is not a preference, and three chips in a row is near the rejected row of marks. Cut down to the one choice that is true and unowned by another row.
-- «الجولة، مجهّزة لك»: without round facts it is this direction with a longer title; with them it is the rejected next-round card.
-- Members like you without numbers: direction 2 with a tag. Weekly rhythm: no per-round data and a row of empty marks for the light member.
+**Why it is not a rejected idea, and not 2 or 3:**
+- Not direction 2 or 3: they launch a sheet about a feature. Here the tap is not needed at all; he types, and the job is done on the card. The subject never changes.
+- Not «شاشاتك»: no outline state, no second TV drawing, no «جهازان معًا» beside «أضف جهازًا», no toast as an ending. The TV is `4k.svg`, always in the plan colour.
+- Not «جودتك» or the settings row: there is no setting and nothing to switch. It is an action with an end.
+- No figure, no sentence about him, no slots, no marks, no bar, no photo, no ticket.
 
 **Copy, verbatim:**
-- Name line: «جودة مبارياتك».
-- Segments: «تلقائية» · «قصوى <bdi>4K</bdi>» (المميزة); «تلقائية» · «<bdi>FHD</bdi>» (الأساسية). «قصوى 4K» is the app's own word for it (feature sheet, `index.tsx`).
-- Toasts (after his tap):
-  - المميزة → max: «ستبدأ مبارياتك بدقة 4K على التلفاز»
-  - الأساسية → max: «ستبدأ مبارياتك بجودة FHD»
-  - → auto: «عادت الجودة تلقائية»
-- `aria-label` of the control: «جودة مبارياتك».
+
+| Text | المميزة | الأساسية |
+|---|---|---|
+| Name line | «دقة <bdi>4K</bdi> على تلفازك» | «جودة <bdi>FHD</bdi> على تلفازك» |
+| Field placeholder, first TV | «اكتب رمز التلفاز» | the same |
+| Field placeholder, once a TV is in use | «اربط تلفازًا آخر» | the same |
+| Pill (المميزة on a TV, under 5 hours of 4K) | «شاهد بدقة <bdi>4K</bdi>» | none |
+| Field `aria-label` | «رمز الدخول الظاهر على تلفازك» | the same |
+| Toast, first focus of an empty field | «افتح ثمانية على تلفازك، يظهر الرمز في شاشة الدخول» | the same |
+| Toast, sixth digit | «ارتبط تلفازك، افتح أي مباراة عليه» | the same |
+
+The name line takes `Icon name="check-circle-fill" size={16}` after it when he has watched in that quality there (rule below). The check means "you use it", as in direction 2.
+
+**Data:**
+```
+tvOn  = i.device === 'tv' && i.matches > 0
+seen  = tvOn && (i.basic || (i.used['4k'] ?? 0) >= 300)      // the check on the name
+ask4k = tvOn && !seen                                         // المميزة, on a TV, under 5 hours of 4K
+other = seen || linked                                        // the field offers another TV
+```
+`linked` is a new boolean prop on `V4Card` (he typed a code in this session).
+
+| Case | Name line | Control | Tap / entry |
+|---|---|---|---|
+| `!tvOn` (either plan, phone only, or a TV with no match yet) | name, no check | field «اكتب رمز التلفاز» (after `linked`: «اربط تلفازًا آخر») | six digits → `onAct('tv:link')` |
+| `ask4k` | name, no check | pill «شاهد بدقة 4K» | `onAct('feature:4k')` (the 4K sheet: «من شريط المشغّل اختر الجودة قصوى 4K») |
+| `seen` | name + check | field «اربط تلفازًا آخر» | six digits → `onAct('tv:link')` |
 
 **Layout, top to bottom:**
 1. Head.
-2. `tp6-quality`: column, `gap: 12px`.
-   - Name line `.tp6-name`.
-   - `tp6-seg` (`role="radiogroup"`): `display: grid; grid-template-columns: 1fr 1fr; height: 44px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.08)`.
-     - Segment `tp6-seg__item` (`role="radio"`, `aria-checked`, `tabIndex` 0 on the checked one, arrow keys move the choice): `display: grid; place-items: center; border-radius: 8px; font: 500 13px/18px var(--ss-font); color: rgba(255,255,255,.75); cursor: pointer`. Each segment is the full 44px high for touch (`position: relative; ::after { inset: -4px 0 }`).
-     - Checked: `background: rgba(255,255,255,.16); color: #fff; font-weight: 700`.
-     - Order: «تلقائية» first (start side), the plan's best second.
-     - White only. The plan colour stays in the seal.
-   - Use these classes, not the kit's glass `SegmentedControl` (its lens is glass, and its small size is under 44px).
+2. `tp6-tv`: the skeleton of `tp6-try` (`display: flex; align-items: center; justify-content: space-between; gap: 16px`), with `style={gapVars(artId)}`, `artId = i.basic ? 'fhd' : '4k'`.
+   - Start side, `tp6-tv__text`: `display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; flex: 1`. Name line, then the control.
+   - End side: `<Art id={artId} basic={i.basic} className="tp2-art tp6-try__art" />` (100px, trimmed as in direction 2).
 3. PlanFoot.
 
-**Data:**
-- New prop on `V4Card`: `quality: 'auto' | 'max'`. Remove `playing` and `onPlay`.
-- `index.tsx`: `const [q4, setQ4] = useState<'auto' | 'max' | null>(null)`; the value passed is `q4 ?? (st.id === 'all' ? 'max' : 'auto')`. Reset `q4` to `null` when the State or Plan dial changes. In the product this is the account's default quality.
-- The body does not read `matches`, `minutes`, `used` or `tonight`.
+**The field (`CodeField` in `v4.tsx`):**
+```
+<label class="tp6-code" data-swap={…} onClick={stop}>
+  <input class="tp6-code__input" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6}
+         value={digits} placeholder={placeholder} aria-label="رمز الدخول الظاهر على تلفازك"
+         onKeyDown={stop} onFocus={hintOnce} onChange={…} />
+</label>
+```
+- `.tp6-code`: `position: relative; display: flex; align-items: center; width: 100%; max-width: 200px; height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 999px; background: rgba(255,255,255,.12); cursor: text`. `::after { content: ""; position: absolute; inset: -4px 0 }` (target 48px). `:focus-within { outline: 2px solid #fff; outline-offset: 2px }`.
+- `.tp6-code__input`: `width: 100%; min-width: 0; border: 0; outline: 0; background: none; padding: 0; text-align: right; color: #fff; caret-color: #fff; font: 700 15px/20px var(--ss-font); font-variant-numeric: tabular-nums`. `::placeholder { font: 500 13px/18px var(--ss-font); color: rgba(255,255,255,.75); opacity: 1 }`. No letter-spacing.
+- A full pill in the pill's own frost, so it sits with `tfg-try`. It is 40px high (the pill is 32px) because digits are typed in it.
+- `onChange`: keep digits only, at most six (`replace(/\D/g, '').slice(0, 6)`). On the sixth: `onAct('tv:link')`, clear the field, blur it. The prototype accepts any six digits; there is no error state to draw.
+- `hintOnce`: on the first focus of an empty field in this mount, `onAct('tv:hint')`. Not again.
+- `stop`: `e.stopPropagation()` on click and on every key, so typing, Enter and Space never open الاشتراك.
+- Western digits only; the typed code is left to right inside the right-aligned field.
 
-**Per member state:** none, watched, some → «تلقائية» selected; the other segment is the offer. all → «قصوى 4K» / «FHD» selected; the card is at rest and shows his choice. After his tap, whichever he chose.
-**Per plan:** المميزة «قصوى 4K»; الأساسية «FHD». **Per device:** the same card. On a phone the toast says where 4K plays («على التلفاز»).
-**Per status:** active, trial (also at a charge: «قصوى 4K» sits directly above the price), partner: shown. Cancelled, grace, hold, paused: hidden.
+**New asset: `thm-feature-list/illos/fhd.svg`** (the TV of `4k.svg`, green, the word drawn in the same white strokes; a ready copy is at `/tmp/claude-0/s/036247478314/scratchpad/s4/fhd.svg`):
+```
+<svg viewBox="0 22.5 120 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(60 60) rotate(-6) translate(-60 -60)" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="56.5" y="77" width="7" height="7" fill="#00BC6D" stroke="black" stroke-width="0.6"/>
+  <rect x="45" y="83" width="30" height="6" rx="3" fill="#00BC6D" stroke="black" stroke-width="0.6"/>
+  <rect x="24" y="32" width="72" height="46" rx="8" fill="#00BC6D" stroke="black" stroke-width="0.6"/>
+  <path d="M34 67 V43 H44 M34 54.5 H42" stroke="white" stroke-width="4"/>
+  <path d="M51 43 V67 M63 43 V67 M51 55 H63" stroke="white" stroke-width="4"/>
+  <path d="M70 43 V67 H76 Q86 67 86 55 Q86 43 76 43 H70" stroke="white" stroke-width="4"/>
+</g>
+</svg>
+```
+`illos-gold/4k.svg` is used unchanged. No typeset text in any SVG. Check «FHD» at 1x beside «4K»; if the three letters clot, drop the stroke to 3.6.
 
-**Taps:**
+**Per member state (State dial × Device dial), active, not at a charge:**
+
+| State | جوال فقط (both plans) | تلفاز, المميزة | تلفاز, الأساسية |
+|---|---|---|---|
+| none | name + field «اكتب رمز التلفاز» | the same (no match on it yet) | the same |
+| watched (45 minutes of 4K) | name + field | name + pill «شاهد بدقة 4K» | name ✓ + field «اربط تلفازًا آخر» |
+| some (300 minutes of 4K) | name + field | name ✓ + field «اربط تلفازًا آخر» | name ✓ + field «اربط تلفازًا آخر» |
+| all | name + field | name ✓ + field «اربط تلفازًا آخر» | name ✓ + field «اربط تلفازًا آخر» |
+
+After he types a code (`linked`), in any row: the field empties and its placeholder becomes «اربط تلفازًا آخر». The name gets no check until he has watched there.
+
+**Per plan:** the same card; gold TV with «4K», green TV with «FHD». الأساسية never gets the 4K pill.
+**Per device:** as the table. On a phone it is always the field.
+**Per status:** active, trial (also at a charge), partner: shown, the same body. Cancelled, grace, hold, paused: hidden.
+
+**Taps and `index.tsx`:**
 - Card → الاشتراك.
-- A segment that is not checked (`inner()`): `onAct('quality:max')` or `onAct('quality:auto')`. The checked segment does nothing.
-- `Act` gains `` `quality:${'auto' | 'max'}` ``. In `index.tsx` `act()`, **before** the fall-through that reactivates:
-  `if (a === 'quality:max') { setQ4('max'); return say(basic ? 'ستبدأ مبارياتك بجودة FHD' : 'ستبدأ مبارياتك بدقة 4K على التلفاز') }`
-  `if (a === 'quality:auto') { setQ4('auto'); return say('عادت الجودة تلقائية') }`
+- `Act` gains `'tv:hint' | 'tv:link'`; remove `` `quality:${…}` ``.
+- `const [linkedPick, setLinkedPick] = useState<string | null>(null)`, `const linkKey = `${s.id}/${plan}/${x4.device}``, `const linked = linkedPick === linkKey`. Pass `linked` to `V4Card`. A change of the State, Plan or Device dial therefore clears it.
+- In `act()`, before the fall-through that reactivates:
+  - `if (a === 'tv:hint') return say('افتح ثمانية على تلفازك، يظهر الرمز في شاشة الدخول')`
+  - `if (a === 'tv:link') { setLinkedPick(linkKey); return say('ارتبط تلفازك، افتح أي مباراة عليه') }`
+- The existing `'tv'` act and its toast stay as they are for directions 2 and 3.
 
-**Motion (real cause):** on his tap the checked background moves to the other segment: `transition: background-color 160ms var(--tfg-ease-out), color 160ms` on both segments (a cross-fade, no sliding thumb). Nothing on first paint. Reduced motion: `transition: none`.
+**Motion (real cause):** on his sixth digit the control is re-keyed (`key={other ? 'other' : 'first'}`) and comes in with `tfg-swap` 200ms `--tfg-ease-out`, only when `linked` turned true in this mount (the same ref guard as `Try`'s swap). Nothing on first paint, nothing on a dial change. Reduced motion: `animation: none`.
 
-**Delete:** `Listen`, `EPISODE`, `tp6-listen*`, `tp6-play*`, the `playing` state in `index.tsx`.
+**Delete:** `Screens`, `ScreensArt`, `QualityPick`, the `Quality` type and `quality` prop, the `SegmentedControl` import if nothing else uses it, `.tp6-own*`, `.tp6-quality`, `.tp6-seg*` and their reduced-motion lines; in `index.tsx` `q4Key`, `q4Pick`, `q4`, `setQ4` and the two `quality:` branches.
 
-**Risks:**
-- It is a setting. If the lead reads it as the rejected settings row in a taller coat, drop it; there is no lighter form of it.
-- Whether the product has an account-level default quality (rather than a choice made in the player each time) is unconfirmed (section 3). Without one the direction cannot ship.
-- On الأساسية the gain is small: `auto` may already deliver FHD.
-- 4K needs a TV and a good connection; a member who picks it on a weak line may see buffering, and stream quality is already a cancel reason. The product must fall back without an error.
-- Forcing quality is untested as a retention lever, like the other three.
+**Known limits (say them when presenting):**
+- **Moment.** He must be in front of a TV that is showing the code. Most members who see this card are on their way to manage-subscription (42.7%, median 8 seconds). For them the field is an offer, not a job for now.
+- **It sits four rows above «الأجهزة المرتبطة»**, where linking presumably lives today. The reviewer raised the same about «أضف جهازًا».
+- **Product.** Whether the phone app accepts a typed TV code today, or only scans the TV's QR, is unconfirmed (section 3). If it only scans, the field becomes a pill «امسح رمز التلفاز», the card becomes direction 2 with a fixed subject, and this direction should be dropped.
+- **TV use does not separate cancelers from renewers** (watched on TV 38.3% vs 37.9%; linked a TV 47.8% vs 43.8%, e-sikzry5m). The lever is a hypothesis.
+- At a charge a phone-only member sees a field above the price, not something he used. Directions 2 and 3 do better there.
+- The 4K pill appears for a narrow group (المميزة, on a TV, under 5 hours of 4K). It is the reviewer's "4K first" variant, placed where it is true.
+
+---
+
+### Direction 2 · «2 · جرّبها» (`try`): passed twice, two polish items
+
+Everything stays as built (`Try`, `tryPick`, `orderOf`, `USED_VERB`, `tfg-swap`). Only these change:
+
+**1. Each drawing trimmed to its ink, on the chevron's edge.** Measured on the built card (370 wide): the chevron's glyph starts 21.6px from the card's edge (16px padding + 5.6px inside the 20px icon). The drawings' ink starts at 26.9px (microphone), 27.8px (4K) and 28.3px (events), because one `-6px` cannot fit eight different margins.
+- `Try`: put `style={gapVars(f.id)}` on the `.tp6-try` row.
+- CSS, replacing the `-6px`: `.tp2 .tp6-try__art { flex: none; width: 100px; margin-inline-end: calc(5.6px - var(--gl) * 100px / 120); }`
+- Accept when the ink's end-side edge is within 1px of the chevron glyph's edge for the microphone, the 4K TV and the events card, at 1x.
+
+**2. Flatten the microphone and the events card, gold and green,** to the style of `4k.svg` and `ads.svg`: one plan-colour face, black 0.6 hairline, white detail, no pale under-layer, no offset copies. Four files; ready copies are in `/tmp/claude-0/s/036247478314/scratchpad/s4/` (`voice-gold.svg`, `voice-green.svg`, `events-gold.svg`, `events-green.svg`), to be saved as `illos-gold/voice.svg`, `thm-feature-list/illos/voice.svg`, `illos-gold/events.svg`, `thm-feature-list/illos/events.svg`. The edits, exactly (pale = `#F3E09A` in gold, `#AFE4B6` in green; plan = `#E2B719` / `#00BC6D`):
+- **Both drawings:** delete the group of six offset copies (`<g fill="pale" stroke="pale" …>` holding six `<use href="#s0" transform="translate(…)"/>`) and the under-layer `<use href="#s0" transform="translate(-2 3.6)" fill="pale" stroke="black" …/>`. Keep `<use href="#s0" fill="plan" stroke="black" stroke-width="0.6"/>`.
+- **Microphone:** nothing else. The three white lines on the head and the four white waves stay.
+- **Events card,** inside the face:
+  - delete the two plan-colour row plates (`<rect x="33" y="35" …/>` and `<rect x="33" y="69" …/>`, `fill="plan" stroke="none"`); they are invisible on the face;
+  - the two pale thumbnails (`<rect x="70" y="37" …/>` and `<rect x="70" y="71" …/>`): `fill="white"`, no stroke;
+  - the two pale short lines (`M37 44.8 L52 44.8` and `M37 78.8 L52 78.8`): `stroke="white"`;
+  - the middle row stays as it is (white plate, black lines, plan-colour thumbnail with the white play mark).
+- No pale colour may remain in the four files (`grep -c "F3E09A\|AFE4B6"` gives 0).
+- Not in this round: `rewind`, `multi`, `devices` and `hdr` still carry the pale side layer. They show in direction 3's later pages and in direction 4. Say so when presenting; flatten them next if the set is approved.
+
+**Per member state** (unchanged): none, watched, some → «اختيار التعليق» + «جرّبها». all on a TV and all on الأساسية → «أحداث المباراة» ✓ + «شاهد الأحداث». all, المميزة, phone → «دقة 4K» + «شاهدها على التلفاز». **At a charge (active):** a used feature leads with its verb pill, above the price. **Per status:** as the shell.
+**Known limits (unchanged):** none, watched and some look the same; «اختيار التعليق» sits above «تفضيلات الصوت · المعلّقين»; green drawings on الأساسية await the team's ruling.
+
+---
+
+### Direction 3 · «3 · مزاياك» (`shelf`): the reviewer's five fixes
+
+Data, copy, floors, taps and the one proof page stay as built (`pagesOf`, `proofOf`, `Shelf`). Only these change:
+
+**1. The next drawing shows whole, never cut.**
+- `.tp2 .tp6-page { width: calc(100% - 76px); }` (was `- 30px`).
+- `.tp2 .tp6-page__art { flex: none; width: 64px; }` (was 80px).
+- With the 12px gap the next page begins 64px before the card's content edge, so its 64px drawing fits whole. On the 370 card the page is 262px and the text column keeps 198px or more; on a 343 card, 171px or more («شاهدها على التلفاز» is about 115px).
+
+**2. Trim, so the first drawing sits on the title's edge.** The reviewer's `margin-inline-start: 0` left the ink about 12px inside the title's edge; the trim replaces it.
+- `Shelf`: put `style={gapVars(pg.id)}` on each `.tp6-page`.
+- `.tp2 .tp6-page__art { margin-inline-start: calc(var(--gr) * -64px / 120); margin-inline-end: calc(var(--gl) * -64px / 120); }`
+- The ink now starts on the title's edge and the text starts 12px after the ink. The peeking drawing ends 12px or more inside the content edge, under the chevron (widest ink: «مباراتان في شاشة», 51.8px).
+- Accept when the first drawing's start-side ink edge is within 1px of the plan title's edge, and no screenshot shows a cut glyph.
+
+**3. Dim it without mud.** `.tp2 .tp6-page:not([data-in]) .tp6-page__art { opacity: .24; }` (was `.4`). Shoot it at 1x on both plans. Gold at 24% on `#1a1a1a` is `#4A401A`, green is `#14412E`. If either still reads as a second, olive or forest object rather than a ghost of the same drawing, use `filter: grayscale(1); opacity: .32` in its place (a white-alpha ghost that takes its colour as it snaps in) and add `filter` to the transition. Decide from the screenshot; do not ship both.
+
+**4. A single page puts its drawing on the end side, as direction 2 does.**
+- `.tp2 .tp6-shelf[data-single] .tp6-page { width: 100%; flex-direction: row-reverse; justify-content: space-between; }`
+- `.tp2 .tp6-shelf[data-single] .tp6-page__art { width: 100px; margin-inline-start: 0; margin-inline-end: calc(5.6px - var(--gl) * 100px / 120); }`
+- So `premium-tv-all-active` and `basic-*-all-active` have direction 2's geometry: text at the start, drawing under the chevron, no empty half.
+
+**5. Shoot the `ads` page and judge the megaphone at real size.** State «2 · شاهد ولم يجرّب ميزة», then the `adFree` slider (member group) at 420, on both plans. First page: «بدون إعلانات» ✓ «شاهدت أكثر من <bdi>7</bdi> ساعات». Save as `v4c-shelf/<plan>-tv-ads-active.png`.
+
+**Copy (unchanged):** proof lines «شاهدت أكثر من `<h>` ساعات» (ads), «شاهدت بها أكثر من `<h>` ساعة» (4K), «فتحتها `<k>` مرات» (events, multi), «رجعت `<k>` مرات», «غيّرته `<k>` مرات», «شاهدت على جهازين». Hours rounded down, never under 5; counts never under 3. Untried page: «جرّبها»; 4K or HDR on a phone: «شاهدها على التلفاز».
+**Per member state (unchanged):** none and watched → «اختيار التعليق» + «جرّبها», then the rest. some → «أحداث المباراة» ✓ «فتحتها 6 مرات», then the untried. all → one page «أحداث المباراة» ✓ «فتحتها 14 مرة» (المميزة on a phone: then «دقة 4K» and «ألوان HDR» with «شاهدها على التلفاز»). **Per status:** as the shell.
+**Motion (unchanged cause):** the shelf follows his finger and snaps; the peeking drawing goes from dim to full as its page snaps in (`transition: opacity 160ms var(--tfg-ease-out)`). Reduced motion: `scroll-behavior: auto; transition: none`.
+**Risks (unchanged):** the nearest direction to the rejected figures; for a member with nothing above the floor it is direction 2 with a swipe; the swipe may not be found.
+
+---
+
+### Direction 4 · «4 · شاركها» (`share`): new, replaces «جودتك». Low confidence; build last
+
+**Mechanism:** an invitation. المميزة plays on two screens at once; the card lets him send the second one to someone at home. One pill opens the phone's share sheet with a one-time link; the other person opens it and watches on his plan, and he sees their device in «الأجهزة المرتبطة».
+
+**Evidence (weak, stated plainly):** see the decision note above. No event measures the second screen in use; the 0.8% popup measures the limit being hit; research holds no study of shared accounts and retention; Duolingo's seats are the only practice found (C). This direction is a guess that a plan someone else also uses is harder to cancel.
+
+**How it differs:** 2 and 3 open a feature's sheet; 1 is typed into. Here the tap leaves the app (the share sheet) and the result is another person watching. **On screen it does not differ from direction 2's «جهازان معًا» state except for its pill.** That is its main risk.
+
+**Copy, verbatim (المميزة only):**
+
+| Case | Name line | Pill |
+|---|---|---|
+| second screen not used (`(i.used.devices ?? 0) === 0`) | «شاشة ثانية في باقتك» | «ادعُ من يشاهد معك» |
+| second screen used | «جهازان معًا» + `check-circle-fill` 16 | «ادعُ من يشاهد معك» |
+
+- Pill `aria-label`: «ادعُ من يشاهد معك · شاشة ثانية في باقتك».
+- Toast after the tap (the prototype has no share sheet): «نسخنا رابط الدعوة، أرسله لمن يشاهد معك».
+
+**Layout:** exactly `tp6-try`: row with `style={gapVars('devices')}`; start side name line and `tfg-try` pill (12px apart); end side `<Art id="devices" basic={false} className="tp2-art tp6-try__art" />`. Use the existing `devices` drawing. **Do not draw seats, slots, outlines or a plus:** those are the rejected season ticket and device slots.
+
+**Per plan:**
+- المميزة: as the table.
+- **الأساسية: the body is direction 2's `Try`, unchanged** (`look === 'share' && i.basic ? <Try …/>`). One screen cannot be shared, and an offer of المميزة under his plan's name would read as an advert. The menu line says so.
+
+**Per member state (المميزة):** none, watched, some → «شاشة ثانية في باقتك» + pill. all (`devices: 5`) → «جهازان معًا» ✓ + pill. **Per device:** the same on both. **At a charge:** the same body above the price.
+**Per status:** active, trial, partner: shown. Cancelled, grace, hold, paused: hidden.
+
+**Taps and `index.tsx`:**
+- Card → الاشتراك. Pill → `inner(() => onAct('invite'))`.
+- `Act` gains `'invite'`. In `act()`, before the fall-through: `if (a === 'invite') return say('نسخنا رابط الدعوة، أرسله لمن يشاهد معك')`.
+
+**Motion:** none. Nothing on the card changes after the tap; the toast is the answer. (No reduced-motion rule is needed.)
+
+**Why it will probably fail review, in order:**
+1. It is direction 2 with a fixed subject and a different verb.
+2. It needs a sign-in link that does not exist. Without it the pill can only say "give them your code".
+3. It serves المميزة only.
+4. Inviting people into an account is a business decision (it can replace a second subscription), not a design one.
+5. It sits four rows above «الأجهزة المرتبطة».
 
 ## 3. What could not be checked
 
@@ -426,18 +414,23 @@ A benefit that cleared the floor but is not the one proof page is left off the s
 
 **Mobbin**
 - Not found: member pages for Uber One, Shahid, Apple One, Amazon Prime, DAZN (only its upgrade sheet), Peloton, Nike. "No reminder switch on a plan card" means not found in the search, not proven absent.
-- No screen was found that puts a swipe shelf of benefits or a quality choice on a settings plan card (directions 3 and 4). Not found, not proven absent.
+- No screen was found that puts a swipe shelf of benefits, a TV code field or an invitation on a settings plan card (directions 3, 1 and 4). Not found, not proven absent.
 
-**Product (direction 4)**
-- Whether the app has an account-level default quality, or only the choice in the player, is unconfirmed. Whether «قصوى 4K» can be forced on a TV that supports it, and what الأساسية's top option is called, were not checked. No experiment was found on forcing quality and retention.
+**Product (directions 1 and 4)**
+- Direction 1: the repo's own reference says the TV signs in with `TvQr` and a code (`references/screens.md`). Whether the phone app has a place to type that code today, or only scans the QR, was not checked; nor the code's length and alphabet (the spec assumes six digits). `tv_link_completed` exists (31.2% / 33.5% of subscribers) but its flow was not read.
+- Direction 1: that Netflix and YouTube pair a TV by a code typed on the phone is general product knowledge; no screen of it is in mobbin.md.
+- Direction 4: no sign-in link or guest screen exists as far as the research shows; sign-in is a phone number and a one-time code. Whether the company wants members to invite others into an account was not asked.
+- Direction 4: no event measures two devices in use; `concurrent_sessions_limit_popup_shown` (0.8% on both plans) measures the limit being hit. No study of shared or household accounts and retention is in web.md. A recollection that Spotify reports lower churn on family plans was not verified and must not be quoted.
+- The dropped «جودتك»: an account-level default quality is still unconfirmed.
 
 **Prototype and product**
-- The final four directions in section 2 are specs. Directions 3 and 4 have not been built or seen on screen; every size for them is a proposal.
+- Directions 2 and 3 are built and were seen in review 3. Directions 1 and 4 are specs: not built, not seen on screen; every size for them is a proposal (a rough static mock of both was rendered once with system fonts, `scratchpad/s4/mock.png`).
 - The Thmanyah fonts are absent in this checkout, so every preview and every review shot falls back to system fonts. Wrap points and widths (the 40px phone caption, the pill inside the TV slot, the shelf's page width) must be re-checked with the real fonts.
-- The card's data has only the current `device`; direction 1 needs watch history per platform.
+- The card's data has only the current `device`; direction 1 needs watch history per platform and the 4K minutes watched on a TV.
 - Quality on a phone for المميزة is unknown.
 - Direction 3: whether the 13px amount line reads as the rejected figure, and whether the swipe is found, can only be answered by showing it. Whether the feature sheet for «بدون إعلانات» has anything to open was not checked.
-- Direction 4: `EPISODE` is a mock constant; the card's data has no episode. Whether podcasts are part of the subscription, whether they carry ads for non-subscribers (the «بدون إعلانات» claim), and whether the settings screen may start the app's player are all unconfirmed. The prototype plays no sound.
-- Direction 1 on الأساسية needs a second toast text for `act('tv')`; the wording proposed in section 2 was not checked against the TV app's real sign-in flow.
+- Direction 1's two toasts and its placeholders were not checked against the TV app's real sign-in screen. The new `fhd.svg` and the flattened microphone and events drawings were rendered once outside the app (`scratchpad/s4/flat.png`), not judged in the card.
+- Drawing trims (`ART_GAP`) were measured from the SVG files with a headless browser, and the chevron's edge (21.6px) from the built card at 370 wide; neither was re-measured after a build.
+- `rewind`, `multi`, `devices` and `hdr` still carry the pale side layer of the older drawing style.
 - Whether round dates reach the app is still unconfirmed (REHEARSAL.md). No final direction depends on it.
 - The claim in section 2 that a member with no match can be shown only three honest things is reasoning from the rules and the rejected list, not a finding from research.
