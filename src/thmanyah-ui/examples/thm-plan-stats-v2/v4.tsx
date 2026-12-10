@@ -1,9 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Icon, NavItem, StatusBadge, tap } from '../../kit'
 import { SegmentedControl } from '../../kit/tds/mobile'
-import { MatchEventIcon } from '../../kit/tds/mobile/MatchEvents'
 import { unit } from '../thm-trial-figma'
-import { PHOTO, Photo, planAttr } from './subcard'
+import { Art, PHOTO, Photo, planAttr } from './subcard'
 import { DurNum } from '../thm-plan-stats/dur'
 
 // النسخة الرابعة (the grill of 10 Dec 2026), built on the Figma section
@@ -203,132 +202,140 @@ function PlanFoot({ i, onAct, children }: { i: V4In; onAct: (a: Act) => void; ch
   )
 }
 
-/** The settings card, four bold directions, each a football object. All
- *  keep the plan's seal and the state footer under them:
- *    ticket   a season ticket, one hole punched per match, his seat is 4K
- *    lineup   his plan's features as a lineup on a pitch, the untried ones
- *             empty shirts waiting on the bench
- *    board    a split-flap stadium board that flips to his numbers
- *    season   his subscription as match commentary, ending with a
- *             suggested substitution: the feature he hasn't tried */
-export type CardLook = 'ticket' | 'lineup' | 'board' | 'season'
+/** The settings card, four directions (PATTERNS.md §2), each a different
+ *  mechanism inside the same shell (head: title + seal + chevron; PlanFoot):
+ *    screens  1 · شاشاتك   the screens his plan covers, drawn as slots, filled
+ *                          where he has watched; no words
+ *    try      2 · جرّبها    one untried feature of his plan, its drawing and a
+ *                          button that opens it
+ *    remind   3 · ذكّرني    one switch: remind me before the round
+ *    receipt  4 · الإيصال   at a charge only, two or three plain lines of what
+ *                          he used, above the price in the foot
+ *  Hold, grace and paused: the head alone (and the foot). No usage figure
+ *  for a light user, never a zero. */
+export type CardLook = 'screens' | 'try' | 'remind' | 'receipt'
 
-const em = (x: ReactNode) => <em className="tp4-em">{x}</em>
-const hoursOf = (min: number) => Math.floor(min / 60)
 const untriedOf = (i: V4In) => V4_FEATURES(i.basic).filter((f) => figureOf(i, f.id) <= 0)
+/** An inner control: its tap stays its own, the card's tap does not fire */
+const inner = (fn: () => void, label?: string) => ({
+  role: 'button' as const, tabIndex: 0, 'aria-label': label, 'data-cursor': 'hand',
+  onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); fn() },
+  onKeyDown: (e: { key: string; preventDefault: () => void; stopPropagation: () => void }) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); fn() }
+  },
+})
+const quiet = (i: V4In) => i.status === 'hold' || i.status === 'grace' || i.status === 'paused'
 
-function Ticket({ i }: { i: V4In }) {
-  const HOLES = 10
-  const k = Math.min(i.matches, HOLES)
-  return (
-    <span className="tp5-ticket">
-      <span className="tp5-ticket__main">
-        <span className="tp5-kicker">تذكرة الموسم</span>
-        <PlanTitle basic={i.basic} />
-        <span className="tp5-holes" aria-hidden>{Array.from({ length: HOLES }, (_, x) => <span key={x} data-on={x < k || undefined} />)}</span>
-        <span className="tfg-body">{i.matches === 0 ? <>أول ثقب في تذكرتك: {ROUND.name}، يوم {ROUND.day}</> : <>حضرت معنا {em(matchesWord(i.matches))} هذا الموسم</>}</span>
-      </span>
-      <span className="tp5-ticket__stub">
-        <span className="tp5-kicker">مقعدك</span>
-        <bdi className="tp5-seat">{i.basic ? 'FHD' : '4K'}</bdi>
-        <span className="tp5-kicker">بلا إعلانات</span>
-      </span>
-    </span>
-  )
-}
-
-function Lineup({ i }: { i: V4In }) {
-  const list = V4_FEATURES(i.basic)
-  const rows = [list.slice(0, 1), list.slice(1, 4), list.slice(4, 7), list.slice(7)].filter((r) => r.length)
-  const used = list.filter((f) => figureOf(i, f.id) > 0).length
-  return (
-    <>
-      <span className="tp5-pitch" aria-hidden>
-        <span className="tp5-pitch__box" data-end="start" /><span className="tp5-pitch__box" data-end="end" />
-        {rows.map((r, x) => (
-          <span key={x} className="tp5-pitch__line">
-            {r.map((f) => <span key={f.id} className="tp5-shirt" data-on={figureOf(i, f.id) > 0 || undefined}><MarkBox id={f.id} /></span>)}
+/** 1 · the screens he owns: filled where he has watched, an outline where not */
+function Screens({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
+  const two = !i.basic && (i.used.devices ?? 0) > 0
+  const tvOn = (i.device === 'tv' && i.matches > 0) || two
+  const phoneOn = (i.device === 'phone' && i.matches > 0) || two
+  const live = i.status !== 'cancelled' && !i.basic
+  const slot = (kind: 'phone' | 'tv', on: boolean, act: Act | null) => {
+    const name = kind === 'phone' ? 'الجوال' : i.basic ? 'التلفاز · FHD' : 'التلفاز · 4K HDR'
+    const label = on ? name : `${name} · لم تشاهد عليه بعد`
+    const props = live && act ? inner(() => onAct(act), label) : { role: 'img' as const, 'aria-label': label }
+    return (
+      <span key={kind} className="tp6-screen" data-kind={kind} data-on={on || undefined} {...props}>
+        {kind === 'tv' && (
+          <span className="tp6-screen__q" aria-hidden>
+            {(i.basic ? ['FHD'] : ['4K', 'HDR']).map((q) => <span key={q} className="tfg-badge">{q}</span>)}
           </span>
-        ))}
-      </span>
-      <span className="tfg-body">في تشكيلتك {em(<>{n(used)} من {n(list.length)}</>)}، والبقية تنتظر على الدكة.</span>
-    </>
-  )
-}
-
-/** One split-flap digit: it flips through the numbers to its own */
-function Flap({ to, delay }: { to: number; delay: number }) {
-  const [d, setD] = useState(0)
-  useEffect(() => {
-    if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) { setD(to); return }
-    setD(0)
-    let cur = 0, t: number
-    const step = () => { if (cur === to) return; cur += 1; setD(cur); t = window.setTimeout(step, 70) }
-    t = window.setTimeout(step, delay)
-    return () => clearTimeout(t)
-  }, [to, delay])
-  return <span className="tp5-flap"><span key={d} className="tp5-flap__d">{d}</span></span>
-}
-function Board({ i }: { i: V4In }) {
-  const list = V4_FEATURES(i.basic)
-  const cells = [
-    { v: Math.min(i.matches, 99), label: 'مباريات' },
-    { v: Math.min(hoursOf(i.minutes), 99), label: 'ساعات بلا إعلانات' },
-    { v: list.filter((f) => figureOf(i, f.id) > 0).length, label: 'مزايا جرّبتها' },
-  ]
-  return (
-    <span className="tp5-board">
-      {cells.map((c, x) => (
-        <span key={c.label} className="tp5-board__cell">
-          <bdi className="tp5-board__digits" dir="ltr"><Flap to={Math.floor(c.v / 10)} delay={200 + x * 160} /><Flap to={c.v % 10} delay={260 + x * 160} /></bdi>
-          <span className="tp5-board__label">{c.label}</span>
-        </span>
-      ))}
-    </span>
-  )
-}
-
-function Season({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
-  const now = ({ start: 14, middle: 58, charge: 86 } as const)[rules(i).moment]
-  const top = topOf(i)
-  const next = untriedOf(i)[0]
-  type Row = { min: ReactNode; icon: ReactNode; text: ReactNode; sub?: boolean; act?: Act }
-  const rows: Row[] = [{ min: <bdi dir="ltr">1′</bdi>, icon: <MatchEventIcon kind="kick-off" size={16} />, text: i.trial ? 'بدأت تجربتك' : 'انطلق اشتراكك' }]
-  if (i.matches === 0) rows.push({ min: 'قريبًا', icon: <Icon name="calendar" size={16} />, text: <>أول مباراة لك: {ROUND.name}، {ROUND.day}</> })
-  else {
-    if (top && top.id !== 'ads') rows.push({ min: <bdi dir="ltr">{Math.round(now * 0.45)}′</bdi>, icon: <MatchEventIcon kind="goal" size={16} />, text: top.id === 'quality' ? <>{durNode(about(top.v))} {i.basic ? <>بجودة <bdi>FHD</bdi></> : <>بدقة <bdi>4K</bdi></>}</> : <>{NAME[top.id]} {em(times(top.v))}</> })
-    if (i.minutes >= 60) rows.push({ min: <bdi dir="ltr">{Math.round(now * 0.75)}′</bdi>, icon: <MarkBox id="ads" />, text: <>{em(durNode(about(i.minutes)))} بلا إعلانات</> })
-  }
-  if (next) rows.push({ min: 'الآن', icon: <MatchEventIcon kind="substitution" size={16} />, text: <>تبديل مقترح: {em(next.name)} إلى الملعب</>, sub: true, act: `feature:${next.id}` })
-  return (
-    <span className="tp5-season">
-      {rows.map((r, x) => (
-        <span key={x} className="tp5-season__row" data-sub={r.sub || undefined}
-          {...(r.act ? { onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); onAct(r.act!) }, role: 'button' } : {})}>
-          <span className="tp5-season__min">{r.min}</span>
-          <span className="tp5-season__dot">{r.icon}</span>
-          <span className="tp5-season__text">{r.text}</span>
-        </span>
-      ))}
-    </span>
-  )
-}
-
-export function V4Card({ i, look = 'ticket', onAct, onOpen }: { i: V4In; look?: CardLook; onAct: (a: Act) => void; onOpen: () => void }) {
-  const hold = i.status === 'hold'
-  const open = { ...tap(onOpen), 'data-target': 'sub', 'data-cursor': 'hand' }
-  const head = <span className="tp4-entry__head"><PlanTitle basic={i.basic} /><Icon name="chevron-right" size={20} className="tp4-chev" /></span>
-  return (
-    <div className="tfg-plan tp4-entry" data-plan={planAttr(i.basic)} data-look={look} data-alert={footOf(i)?.alert || undefined}>
-      {look === 'ticket' && !hold ? <div {...open} className="tp5-ticket-wrap"><Ticket i={i} /></div>
-        : (
-          <div className="tfg-plan__card tp4-entry__card" {...open}>
-            {look === 'board' ? <span className="tp4-entry__head"><span className="tp5-kicker">لوحة موسمك</span><Icon name="chevron-right" size={20} className="tp4-chev" /></span> : head}
-            {!hold && look === 'lineup' && <Lineup i={i} />}
-            {!hold && look === 'board' && <Board i={i} />}
-            {!hold && look === 'season' && <Season i={i} onAct={onAct} />}
-          </div>
         )}
+      </span>
+    )
+  }
+  return (
+    <span className="tp6-screens">
+      {!i.basic && slot('phone', phoneOn, !phoneOn && tvOn ? 'feature:devices' : null)}
+      {slot('tv', tvOn, tvOn ? null : 'tv')}
+    </span>
+  )
+}
+
+/** 2 · one feature, one action, easiest first by real adoption */
+const TRY_ORDER = ['voice', 'rewind', 'events', '4k', 'devices', 'multi', 'hdr']
+function Try({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
+  const left = untriedOf(i)
+  const f = TRY_ORDER.map((id) => left.find((x) => x.id === id)).find(Boolean)
+  // Swap only when the one shown was tried, never on first paint
+  const prev = useRef(f?.id)
+  const swap = useRef(false)
+  if (f && prev.current !== f.id) {
+    swap.current = !!prev.current && !left.some((x) => x.id === prev.current)
+    prev.current = f.id
+  }
+  if (!f) return null
+  const act: Act = f.id === '4k' && i.device === 'phone' ? 'tv' : `feature:${f.id}`
+  return (
+    <span key={f.id} className="tp6-try" data-swap={swap.current || undefined}>
+      <span className="tp6-try__text">
+        <span className="tp6-try__name">{f.name}</span>
+        <span className="tfg-try" {...inner(() => onAct(act))}>جرّبها</span>
+      </span>
+      <Art id={f.id} basic={i.basic} className="tp2-art tp6-try__art" />
+    </span>
+  )
+}
+
+/** 3 · one switch, the same for every member. White only: green means pay */
+function Remind({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
+  const [on, setOn] = useState(false)
+  const label = i.tonight ? 'ذكّرني قبل مباراة الليلة' : 'ذكّرني قبل الجولة'
+  const flip = () => { const next = !on; setOn(next); if (next) onAct('remind') }
+  return (
+    <span className="tp6-remind">
+      <span className="tfg-body"><b>{label}</b></span>
+      <span className="tp6-switch" {...inner(flip, label)} role="switch" aria-checked={on} data-on={on || undefined}><span className="tp6-switch__knob" /></span>
+    </span>
+  )
+}
+
+/** 4 · what he used, beside the price, only when the price shows and only
+ *  if two or more lines clear the floor */
+function Receipt({ i }: { i: V4In }) {
+  const name = (id: string): ReactNode => (id === 'quality' ? (i.basic ? <>جودة <bdi>FHD</bdi></> : <>دقة <bdi>4K</bdi></>) : NAME[id])
+  const lines = [
+    { id: 'quality', v: qualityMin(i), timed: true },
+    { id: 'ads', v: i.minutes, timed: true },
+    ...['events', 'rewind', 'voice', 'multi', ...(i.basic ? [] : ['devices'])].map((id) => ({ id, v: i.used[id] ?? 0, timed: false })),
+  ].filter((c) => (c.timed ? c.v >= 60 : c.v >= 2))
+    .sort((a, b) => b.v / TYPICAL[b.id] - a.v / TYPICAL[a.id])
+    .slice(0, 3)
+  if (lines.length < 2) return null
+  const amount = (c: (typeof lines)[number]) => {
+    if (!c.timed) return times(c.v)
+    const d = about(c.v)
+    return <>{d.pre} {d.num !== undefined && <>{n(d.num)} </>}{d.word}</>
+  }
+  return (
+    <span className="tp6-receipt">
+      {lines.map((c) => (
+        <span key={c.id} className="tp6-receipt__line">
+          <span className="tfg-body">{name(c.id)}</span>
+          <span className="tfg-body"><b>{amount(c)}</b></span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+export function V4Card({ i, look = 'screens', onAct, onOpen }: { i: V4In; look?: CardLook; onAct: (a: Act) => void; onOpen: () => void }) {
+  const open = { ...tap(onOpen), 'data-target': 'sub', 'data-cursor': 'hand' }
+  const foot = footOf(i)
+  const st = i.status
+  const body = quiet(i) ? null
+    : look === 'screens' ? <Screens i={i} onAct={onAct} />
+    : look === 'try' ? (st === 'cancelled' ? null : <Try i={i} onAct={onAct} />)
+    : look === 'remind' ? (st === 'cancelled' ? null : <Remind i={i} onAct={onAct} />)
+    : foot && (st === 'active' || st === 'cancelled') ? <Receipt i={i} /> : null
+  return (
+    <div className="tfg-plan tp4-entry" data-plan={planAttr(i.basic)} data-look={look} data-alert={foot?.alert || undefined}>
+      <div className="tfg-plan__card tp4-entry__card" {...open}>
+        <span className="tp4-entry__head"><PlanTitle basic={i.basic} /><Icon name="chevron-right" size={20} className="tp4-chev" /></span>
+        {body}
+      </div>
       <PlanFoot i={i} onAct={onAct} />
     </div>
   )

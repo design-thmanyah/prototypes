@@ -50,10 +50,10 @@ type Screen = 'settings' | 'plan' | 'manage'
 // أ the card as it is, ب its small card (?v=2c).
 type Version = 'v1' | 'v4' | 'v4b' | 'v4c' | 'v4d' | 'v3' | 'v2' | 'v2c' | 'v2d' | 'v2e' | 'v2f' | 'v2g' | 'v2h' | 'v2i'
 const VERSIONS: [Version, string, string, string | null][] = [
-  ['v4', '1 · تذكرة', 'تذكرة الموسم: ثقب لكل مباراة حضرها, ومقعده 4K.', null],
-  ['v4b', '2 · تشكيلة', 'مزايا باقته تشكيلة في الملعب, وما لم يجرّبه على الدكة.', '4b'],
-  ['v4c', '3 · لوحة', 'لوحة ملعب تقلب أرقامه حرفًا حرفًا.', '4c'],
-  ['v4d', '4 · مجريات', 'اشتراكه مباراة بتعليقها, وآخرها تبديل مقترح.', '4d'],
+  ['v4', '1 · شاشاتك', 'شاشات باقته مرسومة: تمتلئ حيث شاهد, وتبقى إطارًا حيث لم يشاهد.', null],
+  ['v4b', '2 · جرّبها', 'ميزة واحدة لم يجرّبها من باقته, برسمتها وزر يفتحها.', '4b'],
+  ['v4c', '3 · ذكّرني', 'مفتاح واحد ليذكّره قبل الجولة, بلا أرقام.', '4c'],
+  ['v4d', '4 · الإيصال', 'عند الخصم فقط: سطران أو ثلاثة مما استمتع به فوق السعر.', '4d'],
   ['v3', 'السابقة · من البحث', 'رقم واحد وشريط الحالة, والاشتراك صفوفًا تُفتح ومربعات لما لم يجرّبه.', '3'],
 ]
 const startVersion = (): Version => {
@@ -177,7 +177,7 @@ export default function ThmPlanStatsV2() {
   // The four v4 versions are one design with four settings cards
   const ver = d.version as Version
   const v: Version = ver.startsWith('v4') ? 'v4' : ver
-  const cardLook: CardLook = ({ v4: 'ticket', v4b: 'lineup', v4c: 'board', v4d: 'season' } as Record<string, CardLook>)[ver] ?? 'ticket'
+  const cardLook: CardLook = ({ v4: 'screens', v4b: 'try', v4c: 'remind', v4d: 'receipt' } as Record<string, CardLook>)[ver] ?? 'screens'
   const st = STATES.find((x) => x.id === d.member.state)!
   // A state loads its numbers; the sliders stay free to tweak after
   const [loaded, setLoaded] = useState(d.member.state)
