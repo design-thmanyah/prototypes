@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react'
 import { Icon, NavItem, StatusBadge, tap } from '../../kit'
 import { SegmentedControl } from '../../kit/tds/mobile'
 import { unit } from '../thm-trial-figma'
@@ -63,7 +63,7 @@ export const qualityName = (i: V4In): ReactNode => (i.basic ? <>بجودة <bdi>
 
 export type Hero = { label: ReactNode; figure: ReactNode; sub?: ReactNode }
 export type Status = { text: ReactNode; tone: 'neutral' | 'red' | 'yellow' }
-export type Act = 'remind' | 'tv' | 'numbers' | 'first' | 'reactivate' | 'payment' | 'resume' | `feature:${string}` | `quality:${'auto' | 'max'}`
+export type Act = 'remind' | 'tv' | 'numbers' | 'first' | 'reactivate' | 'payment' | 'resume' | 'tv:hint' | 'tv:link' | 'invite' | `feature:${string}`
 export type Nudge = { line: ReactNode; link: string; act: Act }
 
 const TRY_LINE: Record<string, string> = {
@@ -210,22 +210,28 @@ function PlanFoot({ i, onAct, children }: { i: V4In; onAct: (a: Act) => void; ch
   )
 }
 
-/** The settings card, four directions (spec-3.md), each a different
+/** The settings card, four directions (spec-4.md), each a different
  *  mechanism inside the same shell (head: title + seal + chevron; PlanFoot):
- *    screens  1 · شاشاتك    one drawing of his TV and his phone: the TV fills
- *                            with the plan colour once he watched on it
- *    try      2 · جرّبها     one feature of his plan, its drawing and one pill;
+ *    tv     1 · على التلفاز  his plan's quality on a TV, and the phone's half of
+ *                            the TV's sign-in screen: a field for the TV's code
+ *    try    2 · جرّبها       one feature of his plan, its drawing and one pill;
  *                            untried first, a used one when nothing is left
  *                            or when the price shows
- *    shelf    3 · مزاياك     a shelf he swipes, one benefit a page: at most one
+ *    shelf  3 · مزاياك       a shelf he swipes, one benefit a page: at most one
  *                            page of proof (past 5 hours or 3 uses), then the
  *                            untried with «جرّبها»
- *    quality  4 · جودتك     the quality his matches start in, chosen once on
- *                            the card: «تلقائية» or his plan's best
+ *    share  4 · شاركها       المميزة: an invitation to the plan's second screen;
+ *                            الأساسية: direction 2
  *  Cancelled, hold, grace and paused: the head alone, the foot's button is
  *  the only job. No figure for a light user, never a zero. */
-export type CardLook = 'screens' | 'try' | 'shelf' | 'quality'
-export type Quality = 'auto' | 'max'
+export type CardLook = 'tv' | 'try' | 'shelf' | 'share'
+
+/** Empty margin of each drawing inside its 120-wide viewBox, [left, right] in viewBox units, measured from the ink (stroke included), after the round-4 flattening */
+const ART_GAP: Record<string, [number, number]> = {
+  voice: [20.3, 22.4], '4k': [21.3, 22.3], fhd: [21.3, 22.3], events: [23.6, 23.9], rewind: [29.4, 29.4],
+  multi: [10.6, 12.2], devices: [12.5, 12.5], hdr: [19.4, 25.9], ads: [26.1, 16.0],
+}
+const gapVars = (id: string) => ({ '--gl': ART_GAP[id][0], '--gr': ART_GAP[id][1] }) as CSSProperties
 
 const untriedOf = (i: V4In) => V4_FEATURES(i.basic).filter((f) => figureOf(i, f.id) <= 0)
 /** An inner control: its tap stays its own, the card's tap does not fire */
@@ -239,46 +245,71 @@ const inner = (fn: () => void, label?: string) => ({
 const quiet = (i: V4In) => i.status === 'hold' || i.status === 'grace' || i.status === 'paused' || i.status === 'cancelled'
 const nameOf = (i: V4In, id: string): ReactNode => V4_FEATURES(i.basic).find((f) => f.id === id)?.name ?? NAME[id]
 
-/** 1 · his TV and his phone, one flat drawing in the house style (−6°, one
- *  plan-colour face, black hairline, white detail). The phone is always
- *  filled: he is holding it. The quality word sits in the TV either way. */
-function ScreensArt({ basic, tvOn, lit }: { basic: boolean; tvOn: boolean; lit: boolean }) {
+/** The phone's half of the TV's sign-in screen: six digits and his TV is in.
+ *  Clicks and every key stay inside (typing, Enter and Space never open
+ *  الاشتراك). The first focus of an empty field says where the code is. */
+const stop = (e: SyntheticEvent) => e.stopPropagation()
+function CodeField({ placeholder, swap, onAct }: { placeholder: string; swap: boolean; onAct: (a: Act) => void }) {
+  const [digits, setDigits] = useState('')
+  const hinted = useRef(false)
+  const hintOnce = () => { if (!hinted.current && digits === '') { hinted.current = true; onAct('tv:hint') } }
+  const change = (e: ChangeEvent<HTMLInputElement>) => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 6)
+    if (d.length === 6) { setDigits(''); e.target.blur(); onAct('tv:link'); return }
+    setDigits(d)
+  }
   return (
-    <svg className="tp6-own__art" viewBox="-6 -4 148 100" fill="none" aria-hidden="true">
-      <g transform="rotate(-6 68 46)" strokeLinejoin="round" strokeLinecap="round" data-on={tvOn || undefined} data-lit={lit || undefined}>
-        <g className="tp6-own__tv">
-          <rect x="52.5" y="72" width="7" height="7" />
-          <rect x="41" y="78" width="30" height="6" rx="3" />
-          <rect x="2" y="10" width="108" height="63" rx="8" />
-        </g>
-        <text className="tp6-own__q" x="50" y="42" textAnchor="middle" dominantBaseline="central" direction="ltr">{basic ? 'FHD' : '4K'}</text>
-        <rect className="tp6-own__gap" x="100" y="30" width="30" height="56" rx="6" />
-        <rect className="tp6-own__phone" x="100" y="30" width="30" height="56" rx="6" />
-        <path className="tp6-own__ear" d="M111 36.5 H119" />
-      </g>
-    </svg>
+    <label className="tp6-code" data-swap={swap || undefined} onClick={stop}>
+      <input className="tp6-code__input" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6}
+        value={digits} placeholder={placeholder} aria-label="رمز الدخول الظاهر على تلفازك"
+        onKeyDown={stop} onKeyUp={stop} onFocus={hintOnce} onChange={change} />
+    </label>
   )
 }
-function Screens({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
-  const two = !i.basic && (i.used.devices ?? 0) > 0
-  const tvOn = (i.device === 'tv' && i.matches > 0) || two
-  // The TV cross-fades only when it turns on (he watched on it); never on
-  // first paint (a remount), never when it turns off, never on a plan change (keyed)
-  const prev = useRef(tvOn)
-  const lit = useRef(false)
-  if (prev.current !== tvOn) { lit.current = tvOn; prev.current = tvOn }
-  const label = `شاشاتك: الجوال، التلفاز${tvOn ? '' : ' · لم تشاهد على التلفاز بعد'}`
-  const done = tvOn && (two || i.basic)
-  const pill: { text: string; act: Act } | null = !tvOn ? { text: 'شاهد على التلفاز', act: 'tv' } : done ? null : { text: 'أضف جهازًا', act: 'feature:devices' }
+
+/** 1 · his plan's quality on a TV: a field for the TV's code, or (المميزة on
+ *  a TV, under 5 hours of 4K) a pill to the 4K sheet */
+function TvCard({ i, linked, onAct }: { i: V4In; linked: boolean; onAct: (a: Act) => void }) {
+  const tvOn = i.device === 'tv' && i.matches > 0
+  const seen = tvOn && (i.basic || (i.used['4k'] ?? 0) >= 300)
+  const ask4k = tvOn && !seen
+  const other = seen || linked
+  const artId = i.basic ? 'fhd' : '4k'
+  // The control comes in only when his sixth digit turned the field into
+  // «اربط تلفازًا آخر» in this mount; never on first paint or a dial change
+  const prev = useRef({ linked, other })
+  const swap = useRef(false)
+  if (prev.current.linked !== linked || prev.current.other !== other) {
+    swap.current = linked && !prev.current.linked && !prev.current.other && other
+    prev.current = { linked, other }
+  }
   return (
-    <span className="tp6-own" role="group" aria-label={label}>
-      <span className="tp6-own__text">
-        {done
-          ? <span className="tp6-name">التلفاز والجوال<Icon name="check-circle-fill" size={16} /></span>
-          : <span className="tp6-name">{tvOn ? 'جهازان معًا' : 'التلفاز'}</span>}
-        {pill && <span className="tfg-try" {...inner(() => onAct(pill.act), pill.text)}>{pill.text}</span>}
+    <span className="tp6-try tp6-tv" style={gapVars(artId)}>
+      <span className="tp6-tv__text">
+        {seen
+          ? <span className="tp6-name" aria-label={`${i.basic ? 'جودة FHD' : 'دقة 4K'} على تلفازك · شاهدت بها`}>{i.basic ? <>جودة <bdi>FHD</bdi></> : <>دقة <bdi>4K</bdi></>} على تلفازك<Icon name="check-circle-fill" size={16} /></span>
+          : <span className="tp6-name">{i.basic ? <>جودة <bdi>FHD</bdi></> : <>دقة <bdi>4K</bdi></>} على تلفازك</span>}
+        {ask4k
+          ? <span className="tfg-try" {...inner(() => onAct('feature:4k'), 'شاهد بدقة 4K')}><span>شاهد بدقة <bdi>4K</bdi></span></span>
+          : <CodeField key={other ? 'other' : 'first'} swap={swap.current} placeholder={other ? 'اربط تلفازًا آخر' : 'اكتب رمز التلفاز'} onAct={onAct} />}
       </span>
-      <ScreensArt basic={i.basic} tvOn={tvOn} lit={lit.current} />
+      <Art id={artId} basic={i.basic} className="tp2-art tp6-try__art" />
+    </span>
+  )
+}
+
+/** 4 · المميزة: the plan's second screen, sent to someone at home */
+function Share({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
+  const two = (i.used.devices ?? 0) > 0
+  return (
+    <span className="tp6-try tp6-share" style={gapVars('devices')}>
+      <span className="tp6-try__text">
+        {two
+          ? <span className="tp6-name" aria-label="جهازان معًا · جرّبتها">جهازان معًا<Icon name="check-circle-fill" size={16} /></span>
+          : <span className="tp6-name">شاشة ثانية في باقتك</span>}
+        <span className="tfg-try" {...inner(() => onAct('invite'), 'ادعُ من يشاهد معك · شاشة ثانية في باقتك')}>ادعُ من يشاهد معك</span>
+      </span>
+      <Art id="devices" basic={false} className="tp2-art tp6-try__art" />
     </span>
   )
 }
@@ -325,7 +356,7 @@ function Try({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
   const name = nameOf(i, f.id)
   const pill = f.used ? USED_VERB[f.id] : onTv(i, f.id) ? ON_TV : 'جرّبها'
   return (
-    <span key={f.id} className="tp6-try" data-swap={swap.current || undefined}>
+    <span key={f.id} className="tp6-try" style={gapVars(f.id)} data-swap={swap.current || undefined}>
       <span className="tp6-try__text">
         {f.used
           ? <span className="tp6-name" aria-label={`${V4_TEXT[f.id]} · جرّبتها`}>{name}<Icon name="check-circle-fill" size={16} /></span>
@@ -397,9 +428,9 @@ function Shelf({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
     <span ref={ref} className="tp6-shelf" data-single={pages.length === 1 || undefined}>
       {pages.map((pg) => {
         const pill = onTv(i, pg.id) ? ON_TV : 'جرّبها'
-        const own = { key: pg.id, className: 'tp6-page', 'data-id': pg.id, 'data-in': inView.has(pg.id) || undefined }
+        const own = { className: 'tp6-page', style: gapVars(pg.id), 'data-id': pg.id, 'data-in': inView.has(pg.id) || undefined }
         return pg.proof ? (
-          <span {...own} role="img" aria-label={`${V4_TEXT[pg.id]} · ${pg.proof.text}`}>
+          <span key={pg.id} {...own} role="img" aria-label={`${V4_TEXT[pg.id]} · ${pg.proof.text}`}>
             <Art id={pg.id} basic={i.basic} className="tp2-art tp6-page__art" />
             <span className="tp6-page__text">
               <span className="tp6-name">{nameOf(i, pg.id)}<Icon name="check-circle-fill" size={16} /></span>
@@ -407,7 +438,7 @@ function Shelf({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
             </span>
           </span>
         ) : (
-          <span {...own} {...inner(() => onAct(featAct(i, pg.id)), `${V4_TEXT[pg.id]} · ${pill}`)}>
+          <span key={pg.id} {...own} {...inner(() => onAct(featAct(i, pg.id)), `${V4_TEXT[pg.id]} · ${pill}`)}>
             <Art id={pg.id} basic={i.basic} className="tp2-art tp6-page__art" />
             <span className="tp6-page__text">
               <span className="tp6-name">{nameOf(i, pg.id)}</span>
@@ -420,55 +451,19 @@ function Shelf({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
   )
 }
 
-/** 4 · the quality his matches start in, chosen once on the card. White
- *  only (the plan colour stays in the seal); a radio group of two. */
-function QualityPick({ i, value, onAct }: { i: V4In; value: Quality; onAct: (a: Act) => void }) {
-  const opts: { v: Quality; label: ReactNode }[] = [
-    { v: 'auto', label: 'تلقائية' },
-    { v: 'max', label: i.basic ? <bdi>FHD</bdi> : <>قصوى <bdi>4K</bdi></> },
-  ]
-  // The checked background cross-fades only after his own tap or key, never
-  // when a dial (state, plan) brings a different default
-  const asked = useRef<Quality | null>(null)
-  if (asked.current !== null && asked.current !== value) asked.current = null
-  const choose = (v: Quality) => { if (v !== value) { asked.current = v; onAct(`quality:${v}`) } }
-  const group = useRef<HTMLSpanElement>(null)
-  return (
-    <span className="tp6-quality">
-      <span className="tp6-name">جودة مبارياتك</span>
-      <span ref={group} className="tp6-seg" role="radiogroup" aria-label="جودة مبارياتك" data-asked={asked.current === value || undefined} onClick={(e) => e.stopPropagation()}>
-        {opts.map((o) => (
-          <span key={o.v} className="tp6-seg__item" role="radio" aria-checked={o.v === value} tabIndex={o.v === value ? 0 : -1} data-cursor="hand"
-            onClick={(e) => { e.stopPropagation(); choose(o.v) }}
-            onKeyDown={(e) => {
-              const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ']
-              if (!keys.includes(e.key)) return
-              e.preventDefault(); e.stopPropagation()
-              const to: Quality = e.key === 'Enter' || e.key === ' ' ? o.v : o.v === 'auto' ? 'max' : 'auto'
-              choose(to)
-              requestAnimationFrame(() => group.current?.querySelector<HTMLElement>(`[data-v="${to}"]`)?.focus())
-            }}
-            data-v={o.v}>
-            <span>{o.label}</span>
-          </span>
-        ))}
-      </span>
-    </span>
-  )
-}
-
-export function V4Card({ i, look = 'screens', onAct, onOpen, quality = 'auto' }: {
+export function V4Card({ i, look = 'tv', onAct, onOpen, linked = false }: {
   i: V4In; look?: CardLook; onAct: (a: Act) => void; onOpen: () => void
-  /** Quality: his choice, lifted so it survives a remount of the card */
-  quality?: Quality
+  /** 1 · على التلفاز: he typed a TV's code in this session (lifted, so a
+   *  change of state, plan or device clears it) */
+  linked?: boolean
 }) {
   const open = { ...tap(onOpen), 'data-target': 'sub', 'data-cursor': 'hand' }
   const foot = footOf(i)
   const body = quiet(i) ? null
-    : look === 'screens' ? <Screens key={`${i.basic}`} i={i} onAct={onAct} />
-    : look === 'try' ? <Try i={i} onAct={onAct} />
+    : look === 'tv' ? <TvCard key={`${i.basic}/${i.device}`} i={i} linked={linked} onAct={onAct} />
+    : look === 'try' || (look === 'share' && i.basic) ? <Try i={i} onAct={onAct} />
     : look === 'shelf' ? <Shelf key={pagesOf(i).map((pg) => pg.id).join()} i={i} onAct={onAct} />
-    : <QualityPick i={i} value={quality} onAct={onAct} />
+    : <Share i={i} onAct={onAct} />
   return (
     <div className="tfg-plan tp4-entry" data-plan={planAttr(i.basic)} data-look={look} data-alert={foot?.alert || undefined}>
       <div className="tfg-plan__card tp4-entry__card" {...open}>

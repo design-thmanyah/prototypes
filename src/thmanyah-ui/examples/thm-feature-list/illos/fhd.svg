@@ -1,0 +1,11 @@
+<svg viewBox="0 22.5 120 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- FHD: the TV of 4k.svg, flat, green; the word drawn in white strokes -->
+<g transform="translate(60 60) rotate(-6) translate(-60 -60)" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="56.5" y="77" width="7" height="7" fill="#00BC6D" stroke="black" stroke-width="0.6"/>
+  <rect x="45" y="83" width="30" height="6" rx="3" fill="#00BC6D" stroke="black" stroke-width="0.6"/>
+  <rect x="24" y="32" width="72" height="46" rx="8" fill="#00BC6D" stroke="black" stroke-width="0.6"/>
+  <path d="M34 67 V43 H44 M34 54.5 H42" stroke="white" stroke-width="4"/>
+  <path d="M51 43 V67 M63 43 V67 M51 55 H63" stroke="white" stroke-width="4"/>
+  <path d="M70 43 V67 H76 Q86 67 86 55 Q86 43 76 43 H70" stroke="white" stroke-width="4"/>
+</g>
+</svg>

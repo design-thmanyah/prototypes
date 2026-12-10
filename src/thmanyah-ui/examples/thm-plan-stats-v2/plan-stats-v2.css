@@ -516,61 +516,56 @@
 .tp2 .tp4-entry .tfg-badge { letter-spacing: 0; }
 .tp2 .tp6-name { display: inline-flex; align-items: center; gap: 6px; font: 700 15px/20px var(--ss-font); color: #fff; }
 .tp2 .tp6-name > .ss-icon { flex: none; }
-.tp2 :is(.tp6-own .tfg-try, .tp6-try .tfg-try, .tp6-page[role="button"], .tp6-seg__item):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tp2 :is(.tp6-try .tfg-try, .tp6-page[role="button"]):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tp2 .tp4-entry { --tp6-plan: #e2b719; }
 .tp2 .tp4-entry[data-plan="basic"] { --tp6-plan: #00bc6d; }
 /* a pill inside the card: 32 high, its target 48 */
-.tp2 :is(.tp6-own, .tp6-try) .tfg-try { position: relative; cursor: pointer; }
-.tp2 :is(.tp6-own, .tp6-try) .tfg-try::after { content: ""; position: absolute; inset: -8px -12px; }
+.tp2 .tp6-try .tfg-try { position: relative; cursor: pointer; }
+.tp2 .tp6-try .tfg-try::after { content: ""; position: absolute; inset: -8px -12px; }
 
-/* 1 · شاشاتك: one drawing of his TV and his phone; the TV fills with the plan
-   colour once he watched on it */
-.tp2 .tp6-own { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.tp2 .tp6-own__text { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
-.tp2 .tp6-own__art { display: block; flex: none; width: 132px; height: auto; margin-inline-end: -6px; overflow: visible; }
-.tp2 .tp6-own__tv rect { fill: var(--tp6-plan); fill-opacity: 0; stroke: rgba(255, 255, 255, 0.24); stroke-width: 1.5; }
-.tp2 .tp6-own__q { font: 700 15px var(--ss-font); fill: rgba(255, 255, 255, 0.5); }
-/* black on the plan colour: white measures 1.9:1 on gold and 2.5:1 on green
-   (fails AA); black is 11:1 and 8.4:1 */
-.tp2 [data-on] > .tp6-own__tv rect { fill-opacity: 1; stroke: #000; stroke-width: 0.6; }
-.tp2 [data-on] > .tp6-own__q { fill: #000; }
-.tp2 .tp6-own__gap { fill: #1a1a1a; stroke: #1a1a1a; stroke-width: 4; }
-.tp2 .tp6-own__phone { fill: var(--tp6-plan); stroke: #000; stroke-width: 0.6; }
-.tp2 .tp6-own__ear { stroke: #fff; stroke-width: 2.4; }
-/* the cross-fade runs only when the TV turns on (data-lit), never on first
-   paint, never when it turns off, never on a plan change (keyed) */
-.tp2 [data-lit] > .tp6-own__tv > rect { transition: fill-opacity 240ms var(--tfg-ease-out), stroke 240ms var(--tfg-ease-out); }
-.tp2 [data-lit] > .tp6-own__q { transition: fill 240ms var(--tfg-ease-out); }
-
-/* 2 · جرّبها: one feature, its drawing and its pill */
+/* 2 · جرّبها (and 1 and 4 in its skeleton): one feature, its drawing and its
+   pill. The drawing is trimmed to its ink (--gl/--gr, viewBox units of 120)
+   so the ink's end-side edge sits on the chevron glyph's (5.6px inside the
+   20px icon) */
 .tp2 .tp6-try { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .tp2 .tp6-try[data-swap] { animation: tfg-swap 200ms var(--tfg-ease-out) both; }
 .tp2 .tp6-try__text { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
-.tp2 .tp6-try__art { flex: none; width: 100px; margin-inline-end: -6px; }
+.tp2 .tp6-try__art { flex: none; width: 100px; margin-inline-end: calc(5.6px - var(--gl) * 100px / 120); }
 
-/* 3 · مزاياك: a shelf, one benefit a page; half of the next page's drawing
-   (40 of its 80px, measured to the card's edge: 16 padding + the gap's
-   leftover + the drawing's -6 margin) peeks at 40% (the only swipe cue: no
-   dots, no count) */
+/* 1 · على التلفاز: the phone's half of the TV's sign-in screen, a field in
+   the pill's own frost (40 high for typing, its target 48) */
+.tp2 .tp6-tv__text { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
+.tp2 .tp6-code { position: relative; display: flex; align-items: center; width: 100%; max-width: 200px; height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 999px; background: rgba(255, 255, 255, 0.12); cursor: text; }
+.tp2 .tp6-code::after { content: ""; position: absolute; inset: -4px 0; }
+.tp2 .tp6-code:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+.tp2 .tp6-code[data-swap] { animation: tfg-swap 200ms var(--tfg-ease-out) both; }
+.tp2 .tp6-code__input { position: relative; z-index: 1; width: 100%; min-width: 0; border: 0; outline: 0; background: none; padding: 0; text-align: right; color: #fff; caret-color: #fff; font: 700 15px/20px var(--ss-font); font-variant-numeric: tabular-nums; }
+.tp2 .tp6-code__input::placeholder { font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.75); opacity: 1; }
+
+/* 3 · مزاياك: a shelf, one benefit a page. The next page begins 64px before
+   the content edge, so its 64px drawing shows whole, dimmed (the only swipe
+   cue: no dots, no count). Each drawing is trimmed to its ink so the first
+   one starts on the title's edge */
 .tp2 .tp6-shelf { display: flex; gap: 12px; margin: -4px -16px; padding: 4px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .tp2 .tp6-shelf::-webkit-scrollbar { display: none; }
-.tp2 .tp6-page { display: flex; flex: none; align-items: center; gap: 12px; width: calc(100% - 30px); min-height: 60px; border-radius: 10px; scroll-snap-align: start; }
-.tp2 .tp6-shelf[data-single] .tp6-page { width: 100%; }
-.tp2 .tp6-page__art { flex: none; width: 80px; margin-inline-start: -6px; transition: opacity 160ms var(--tfg-ease-out); }
-.tp2 .tp6-page:not([data-in]) .tp6-page__art { opacity: 0.4; }
-.tp2 .tp6-page__text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.tp2 .tp6-page { display: flex; flex: none; align-items: center; gap: 12px; width: calc(100% - 76px); min-height: 60px; border-radius: 10px; scroll-snap-align: start; }
+.tp2 .tp6-page__art { flex: none; width: 64px; margin-inline-start: calc(var(--gr) * -64px / 120); margin-inline-end: calc(var(--gl) * -64px / 120); transition: opacity 160ms var(--tfg-ease-out), filter 160ms var(--tfg-ease-out); }
+/* a white-alpha ghost of the same drawing (24% plan colour read as olive and
+   forest at 1x), taking its colour as its page snaps in */
+.tp2 .tp6-page:not([data-in]) .tp6-page__art { filter: grayscale(1); opacity: 0.32; }
+.tp2 .tp6-page__text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; transition: opacity 160ms var(--tfg-ease-out); }
+/* the trim leaves 12px of the content box and the 16px padding after the
+   peeking drawing: the next page's words would show cut there, so only its
+   drawing peeks, and its words come in as it snaps */
+.tp2 .tp6-page:not([data-in]) .tp6-page__text { opacity: 0; }
 .tp2 .tp6-page .tfg-try { pointer-events: none; }
-
-/* 4 · جودتك: two segments, white only; the checked one is white with black words */
-.tp2 .tp6-quality { display: flex; flex-direction: column; gap: 12px; }
-.tp2 .tp6-seg { display: grid; grid-template-columns: 1fr 1fr; height: 44px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); cursor: auto; }
-.tp2 .tp6-seg__item { position: relative; display: grid; place-items: center; border-radius: 8px; font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.75); cursor: pointer; }
-.tp2 .tp6-seg[data-asked] .tp6-seg__item { transition: background-color 160ms var(--tfg-ease-out), color 160ms var(--tfg-ease-out); }
-.tp2 .tp6-seg__item::after { content: ""; position: absolute; inset: -4px 0; }
-.tp2 .tp6-seg__item[aria-checked="true"] { background: #fff; color: #000; font-weight: 700; cursor: default; }
+/* a single page: direction 2's geometry, the drawing under the chevron */
+.tp2 .tp6-shelf[data-single] .tp6-page { width: 100%; flex-direction: row-reverse; justify-content: space-between; }
+.tp2 .tp6-shelf[data-single] .tp6-page__art { width: 100px; margin-inline-start: 0; margin-inline-end: calc(5.6px - var(--gl) * 100px / 120); }
 
 @media (prefers-reduced-motion: reduce) {
-  .tp2 :is(.tp6-own__tv rect, .tp6-own__q, .tp6-page__art, .tp6-seg__item) { transition: none !important; }
-  .tp2 .tp6-try[data-swap] { animation: none; }
+  .tp2 :is(.tp6-page__art, .tp6-page__text) { transition: none !important; }
+  .tp2 :is(.tp6-try, .tp6-code)[data-swap] { animation: none; }
   .tp2 .tp6-shelf { scroll-behavior: auto; }
 }
+
