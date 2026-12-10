@@ -150,6 +150,11 @@ type Tile = { id: string; name: ReactNode; num: ReactNode }
 const countNum = (k: number, word: ReactNode) => <span className="tfg-tile__num"><bdi className="tfg-n">{k.toLocaleString('en-US')}</bdi><span className="tfg-unit">{word}</span></span>
 const wordNum = (w: ReactNode) => <span className="tfg-tile__num"><span className="tfg-n">{w}</span></span>
 const NAME: Record<string, ReactNode> = { events: 'أحداث المباراة', rewind: 'الرجوع في البث', voice: 'اختيار التعليق', multi: 'مباراتان في شاشة', devices: 'جهازان معًا', ads: 'بدون إعلانات' }
+/** Plain names, for labels read aloud */
+const V4_TEXT: Record<string, string> = {
+  '4k': 'دقة 4K', hdr: 'ألوان HDR', ads: 'بدون إعلانات', voice: 'اختيار التعليق', events: 'أحداث المباراة',
+  rewind: 'الرجوع في البث', devices: 'جهازان معًا', multi: 'مباراتان في شاشة',
+}
 function tilesOf(i: V4In): Tile[] {
   if (i.status === 'hold') return []
   if (i.matches === 0) return [
@@ -166,6 +171,9 @@ function tilesOf(i: V4In): Tile[] {
   return [tile(first), first === 'ads' ? { id: 'match', name: 'شاهدت', num: countNum(i.matches, unit(i.matches, 'match')) } : tile('ads')]
 }
 
+/** A price and its period on one line: never an orphan «سنويًا.» (narrow
+ *  no-break space before ﷼) */
+const price = (x: number, per?: string) => <b style={{ whiteSpace: 'nowrap' }}>{n(x)}{'\u202F'}﷼{per && <> {per}</>}</b>
 /** The footer line, only when the plan has something to say */
 function footOf(i: V4In): { text: ReactNode; alert?: boolean; action?: { label: string; act: Act } } | null {
   const p = PRICE(i.basic, i.billing)
@@ -176,9 +184,9 @@ function footOf(i: V4In): { text: ReactNode; alert?: boolean; action?: { label: 
   if (i.status === 'paused') return { text: <>اشتراكك متوقف مؤقتًا ويستأنف في <b>{n(12)} يناير</b>.</>, action: { label: 'استئناف الاشتراك', act: 'resume' } }
   if (i.status === 'partner') return { text: <>تدير اشتراكك من <bdi>stc tv</bdi>.</> }
   if (!charge) return null
-  if (i.trial) return { text: <>تنتهي تجربتك المجانية <b>{i.basic ? 'غدًا' : 'بعد يومين'}</b>، بعدها يُخصم منك <b>{n(p.now)}﷼ {p.per}</b>.</> }
-  if (i.billing === 'offer') return { text: <>ينتهي العرض في <b>{n(17)} ديسمبر</b>، بعده يتجدد اشتراكك بـ<b>{n(p.after!)}﷼ شهريًا</b>.</> }
-  return { text: <>يتجدد اشتراكك في <b>{n(i.billing === 'yearly' ? 17 : 12)} ديسمبر</b> بـ<b>{n(p.now)}﷼</b>.</> }
+  if (i.trial) return { text: <>تنتهي تجربتك المجانية <b>{i.basic ? 'غدًا' : 'بعد يومين'}</b>، بعدها يُخصم منك {price(p.now, p.per)}.</> }
+  if (i.billing === 'offer') return { text: <>ينتهي العرض في <b>{n(17)} ديسمبر</b>، بعده يتجدد اشتراكك بـ{price(p.after!, 'شهريًا')}.</> }
+  return { text: <>يتجدد اشتراكك في <b>{n(i.billing === 'yearly' ? 17 : 12)} ديسمبر</b> بـ{price(p.now)}.</> }
 }
 
 const PlanTitle = ({ basic }: { basic: boolean }) => (
@@ -202,18 +210,20 @@ function PlanFoot({ i, onAct, children }: { i: V4In; onAct: (a: Act) => void; ch
   )
 }
 
-/** The settings card, four directions (PATTERNS.md §2), each a different
+/** The settings card, four directions (spec-2.md), each a different
  *  mechanism inside the same shell (head: title + seal + chevron; PlanFoot):
- *    screens  1 · شاشاتك   the screens his plan covers, drawn as slots, filled
- *                          where he has watched; no words
- *    try      2 · جرّبها    one untried feature of his plan, its drawing and a
- *                          button that opens it
- *    remind   3 · ذكّرني    one switch: remind me before the round
- *    receipt  4 · الإيصال   at a charge only, two or three plain lines of what
- *                          he used, above the price in the foot
- *  Hold, grace and paused: the head alone (and the foot). No usage figure
- *  for a light user, never a zero. */
-export type CardLook = 'screens' | 'try' | 'remind' | 'receipt'
+ *    screens  1 · شاشاتك    his two screens, captioned; filled where he has
+ *                            watched, an outline with an offer where not
+ *    try      2 · جرّبها     one feature of his plan, its drawing and one pill;
+ *                            untried first, a used one when nothing is left
+ *                            or when the price shows
+ *    shelf    3 · مزاياك     a shelf he swipes, one benefit a page: used ones
+ *                            first with the amount in their own unit, then
+ *                            the untried with «جرّبها»
+ *    listen   4 · اسمع الآن  one episode and a play button, played in place
+ *  Cancelled, hold, grace and paused: the head alone, the foot's button is
+ *  the only job. No figure for a light user, never a zero. */
+export type CardLook = 'screens' | 'try' | 'shelf' | 'listen'
 
 const untriedOf = (i: V4In) => V4_FEATURES(i.basic).filter((f) => figureOf(i, f.id) <= 0)
 /** An inner control: its tap stays its own, the card's tap does not fire */
@@ -224,112 +234,171 @@ const inner = (fn: () => void, label?: string) => ({
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); fn() }
   },
 })
-const quiet = (i: V4In) => i.status === 'hold' || i.status === 'grace' || i.status === 'paused'
+const quiet = (i: V4In) => i.status === 'hold' || i.status === 'grace' || i.status === 'paused' || i.status === 'cancelled'
+const nameOf = (i: V4In, id: string): ReactNode => V4_FEATURES(i.basic).find((f) => f.id === id)?.name ?? NAME[id]
 
-/** 1 · the screens he owns: filled where he has watched, an outline where not */
+/** 1 · the screens he owns: filled where he has watched, an outline with an
+ *  offer where not. Keyed by plan and device (V4Card), so only a change of
+ *  what he watched fills a slot with motion. */
 function Screens({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
   const two = !i.basic && (i.used.devices ?? 0) > 0
   const tvOn = (i.device === 'tv' && i.matches > 0) || two
   const phoneOn = (i.device === 'phone' && i.matches > 0) || two
-  const live = i.status !== 'cancelled' && !i.basic
-  const slot = (kind: 'phone' | 'tv', on: boolean, act: Act | null) => {
-    const name = kind === 'phone' ? 'الجوال' : i.basic ? 'التلفاز · FHD' : 'التلفاز · 4K HDR'
-    const label = on ? name : `${name} · لم تشاهد عليه بعد`
-    const props = live && act ? inner(() => onAct(act), label) : { role: 'img' as const, 'aria-label': label }
-    return (
-      <span key={kind} className="tp6-screen" data-kind={kind} data-on={on || undefined} {...props}>
-        {kind === 'tv' && (
-          <span className="tp6-screen__q" aria-hidden>
-            {(i.basic ? ['FHD'] : ['4K', 'HDR']).map((q) => <span key={q} className="tfg-badge">{q}</span>)}
-          </span>
-        )}
-      </span>
-    )
+  const phoneOffer = !i.basic && !phoneOn && tvOn
+  // A slot that turned on since the last change: its icon fades in with the fill
+  const prev = useRef({ phoneOn, tvOn })
+  const lit = useRef({ phone: false, tv: false })
+  if (prev.current.phoneOn !== phoneOn || prev.current.tvOn !== tvOn) {
+    lit.current = { phone: phoneOn && !prev.current.phoneOn, tv: tvOn && !prev.current.tvOn }
+    prev.current = { phoneOn, tvOn }
   }
+  const off = ' · لم تشاهد عليه بعد'
   return (
     <span className="tp6-screens">
-      {!i.basic && slot('phone', phoneOn, !phoneOn && tvOn ? 'feature:devices' : null)}
-      {slot('tv', tvOn, tvOn ? null : 'tv')}
+      <span className="tp6-dev" data-kind="phone">
+        <span className="tp6-screen" data-kind="phone" data-on={phoneOn || undefined} data-lit={lit.current.phone || undefined}
+          {...(phoneOffer ? inner(() => onAct('feature:devices'), `الجوال${off}`) : { role: 'img' as const, 'aria-label': phoneOn ? 'الجوال' : `الجوال${off}` })}>
+          <Icon key={phoneOn ? 'on' : phoneOffer ? 'offer' : 'off'} name={phoneOffer ? 'plus' : 'mobile'} size={20} className="tp6-screen__icon" />
+        </span>
+        <span className="tp6-cap" aria-hidden>الجوال</span>
+      </span>
+      <span className="tp6-dev" data-kind="tv">
+        <span className="tp6-screen" data-kind="tv" data-on={tvOn || undefined} data-lit={lit.current.tv || undefined}
+          {...(tvOn ? { role: 'img' as const, 'aria-label': 'التلفاز' } : inner(() => onAct('tv'), `التلفاز${off}`))}>
+          {tvOn ? <Icon key="on" name="tv" size={24} className="tp6-screen__icon" /> : <span className="tfg-try">شاهد على التلفاز</span>}
+        </span>
+        <span className="tp6-cap" aria-hidden>
+          التلفاز
+          {(i.basic ? ['FHD'] : ['4K', 'HDR']).map((q) => <span key={q} className="tfg-badge">{q}</span>)}
+        </span>
+      </span>
     </span>
   )
 }
 
-/** 2 · one feature, one action, easiest first by real adoption */
-const TRY_ORDER = ['voice', 'rewind', 'events', '4k', 'devices', 'multi', 'hdr']
+/** The features he can go and do (not ads, not quality) */
+const ACTIVE = (basic: boolean) => ['events', 'rewind', 'voice', 'multi', ...(basic ? [] : ['devices'])]
+/** Easiest first by real adoption; on a phone 4K and HDR go last */
+const orderOf = (i: V4In) => (i.device === 'phone'
+  ? ['voice', 'rewind', 'events', 'devices', 'multi', '4k', 'hdr']
+  : ['voice', 'rewind', 'events', '4k', 'devices', 'multi', 'hdr'])
+/** 4K and HDR cannot be tried on a phone: the pill sends him to the TV */
+const onTv = (i: V4In, id: string) => i.device === 'phone' && (id === '4k' || id === 'hdr')
+const featAct = (i: V4In, id: string): Act => (onTv(i, id) ? 'tv' : `feature:${id}`)
+
+/** 2 · one feature, one action */
+function tryPick(i: V4In): { id: string; used: boolean } | null {
+  const left = untriedOf(i).map((f) => f.id)
+  const next = orderOf(i).find((id) => left.includes(id))
+  const act = ACTIVE(i.basic).map((id) => ({ id, v: i.used[id] ?? 0 }))
+  const used = act.filter((c) => c.v >= 2).sort((a, b) => b.v / TYPICAL[b.id] - a.v / TYPICAL[a.id])[0]
+    ?? act.filter((c) => c.v > 0).sort((a, b) => b.v - a.v)[0]
+  const priceShows = rules(i).moment === 'charge' && i.status === 'active'
+  if (priceShows && used) return { id: used.id, used: true }
+  if (next) return { id: next, used: false }
+  return used ? { id: used.id, used: true } : null
+}
 function Try({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
-  const left = untriedOf(i)
-  const f = TRY_ORDER.map((id) => left.find((x) => x.id === id)).find(Boolean)
-  // Swap only when the one shown was tried, never on first paint
-  const prev = useRef(f?.id)
+  const f = tryPick(i)
+  // Swap only when the one shown became used, under the same plan and device.
+  // Never on first paint, a plan, device or moment change, or the row coming back.
+  const prev = useRef({ id: f?.id, basic: i.basic, device: i.device, fig: f ? figureOf(i, f.id) : 0 })
   const swap = useRef(false)
-  if (f && prev.current !== f.id) {
-    swap.current = !!prev.current && !left.some((x) => x.id === prev.current)
-    prev.current = f.id
+  const p = prev.current
+  if (p.id !== f?.id || p.basic !== i.basic || p.device !== i.device) {
+    swap.current = !!f && !!p.id && p.basic === i.basic && p.device === i.device && p.fig <= 0 && figureOf(i, p.id) > 0
+    prev.current = { id: f?.id, basic: i.basic, device: i.device, fig: f ? figureOf(i, f.id) : 0 }
   }
   if (!f) return null
-  const act: Act = f.id === '4k' && i.device === 'phone' ? 'tv' : `feature:${f.id}`
+  const name = nameOf(i, f.id)
+  const pill = f.used ? 'افتحها' : onTv(i, f.id) ? 'على التلفاز' : 'جرّبها'
   return (
     <span key={f.id} className="tp6-try" data-swap={swap.current || undefined}>
       <span className="tp6-try__text">
-        <span className="tp6-try__name">{f.name}</span>
-        <span className="tfg-try" {...inner(() => onAct(act))}>جرّبها</span>
+        {f.used
+          ? <span className="tp6-name" aria-label={`${V4_TEXT[f.id]} · جرّبتها`}>{name}<Icon name="check-circle-fill" size={16} /></span>
+          : <span className="tp6-name">{name}</span>}
+        <span className="tfg-try" {...inner(() => onAct(f.used ? `feature:${f.id}` : featAct(i, f.id)), `${pill} · ${V4_TEXT[f.id]}`)}>{pill}</span>
       </span>
       <Art id={f.id} basic={i.basic} className="tp2-art tp6-try__art" />
     </span>
   )
 }
 
-/** 3 · one switch, the same for every member. White only: green means pay */
-function Remind({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
-  const [on, setOn] = useState(false)
-  const label = i.tonight ? 'ذكّرني قبل مباراة الليلة' : 'ذكّرني قبل الجولة'
-  const flip = () => { const next = !on; setOn(next); if (next) onAct('remind') }
-  return (
-    <span className="tp6-remind">
-      <span className="tfg-body"><b>{label}</b></span>
-      <span className="tp6-switch" {...inner(flip, label)} role="switch" aria-checked={on} data-on={on || undefined}><span className="tp6-switch__knob" /></span>
-    </span>
-  )
-}
-
-/** 4 · what he used, beside the price, only when the price shows and only
- *  if two or more lines clear the floor */
-function Receipt({ i }: { i: V4In }) {
-  const name = (id: string): ReactNode => (id === 'quality' ? (i.basic ? <>جودة <bdi>FHD</bdi></> : <>دقة <bdi>4K</bdi></>) : NAME[id])
-  const lines = [
-    { id: 'quality', v: qualityMin(i), timed: true },
-    { id: 'ads', v: i.minutes, timed: true },
-    ...['events', 'rewind', 'voice', 'multi', ...(i.basic ? [] : ['devices'])].map((id) => ({ id, v: i.used[id] ?? 0, timed: false })),
-  ].filter((c) => (c.timed ? c.v >= 60 : c.v >= 2))
-    .sort((a, b) => b.v / TYPICAL[b.id] - a.v / TYPICAL[a.id])
-    .slice(0, 3)
-  if (lines.length < 2) return null
-  const amount = (c: (typeof lines)[number]) => {
-    if (!c.timed) return times(c.v)
+/** 3 · his plan on a shelf, one benefit a page: what he used first, in its
+ *  own unit, then what he has not tried. Past the floor only (an hour, or
+ *  two uses); quality and ads never together (the same hours). */
+type Page = { id: string; amount?: ReactNode }
+function pagesOf(i: V4In): Page[] {
+  const q = qualityMin(i)
+  const passive = i.basic || q < 60 ? { id: 'ads', v: i.minutes, k: 'ads' } : { id: '4k', v: q, k: 'quality' }
+  const used = [
+    ...(passive.v >= 60 ? [passive] : []),
+    ...ACTIVE(i.basic).map((id) => ({ id, v: i.used[id] ?? 0, k: id })).filter((c) => c.v >= 2),
+  ].sort((a, b) => b.v / TYPICAL[b.k] - a.v / TYPICAL[a.k]).slice(0, 3)
+  const below = (id: string) => (id === '4k' || id === 'hdr' ? figureOf(i, id) < 60 : figureOf(i, id) < 2)
+  const mine = V4_FEATURES(i.basic).map((f) => f.id)
+  const untried = orderOf(i).filter((id) => mine.includes(id) && below(id) && !used.some((u) => u.id === id))
+  const amount = (c: (typeof used)[number]): ReactNode => {
+    if (c.k !== 'ads' && c.k !== 'quality') return times(c.v)
     const d = about(c.v)
     return <>{d.pre} {d.num !== undefined && <>{n(d.num)} </>}{d.word}</>
   }
+  return [...used.map((c) => ({ id: c.id, amount: amount(c) })), ...untried.map((id) => ({ id }))]
+}
+function Shelf({ i, onAct }: { i: V4In; onAct: (a: Act) => void }) {
+  const pages = pagesOf(i)
   return (
-    <span className="tp6-receipt">
-      {lines.map((c) => (
-        <span key={c.id} className="tp6-receipt__line">
-          <span className="tfg-body">{name(c.id)}</span>
-          <span className="tfg-body"><b>{amount(c)}</b></span>
-        </span>
-      ))}
+    // The shelf is his to swipe: a tap between pages does not open الاشتراك.
+    // A new order is a new shelf from its first page (keyed), never a snap
+    // that follows the page he was on.
+    <span key={pages.map((pg) => pg.id).join()} className="tp6-shelf" data-single={pages.length === 1 || undefined} onClick={(e) => e.stopPropagation()}>
+      {pages.map((pg) => {
+        const used = pg.amount !== undefined
+        const pill = onTv(i, pg.id) ? 'على التلفاز' : 'جرّبها'
+        return (
+          <span key={pg.id} className="tp6-page" {...inner(() => onAct(used ? `feature:${pg.id}` : featAct(i, pg.id)), used ? `${V4_TEXT[pg.id]} · جرّبتها` : `${V4_TEXT[pg.id]} · ${pill}`)}>
+            <Art id={pg.id} basic={i.basic} className="tp2-art tp6-page__art" />
+            <span className="tp6-page__text">
+              <span className="tp6-name">{nameOf(i, pg.id)}{used && <Icon name="check-circle-fill" size={16} />}</span>
+              {used ? <span className="tfg-body">{pg.amount}</span> : <span className="tfg-try">{pill}</span>}
+            </span>
+          </span>
+        )
+      })}
     </span>
   )
 }
 
-export function V4Card({ i, look = 'screens', onAct, onOpen }: { i: V4In; look?: CardLook; onAct: (a: Act) => void; onOpen: () => void }) {
+/** 4 · something to play now. Mock: the app's newest episode. Not real data. */
+const EPISODE = { title: 'حلقة فنجان الجديدة', minutes: 48 }
+function Listen({ playing, onPlay }: { playing: boolean; onPlay: () => void }) {
+  return (
+    <span className="tp6-listen">
+      <span className="tp6-listen__text">
+        <span className="tp6-name tp6-listen__title">{EPISODE.title}</span>
+        <span className="tfg-body">{n(EPISODE.minutes)} دقيقة · بدون إعلانات</span>
+      </span>
+      <span className="tp6-play" data-playing={playing || undefined} {...inner(onPlay, playing ? 'إيقاف مؤقت' : 'تشغيل')} aria-pressed={playing}>
+        <Icon name="play-fill" size={20} className="tp6-play__icon tp6-play__icon--play" />
+        <Icon name="pause-fill" size={20} className="tp6-play__icon tp6-play__icon--pause" />
+      </span>
+    </span>
+  )
+}
+
+export function V4Card({ i, look = 'screens', onAct, onOpen, playing = false, onPlay }: {
+  i: V4In; look?: CardLook; onAct: (a: Act) => void; onOpen: () => void
+  /** Listen: lifted so it survives a remount of the card */
+  playing?: boolean; onPlay?: () => void
+}) {
   const open = { ...tap(onOpen), 'data-target': 'sub', 'data-cursor': 'hand' }
   const foot = footOf(i)
-  const st = i.status
   const body = quiet(i) ? null
-    : look === 'screens' ? <Screens i={i} onAct={onAct} />
-    : look === 'try' ? (st === 'cancelled' ? null : <Try i={i} onAct={onAct} />)
-    : look === 'remind' ? (st === 'cancelled' ? null : <Remind i={i} onAct={onAct} />)
-    : foot && (st === 'active' || st === 'cancelled') ? <Receipt i={i} /> : null
+    : look === 'screens' ? <Screens key={`${i.basic}-${i.device}`} i={i} onAct={onAct} />
+    : look === 'try' ? <Try i={i} onAct={onAct} />
+    : look === 'shelf' ? <Shelf i={i} onAct={onAct} />
+    : <Listen playing={playing} onPlay={() => onPlay?.()} />
   return (
     <div className="tfg-plan tp4-entry" data-plan={planAttr(i.basic)} data-look={look} data-alert={foot?.alert || undefined}>
       <div className="tfg-plan__card tp4-entry__card" {...open}>
