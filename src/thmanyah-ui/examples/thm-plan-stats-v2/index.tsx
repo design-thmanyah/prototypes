@@ -1,11 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { DialRoot, useDialKitController } from 'dialkit'
+import 'dialkit/styles.css'
 import { Icon, NavItem, Phone, Stage, StatusBadge, Toast, UserInfo, tap, useSteps, type IconName } from '../../kit'
 import { Sheet, SheetTop } from '../../kit/tds/mobile'
+import { SectionTitle } from '../../kit/tds'
 import { COPY } from '../thm-trial-tiles'
 import { TILES, unit } from '../thm-trial-figma'
 import { Line } from '../thm-trial-benefits'
 import { DurNum, durText } from '../thm-plan-stats/dur'
 import { Shot } from './shot'
+import { GlassBadge } from './glass-badge'
+import { V4Card, V4Plan, v4Pill, PRICE, type Act, type Billing, type CardLook, type Device, type Moment, type SubStatus, type V4In } from './v4'
+import { EnjoyedRows, ResearchCard, TryTiles, type Enjoyed, type StripCell } from './research'
 import { HEADLINE, SmallBanner } from './banner'
 import { FigureCard, ListCard, MiniCard, OneCard, Photo, ProCard, PromoCard, TilesCard, ValueCard, type Feat, type Foot, type Hero } from './subcard'
 import '../thm-trial-benefits/benefits.css'
@@ -42,28 +48,24 @@ type Screen = 'settings' | 'plan' | 'manage'
 // replace the moving shots.
 // v2 comes in three directions, all close to talabat pro's account card:
 // أ the card as it is, ب its small card (?v=2c).
-type Version = 'v1' | 'v2' | 'v2c' | 'v2d' | 'v2e' | 'v2f' | 'v2g' | 'v2h' | 'v2i'
+type Version = 'v1' | 'v4' | 'v4b' | 'v4c' | 'v4d' | 'v3' | 'v2' | 'v2c' | 'v2d' | 'v2e' | 'v2f' | 'v2g' | 'v2h' | 'v2i'
 const VERSIONS: [Version, string, string, string | null][] = [
-  ['v2', 'النسخة الثانية أ · بطاقة برو', 'رقم كبير, ثلاث مزايا, وشريط بلون الباقة لما لم يجرّبه.', null],
-  ['v2c', 'النسخة الثانية ب · مختصرة', 'عنوان وسطر وزر, والرسمة على الجانب.', '2c'],
-  ['v2d', 'المراجع ج · سطر القيمة', 'طلبات برو وأوبر: الرقم في سطر, منذ متى, و«جرّبها» مكان الرقم.', '2d'],
-  ['v2e', 'المراجع د · بطاقة عرض', 'أوبر: عنوان وسطر, والرسمة تخرج من الزاوية, بلا زر.', '2e'],
-  ['v2f', 'المراجع هـ · قائمة', 'يوتيوب بريميوم: ما استمتع به صفوفًا, ورقمه في آخر الصف.', '2f'],
-  ['v2g', 'المراجع و · رقم واحد', 'كريم بلس: الرقم وموعد التجديد فقط.', '2g'],
-  ['v2h', 'المراجع ز · مربعات', 'شاشة حساب أوبر: الرقم في مربع, وما بقي في مربع.', '2h'],
-  ['v2i', 'المراجع ح · أوبر ون', 'الرقم جملة واحدة بلون الباقة, وتحتها المزايا صفوفًا.', '2i'],
-  ['v1', 'النسخة الأولى · البانر', 'بانر الإعلانات فوق «إدارة الاشتراك», ولقطات متحركة.', '1'],
+  ['v4', '1 · تذكرة', 'تذكرة الموسم: ثقب لكل مباراة حضرها, ومقعده 4K.', null],
+  ['v4b', '2 · تشكيلة', 'مزايا باقته تشكيلة في الملعب, وما لم يجرّبه على الدكة.', '4b'],
+  ['v4c', '3 · لوحة', 'لوحة ملعب تقلب أرقامه حرفًا حرفًا.', '4c'],
+  ['v4d', '4 · مجريات', 'اشتراكه مباراة بتعليقها, وآخرها تبديل مقترح.', '4d'],
+  ['v3', 'السابقة · من البحث', 'رقم واحد وشريط الحالة, والاشتراك صفوفًا تُفتح ومربعات لما لم يجرّبه.', '3'],
 ]
 const startVersion = (): Version => {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('v') : null
-  return VERSIONS.find(([, , , p]) => p !== null && p === q)?.[0] ?? 'v2'
+  return VERSIONS.find(([, , , p]) => p !== null && p === q)?.[0] ?? 'v4'
 }
 type State = { id: StateId; name: string; line: string; matches: number; minutes: number; used: Record<string, number> }
 const STATES: State[] = [
   { id: 'none', name: 'لم يشاهد بعد', line: 'الإعدادات تعرّفه بمزايا باقته, والاشتراك يعرضها.', matches: 0, minutes: 0, used: {} },
-  { id: 'watched', name: 'شاهد ولم يجرّب ميزة', line: 'ما يعمل وحده, ثم ما يختاره بنفسه.', matches: 1, minutes: 130, used: { '4k': 45, hdr: 45 } },
-  { id: 'some', name: 'جرّب بعض المزايا', line: 'أرقام ما جرّبه, ثم ما لم يجرّبه بعد.', matches: 3, minutes: 410, used: { '4k': 300, hdr: 40, events: 6, rewind: 4 } },
-  { id: 'all', name: 'جرّب المزايا كلها', line: 'لا شيء يسوّقه: الإعدادات تعرض أرقامه.', matches: 8, minutes: 1060, used: { '4k': 720, hdr: 540, events: 14, rewind: 9, devices: 5, voice: 6, multi: 3 } },
+  { id: 'watched', name: 'شاهد ولم يجرّب ميزة', line: 'ما يعمل وحده, ثم ما يختاره بنفسه.', matches: 1, minutes: 130, used: { fhd: 120, '4k': 45, hdr: 45 } },
+  { id: 'some', name: 'جرّب بعض المزايا', line: 'أرقام ما جرّبه, ثم ما لم يجرّبه بعد.', matches: 3, minutes: 410, used: { fhd: 380, '4k': 300, hdr: 40, events: 6, rewind: 4 } },
+  { id: 'all', name: 'جرّب المزايا كلها', line: 'لا شيء يسوّقه: الإعدادات تعرض أرقامه.', matches: 8, minutes: 1060, used: { fhd: 1000, '4k': 720, hdr: 540, events: 14, rewind: 9, devices: 5, voice: 6, multi: 3 } },
 ]
 
 type Feature = { id: string; name: ReactNode; text: string; premium?: boolean }
@@ -105,78 +107,148 @@ const MarkBox = ({ mark }: { mark: Mark }) => (
   </span>
 )
 
-const Pick = <T extends string>({ label, value, set, options }: { label: string; value: T; set: (v: T) => void; options: [T, string][] }) => (
-  <div className="tfl-plan" role="radiogroup" aria-label={label}>
-    {options.map(([v, name]) => (
-      <span key={v} className="tfl-plan__opt" data-on={value === v || undefined} {...tap(() => set(v))} role="radio" aria-checked={value === v}>{name}</span>
-    ))}
-  </div>
-)
+// Every control lives in DialKit (as in «زجاج ثمانية»): the version, the
+// member's state and his numbers, the screen and sheet, and the card's look.
+const FEAT_OPTS = [{ value: 'none', label: 'بلا ورقة' }, ...FEATURES.map((f) => ({ value: f.id, label: f.text }))]
+const SCREENS = [{ value: 'settings', label: 'الإعدادات' }, { value: 'plan', label: 'الاشتراك' }, { value: 'manage', label: 'إدارة الاشتراك' }]
+const USE_KEYS = ['fhd', '4k', 'hdr', 'events', 'rewind', 'devices', 'voice', 'multi'] as const
+const usage = (st: State) => Object.fromEntries(USE_KEYS.map((k) => [k, st.used[k] ?? 0])) as Record<(typeof USE_KEYS)[number], number>
+const S0 = STATES.find((x) => x.id === 'some')!
+const DIAL = {
+  version: { type: 'select' as const, options: VERSIONS.map(([k, name]) => ({ value: k, label: name })), default: 'v4' },
+  reset: { type: 'action' as const, label: 'أعد الضبط' },
+  member: {
+    state: { type: 'select' as const, options: STATES.map((x, i) => ({ value: x.id, label: `${i + 1} · ${x.name}` })), default: 'some' },
+    period: { type: 'select' as const, options: [{ value: 'trial', label: 'تجربة' }, { value: 'joined', label: 'مشترك' }], default: 'trial' },
+    plan: { type: 'select' as const, options: [{ value: 'premium', label: 'المميزة' }, { value: 'basic', label: 'الأساسية' }], default: 'premium' },
+    matches: [S0.matches, 0, 40, 1] as [number, number, number, number],
+    adFree: [S0.minutes, 0, 3000, 10] as [number, number, number, number],
+  },
+  v4: {
+    billing: { type: 'select' as const, options: [{ value: 'yearly', label: 'سنوي' }, { value: 'monthly', label: 'شهري' }, { value: 'offer', label: 'شهري بالعرض' }], default: 'yearly' },
+    moment: { type: 'select' as const, options: [{ value: 'start', label: 'البداية' }, { value: 'middle', label: 'المنتصف' }, { value: 'charge', label: 'قبل الخصم' }], default: 'middle' },
+    status: { type: 'select' as const, options: [{ value: 'active', label: 'نشط' }, { value: 'cancelled', label: 'ملغي (وصول مستمر)' }, { value: 'grace', label: 'فترة السماح' }, { value: 'hold', label: 'معلق' }, { value: 'paused', label: 'متوقف مؤقتًا' }, { value: 'partner', label: 'عبر شريك (stc tv)' }], default: 'active' },
+    device: { type: 'select' as const, options: [{ value: 'tv', label: 'تلفاز' }, { value: 'phone', label: 'جوال فقط' }], default: 'tv' },
+    tonight: false,
+  },
+  used: {
+    fhd: [300, 0, 1500, 5] as [number, number, number, number],
+    '4k': [usage(S0)['4k'], 0, 1500, 5] as [number, number, number, number],
+    hdr: [usage(S0).hdr, 0, 1500, 5] as [number, number, number, number],
+    events: [usage(S0).events, 0, 50, 1] as [number, number, number, number],
+    rewind: [usage(S0).rewind, 0, 50, 1] as [number, number, number, number],
+    devices: [usage(S0).devices, 0, 50, 1] as [number, number, number, number],
+    voice: [usage(S0).voice, 0, 50, 1] as [number, number, number, number],
+    multi: [usage(S0).multi, 0, 50, 1] as [number, number, number, number],
+    _collapsed: true,
+  },
+  screen: {
+    page: { type: 'select' as const, options: SCREENS, default: 'settings' },
+    sheet: { type: 'select' as const, options: FEAT_OPTS, default: 'none' },
+    account: true,
+    phone: { type: 'text' as const, default: '0532328624' },
+    gap: [20, 4, 48, 1] as [number, number, number, number],
+    top: [78, 40, 140, 1] as [number, number, number, number],
+    push: [280, 0, 900, 10] as [number, number, number, number],
+  },
+  card: {
+    surface: [0.08, 0, 0.24, 0.005] as [number, number, number, number],
+    border: [0, 0, 0.6, 0.01] as [number, number, number, number],
+    wash: [0, 0, 0.3, 0.005] as [number, number, number, number],
+    radius: [24, 0, 40, 1] as [number, number, number, number],
+    pad: [16, 8, 32, 1] as [number, number, number, number],
+    figure: [28, 18, 56, 1] as [number, number, number, number],
+    line: [14, 11, 20, 1] as [number, number, number, number],
+    tile: [0.06, 0, 0.2, 0.005] as [number, number, number, number],
+    tileGap: [8, 0, 20, 1] as [number, number, number, number],
+    foot: [0.05, 0, 0.2, 0.005] as [number, number, number, number],
+    since: true,
+    glass: true,
+    glassSize: [88, 48, 140, 1] as [number, number, number, number],
+    _collapsed: true,
+  },
+}
 
 export default function ThmPlanStatsV2() {
-  const [id, setId] = useState<StateId>('some')
-  const [plan, setPlan] = useState<Plan>('premium')
-  const [period, setPeriod] = useState<Period>('trial')
-  const [v, setV] = useState<Version>(startVersion)
-  const pickVersion = (to: Version) => {
-    setV(to)
+  const dial = useDialKitController('الاشتراك · أرقامك', DIAL, {
+    onAction: (a) => { if (a === 'reset') dial.resetValues() },
+  })
+  const d = dial.values
+  // The four v4 versions are one design with four settings cards
+  const ver = d.version as Version
+  const v: Version = ver.startsWith('v4') ? 'v4' : ver
+  const cardLook: CardLook = ({ v4: 'ticket', v4b: 'lineup', v4c: 'board', v4d: 'season' } as Record<string, CardLook>)[ver] ?? 'ticket'
+  const st = STATES.find((x) => x.id === d.member.state)!
+  // A state loads its numbers; the sliders stay free to tweak after
+  const [loaded, setLoaded] = useState(d.member.state)
+  useEffect(() => {
+    if (d.member.state === loaded) return
+    setLoaded(d.member.state)
+    dial.setValues({ member: { matches: st.matches, adFree: st.minutes }, used: usage(st) })
+  }, [d.member.state])
+  // The version stays in the address, so a link opens on it (read once, before it is rewritten)
+  const [linked] = useState(startVersion)
+  const v0 = useRef(true)
+  useEffect(() => {
+    if (v0.current) { v0.current = false; if (linked !== ver) return }
     const u = new URL(location.href)
-    const param = VERSIONS.find(([k]) => k === to)![3]
+    const param = VERSIONS.find(([k]) => k === ver)?.[3]
     if (param) u.searchParams.set('v', param)
     else u.searchParams.delete('v')
     history.replaceState(null, '', u)
-  }
-  const s = STATES.find((x) => x.id === id)!
+  }, [ver])
+  useEffect(() => {
+    if (linked !== 'v4') dial.setValue('version', linked)
+  }, [])
+  const used: Record<string, number> = {}
+  for (const k of USE_KEYS) if (d.used[k] > 0) used[k] = d.used[k]
+  const s: State = { ...st, matches: d.member.matches, minutes: d.member.adFree, used }
+  const c = d.card
+  const look = {
+    '--k-surface': c.surface, '--k-border': c.border, '--k-wash': c.wash, '--k-radius': `${c.radius}px`, '--k-pad': `${c.pad}px`,
+    '--k-figure': `${c.figure}px`, '--k-line': `${c.line}px`, '--k-tile': c.tile, '--k-tile-gap': `${c.tileGap}px`, '--k-foot': c.foot,
+    '--k-gap': `${d.screen.gap}px`, '--k-top': `${d.screen.top}px`, '--k-push': `${d.screen.push}ms`,
+  } as CSSProperties
   return (
-    <Stage width={940} height={1010} compact={{ below: 940, width: 420, height: 1140 }} interactive specimen className="ttb ttf ttl tfg tfl tps tp2">
-      {(_s, _rect, stage) => (
-        <div className="ttb-stage" data-layout={stage}>
-          <div className="tfl-side">
-            <label className="tp2-version">
-              <span className="tp2-version__box">
-                <select value={v} onChange={(e) => pickVersion(e.target.value as Version)} aria-label="النسخة">
-                  {VERSIONS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
-                </select>
-                <Icon name="chevron-down" size={18} className="tp2-version__chev" />
-              </span>
-              <span className="tp2-version__line">{VERSIONS.find(([k]) => k === v)![2]}</span>
-            </label>
-            <div className="ttb-pick" role="radiogroup" aria-label="الحالة">
-              {STATES.map((w, i) => (
-                <div key={w.id} className="ttb-opt" data-on={id === w.id || undefined} {...tap(() => setId(w.id))} role="radio" aria-checked={id === w.id}>
-                  <span className="ttb-opt__n"><bdi>{i + 1}</bdi></span>
-                  <span className="ttb-opt__text">
-                    <span className="ttb-opt__name">{w.name}</span>
-                    <span className="ttb-opt__line">{w.line}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-            <Pick label="الاشتراك" value={period} set={setPeriod} options={[['trial', 'تجربة'], ['joined', 'مشترك']]} />
-            <Pick label="الباقة" value={plan} set={setPlan} options={[['premium', 'المميزة'], ['basic', 'الأساسية']]} />
+    <>
+      <DialRoot position="top-left" theme="dark" productionEnabled />
+      <Stage width={520} height={1010} compact={{ below: 520, width: 420, height: 1010 }} interactive specimen className="ttb ttf ttl tfg tfl tps tp2">
+        {(_s, _rect, stage) => (
+          <div className="ttb-stage" data-layout={stage} style={look}>
+            <Phone width={420} dark className="ttb-phone">
+              <App key={v} v={v} s={s} plan={d.member.plan as Plan} period={d.member.period as Period}
+                screen={d.screen.page as Screen} onScreen={(to) => dial.setValue('screen.page', to)}
+                demo={d.screen.sheet === 'none' ? null : d.screen.sheet} onDemo={(f) => dial.setValue('screen.sheet', f ?? 'none')}
+                account={d.screen.account} x4={{ ...(d.v4 as unknown as X4), card: cardLook }} setStatus={(st) => dial.setValue('v4.status', st)} glass={c.glass} glassSize={c.glassSize} surface={c.surface} phone={d.screen.phone} showSince={c.since} />
+            </Phone>
           </div>
-          <Phone width={420} dark className="ttb-phone">
-            <App key={v + id + plan + period} v={v} s={s} plan={plan} period={period} />
-          </Phone>
-        </div>
-      )}
-    </Stage>
+        )}
+      </Stage>
+    </>
   )
 }
 
-function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: Period }) {
+type X4 = { billing: Billing; moment: Moment; status: SubStatus; device: Device; tonight: boolean; card: CardLook }
+type AppProps = {
+  x4: X4; setStatus: (s: SubStatus) => void
+  v: Version; s: State; plan: Plan; period: Period
+  screen: Screen; onScreen: (to: Screen) => void
+  demo: string | null; onDemo: (f: string | null) => void
+  account: boolean; glass: boolean; glassSize: number; surface: number; phone: string; showSince: boolean
+}
+
+function App({ x4, setStatus, v, s, plan, period, screen, onScreen, demo, onDemo, account, glass, glassSize, surface, phone, showSince }: AppProps) {
   const steps = useSteps()
-  const [screen, setScreen] = useState<Screen>('settings')
   const [dir, setDir] = useState<'in' | 'back'>('in')
   const [toast, setToast] = useState<string | null>(null)
-  const [demo, setDemo] = useState<string | null>(null)
+  const setDemo = onDemo
   const say = (words: string) => {
     setToast(words)
     steps([[1800, () => setToast(null)]])
   }
   const go = (to: Screen, back = false) => {
     setDir(back ? 'back' : 'in')
-    setScreen(to)
+    onScreen(to)
   }
 
   const basic = plan === 'basic'
@@ -232,7 +304,7 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
     : untried.length > 0
       ? { line: <>باقي {features(untried.length)} ما جرّبتها</>, link: 'اكتشفها', onLink: () => go('plan') }
       : { line: 'جرّبت كل مزايا باقتك', link: 'شوف أرقامك', onLink: () => go('plan') }
-  const since = s.matches === 0 ? undefined : trial ? 'منذ بدأت تجربتك' : 'منذ اشتراكك'
+  const since = !showSince || s.matches === 0 ? undefined : trial ? 'منذ بدأت تجربتك' : 'منذ اشتراكك'
   // The ad-free time is the figure; the tiles are the rest
   const tilesUsed = used.filter((f) => f.id !== 'ads')
   const head = {
@@ -240,6 +312,27 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
     planName: basic ? 'الباقة الأساسية' : 'الباقة المميزة',
     status: trial ? <>تجربة حتى <bdi>6</bdi> ديسمبر</> : <>حتى <bdi>12</bdi> أكتوبر <bdi>2027</bdi></>,
     onOpen: () => go('plan'),
+    glass: glass ? <GlassBadge plan={plan} surface={surface} size={glassSize} /> : undefined,
+  }
+  // v3: the plan's state as three facts (Erewhon), and what he enjoyed as rows (YouTube)
+  const strip: StripCell[] = trial
+    ? [{ label: 'الحالة', value: 'تجربة مجانية' }, { label: 'تنتهي في', value: <><bdi>6</bdi> ديسمبر</> }, { label: 'معك منذ', value: <><bdi>22</bdi> نوفمبر</> }]
+    : [{ label: 'الحالة', value: 'نشط' }, { label: 'يتجدد في', value: <><bdi>12</bdi> أكتوبر <bdi>2027</bdi></> }, { label: 'معك منذ', value: <>أكتوبر <bdi>2026</bdi></> }]
+  const enjoyed: Enjoyed[] = [
+    ...(s.minutes > 0 ? [{ id: 'ads', name: 'بدون إعلانات', min: s.minutes }] : []),
+    ...mine.filter((f) => f.id !== 'ads' && s.used[f.id] !== undefined)
+      .map((f) => (TIMED.includes(f.id) ? { id: f.id, name: f.name, min: s.used[f.id] } : { id: f.id, name: f.name, n: s.used[f.id] })),
+  ]
+
+  // v4: the member as the grill described him, and what each nudge does
+  const i4: V4In = { basic, trial, billing: x4.billing, moment: x4.moment, status: x4.status, device: x4.device, tonight: x4.tonight, matches: s.matches, minutes: s.minutes, used: s.used }
+  const act = (a: Act) => {
+    if (a.startsWith('feature:')) return pick(a.slice(8))
+    if (a === 'numbers' || a === 'first') return go('plan')
+    if (a === 'remind') return say('سنذكّرك قبل الجولة')
+    if (a === 'tv') return say('افتح ثمانية على التلفاز واختر «قصوى 4K»')
+    setStatus('active')
+    say(a === 'payment' ? 'حدّثنا طريقة الدفع, اشتراكك مستمر' : a === 'resume' ? 'استأنفنا اشتراكك' : 'عاد اشتراكك, يتجدد كالمعتاد')
   }
 
   return (
@@ -248,8 +341,10 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
         {screen === 'settings' && isV2 && (
           <div className="ttb-scroll">
             <div className="tp2-settings tp2-settings--v2" data-look="flat">
-              {/* No seal on the avatar: the card's colour says which plan */}
-              <UserInfo name="عبدالرحمن" phone="0532328624" initial="ع" onOpen={() => say('فتحنا ملفك')} />
+              {/* No avatar header: the subscription card leads, and his account
+                  follows as a row under «حسابك» (Careem's account screen) */}
+              {v === 'v4' && <V4Card i={i4} look={x4.card} onAct={act} onOpen={() => go('plan')} />}
+              {v === 'v3' && <ResearchCard basic={basic} planName={head.planName} trial={trial} hero={hero} since={since} strip={strip} foot={foot} onOpen={head.onOpen} glass={head.glass} />}
               {v === 'v2' && <ProCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} />}
               {v === 'v2c' && <MiniCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} />}
               {v === 'v2d' && <ValueCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
@@ -258,6 +353,12 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
               {v === 'v2g' && <FigureCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
               {v === 'v2i' && <OneCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
               {v === 'v2h' && <TilesCard {...head} hero={hero} used={tilesUsed} untried={untried} foot={foot} onPick={pick} since={since} />}
+              {account && (
+                <div className="tp2-account">
+                  <SectionTitle title="حسابك" />
+                  <NavItem icon="user" title="المعلومات الشخصية" subtitle={<bdi>{phone}</bdi>} onPress={() => say('فتحنا ملفك')} />
+                </div>
+              )}
               <div className="ttb-list">
                 <NavItem icon="translate" title="اللغة" value="العربية" aria-hidden />
                 <NavItem icon="bell" title="الإشعارات" aria-hidden />
@@ -297,7 +398,8 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
               <span className="tfg-back" {...tap(() => go('settings', true))} aria-label="رجوع"><Icon name="chevron-left" size={24} /></span>
               <span className="tfg-bar__title">الاشتراك</span>
             </div>
-            <div className="tfg-content">
+            {v === 'v4' && <V4Plan i={i4} onPick={(id) => (id === 'fhd' ? say('جودة FHD تعمل وحدها في كل مباراة') : pick(id))} onManage={() => go('manage')} onAct={act} />}
+            {v !== 'v4' && <div className="tfg-content">
               <div className="tfg-plan">
                 <div className="tfg-plan__card">
                   <div className="tfg-plan__text">
@@ -318,7 +420,12 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
                 </div>
               </div>
 
-              {s.minutes > 0 && (
+              {v === 'v3' && s.minutes > 0 && (
+                <EnjoyedRows rows={enjoyed} trial={trial} sinceLine={trial ? 'خلال تجربتك حتى الآن.' : <>منذ اشتراكك في <bdi>12</bdi> أكتوبر <bdi>2026</bdi>.</>} />
+              )}
+              {v === 'v3' && rest.length > 0 && <TryTiles items={rest} basic={basic} first={s.matches === 0} onPick={pick} />}
+
+              {v !== 'v3' && s.minutes > 0 && (
                 <section className="tfg-section">
                   <header className="tfg-head">
                     <h2 className="tfg-head__title">ما استمتعت به</h2>
@@ -339,7 +446,7 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
                 </section>
               )}
 
-              {rest.length > 0 && (
+              {v !== 'v3' && rest.length > 0 && (
                 <section className="tfg-section">
                   <header className="tfg-head">
                     <h2 className="tfg-head__title">{s.matches === 0 ? 'ما تشمله باقتك' : 'مزايا لم تجرّبها بعد'}</h2>
@@ -355,7 +462,7 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
                   </div>
                 </section>
               )}
-            </div>
+            </div>}
           </div>
         )}
 
@@ -367,9 +474,14 @@ function App({ v, s, plan, period}: { v: Version; s: State; plan: Plan; period: 
             </div>
             <div className="ttb-details tp2-manage">
               <Line label="الباقة">{basic ? 'الباقة الأساسيــة' : 'الباقة المميــزة'}</Line>
-              <Line label="حالة الاشتراك">{trial ? <StatusBadge status="success" size="sm">تجربة مجانية</StatusBadge> : <StatusBadge status="success" size="sm">نشط</StatusBadge>}</Line>
-              <Line label={trial ? 'تنتهي التجربة في' : 'يُجدَّد في'}>{trial ? <><bdi>6</bdi> ديسمبر <bdi>2026</bdi></> : <><bdi>12</bdi> أكتوبر <bdi>2027</bdi></>}</Line>
-              <Line label="السعر"><bdi>{price}</bdi>﷼ سنويًا</Line>
+              <Line label="حالة الاشتراك">{v === 'v4' ? v4Pill(x4.status, trial) : trial ? <StatusBadge status="success" size="sm">تجربة مجانية</StatusBadge> : <StatusBadge status="success" size="sm">نشط</StatusBadge>}</Line>
+              {v === 'v4' ? (
+                x4.status === 'cancelled' ? <Line label="ينتهي في"><bdi>11</bdi> ديسمبر <bdi>2026</bdi></Line>
+                : x4.status === 'paused' ? <Line label="يستأنف في"><bdi>12</bdi> يناير <bdi>2027</bdi></Line>
+                : trial ? <Line label="تنتهي التجربة في"><bdi>12</bdi> ديسمبر <bdi>2026</bdi></Line>
+                : <Line label="يُجدَّد في">{x4.moment === 'charge' ? <><bdi>{x4.billing === 'yearly' ? 17 : 12}</bdi> ديسمبر <bdi>2026</bdi></> : x4.billing === 'yearly' ? <><bdi>12</bdi> أكتوبر <bdi>2027</bdi></> : <><bdi>12</bdi> يناير <bdi>2027</bdi></>}</Line>
+              ) : <Line label={trial ? 'تنتهي التجربة في' : 'يُجدَّد في'}>{trial ? <><bdi>6</bdi> ديسمبر <bdi>2026</bdi></> : <><bdi>12</bdi> أكتوبر <bdi>2027</bdi></>}</Line>}
+              <Line label="السعر">{v === 'v4' ? <><bdi>{PRICE(basic, x4.billing).now}</bdi>﷼ {PRICE(basic, x4.billing).per}</> : <><bdi>{price}</bdi>﷼ سنويًا</>}</Line>
               <Line label="طريقة الدفع"><span className="ttb-pay"><span className="ttb-store"><Icon name="apple" size={14} /></span><bdi>App Store</bdi></span></Line>
             </div>
             <div className="tp2-manage__foot">

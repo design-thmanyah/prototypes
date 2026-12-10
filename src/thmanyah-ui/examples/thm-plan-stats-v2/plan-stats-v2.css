@@ -309,3 +309,257 @@
 .tp2 .tp2-uone__group { display: flex; flex-direction: column; }
 .tp2 .tp2-uone__title { margin: 4px 0 2px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
 .tp2 .tp2-uone__row .tp2-mark { color: rgb(var(--c)); }
+
+/* v2: the account row under «حسابك», in place of the avatar header */
+.tp2 .tp2-account { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
+
+/* ── DialKit knobs: the stage sets --k-*, each falls back to the picked look ── */
+.tp2 .tp2-settings--v2 { gap: var(--k-gap, 20px); padding-top: var(--k-top, 78px); }
+.tp2 .tfg-screen .ttb-scroll { animation-duration: var(--k-push, 280ms); }
+.tp2 [data-look="flat"] :is(.tp2-sub, .tp2-stack > *) {
+  border-radius: var(--k-radius, 24px);
+  background:
+    linear-gradient(232deg, rgba(var(--c), var(--k-wash, 0)) 15%, rgba(var(--c), 0) 50%),
+    rgba(255, 255, 255, var(--k-surface, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(var(--c), var(--k-border, 0));
+}
+.tp2 [data-look="flat"] :is(.tp2-pro__body, .tp2-mini__text, .tp2-promo__text, .tp2-list__body, .tp2-foot) { padding-inline: var(--k-pad, 16px); }
+.tp2 [data-look="flat"] :is(.tp2-pro__body, .tp2-mini__text, .tp2-promo__text) { padding-block: var(--k-pad, 16px); }
+.tp2 [data-look="flat"] :is(.tp2-one, .tp2-uone, .tp2-vtile, .tp2-sub:not(.tp2-pro, .tp2-mini, .tp2-promo, .tp2-list, .tp2-one, .tp2-uone, .tp2-rc, .tp4-card)) { padding: var(--k-pad, 16px); }
+.tp2 [data-look="flat"] :is(.tp2-hero__figure, .tp2-vrow__num) { font-size: var(--k-figure, 28px); line-height: 1.28; }
+.tp2 [data-look="flat"] .tp2-one__num { font-size: calc(var(--k-figure, 28px) * 9 / 7); line-height: 1.22; }  /* و keeps its larger figure */
+.tp2 [data-look="flat"] :is(.tp2-hero__line, .tp2-foot__line, .tp2-vrow__label) { font-size: var(--k-line, 14px); line-height: 1.4; }
+.tp2 [data-look="flat"] :is(.tp2-feat, .tp2-uone__line) { background: rgba(255, 255, 255, var(--k-tile, 0.06)); }
+.tp2 [data-look="flat"] .tp2-tiles { gap: var(--k-tile-gap, 8px); }
+.tp2 [data-look="flat"] .tp2-stack { gap: var(--k-tile-gap, 8px); }
+.tp2 [data-look="flat"] .tp2-foot { background: rgba(255, 255, 255, var(--k-foot, 0.05)); }
+
+/* DialKit lays itself out left to right in an Arabic page */
+.dialkit-root, [class^="dialkit"] { direction: ltr; }
+
+/* The 3D glass badge (glass-badge.tsx): the frosted-glass page in its embed
+   mode, in the card's colour, at the end of the card's head */
+.tp2 .tp2-glass3d { position: relative; display: block; flex: none; border-radius: 16px; overflow: hidden; opacity: 0; transition: opacity 300ms var(--tfg-ease-out, ease-out); }
+.tp2 .tp2-glass3d[data-shown] { opacity: 1; }
+.tp2 .tp2-glass3d iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
+.tp2 .tp2-pro__head[data-glass] { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.tp2 .tp2-pro__lead { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 12px; }
+.tp2 .tp2-pro__head[data-glass] .tp2-pro__glass { margin-block: -8px; }
+.tp2 .tp2-one { position: relative; }
+.tp2 .tp2-one > .tp2-glass3d { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); }
+
+
+/* ── النسخة الثالثة · من البحث (research.tsx) ── */
+/* The card: one number (Brink, Careem), «تجربة» on the plan line (Spotify), the
+   plan's state in three columns (Erewhon), then the nudge strip */
+.tp2 .tp2-rc { gap: 0; padding: 0; }
+.tp2 .tp2-rc__body { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: var(--k-pad, 16px); cursor: pointer; }
+.tp2 .tp2-rc__body:has(> .tp2-glass3d) { padding-inline-end: calc(var(--k-pad, 16px) + 92px); }
+.tp2 .tp2-rc__body > .tp2-glass3d { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); }
+.tp2 .tp2-rc__plan { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/18px var(--ss-font); color: #fff; }
+.tp2 .tp2-rc__pill { margin-inline-start: 2px; padding: 1px 8px; border-radius: 999px; background: rgba(var(--c), 0.16); font: 500 11px/16px var(--ss-font); color: rgb(var(--c)); }
+.tp2 .tp2-rc__label { margin-top: 16px; font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-rc__num { font: 700 calc(var(--k-figure, 28px) * 8 / 7)/1.25 var(--ss-font); color: #fff; }
+.tp2 .tp2-rc__strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0 var(--k-pad, 16px) 16px; }
+.tp2 .tp2-rc__cell { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.tp2 .tp2-rc__cell-label { font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp2-rc__cell-value { overflow: hidden; font: 700 13px/18px var(--ss-font); color: #fff; white-space: nowrap; text-overflow: ellipsis; }
+
+/* الاشتراك: what he enjoyed as rows that open (YouTube), on one surface, no dividers */
+.tp2 .tp2-range .thm-m-seg { width: 100%; }
+.tp2 .tp2-enjoyed { display: flex; flex-direction: column; padding: 4px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.08); }
+.tp2 .tp2-erow { cursor: pointer; }
+.tp2 .tp2-erow__line { display: flex; align-items: center; gap: 12px; height: 52px; }
+.tp2 .tp2-erow__name { flex: 1; min-width: 0; font: 400 15px/20px var(--ss-font); color: #fff; }
+.tp2 .tp2-erow__val { flex: none; font: 700 14px/20px var(--ss-font); color: #fff; }
+.tp2 .tp2-erow__chev { flex: none; color: rgba(255, 255, 255, 0.5); transition: transform 240ms var(--tfg-ease-out, ease-out); }
+.tp2 .tp2-erow[data-open] .tp2-erow__chev { transform: rotate(180deg); }
+.tp2 .tp2-erow__how { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--tfg-ease-out, ease-out); }
+.tp2 .tp2-erow[data-open] .tp2-erow__how { grid-template-rows: 1fr; }
+.tp2 .tp2-erow__how > span { min-height: 0; overflow: hidden; padding-inline-start: 36px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-erow__how > span::after { content: ""; display: block; height: 14px; }
+
+/* الاشتراك: what he hasn't tried as Careem's benefit tiles, the drawing at the end */
+.tp2 .tp2-try { --c: 226, 183, 25; display: flex; flex-direction: column; gap: 8px; }
+.tp2 .tp2-try[data-plan="basic"] { --c: 0, 188, 109; }
+.tp2 .tp2-try__tile { display: flex; align-items: center; gap: 12px; min-height: 112px; padding: 16px; box-sizing: border-box; border-radius: 20px; background: rgba(255, 255, 255, 0.08); overflow: hidden; cursor: pointer; transition: transform 160ms var(--tfg-ease-out, ease-out); }
+.tp2 .tp2-try__tile:active { transform: scale(0.98); }
+.tp2 .tp2-try__text { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; }
+.tp2 .tp2-try__name { font: 700 17px/24px var(--ss-font); color: #fff; }
+.tp2 .tp2-try__gives { font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp2-try__cta { display: inline-flex; align-items: center; gap: 2px; margin-top: 10px; font: 700 13px/18px var(--ss-font); color: rgb(var(--c)); }
+.tp2 .tp2-try__art { position: relative; flex: none; width: 128px; aspect-ratio: 16 / 10; margin-inline-end: -6px; }
+.tp2 .tp2-try__art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .tp2 :is(.tp2-erow__how, .tp2-erow__chev, .tp2-try__tile) { transition: none; }
+}
+
+/* ── النسخة الرابعة (v4.tsx) ── */
+/* The card: four slots that never move (plan line, status, figure, nudge) */
+.tp2 .tp4-card { gap: 0; padding: 0; }
+.tp2 .tp4-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: var(--k-pad, 16px); cursor: pointer; }
+.tp2 .tp4-plan { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 700 13px/18px var(--ss-font); color: #fff; }
+.tp2 .tp4-q { padding: 1px 6px; border-radius: 6px; background: rgba(var(--c), 0.16); font: 700 10px/16px var(--ss-font); color: rgb(var(--c)); }
+.tp2 .tp4-q[data-plan="premium"] { --c: 226, 183, 25; }
+.tp2 .tp4-q[data-plan="basic"] { --c: 0, 188, 109; }
+.tp2 .tp4-pill { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font: 500 11px/16px var(--ss-font); color: rgba(255, 255, 255, 0.84); }
+.tp2 .tp4-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font: 500 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.72); }
+.tp2 .tp4-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); }
+.tp2 .tp4-status[data-tone="red"] { color: #ff8a7a; }
+.tp2 .tp4-status[data-tone="red"]::before { background: #ef4632; }
+.tp2 .tp4-status[data-tone="yellow"] { color: #ffd166; }
+.tp2 .tp4-status[data-tone="yellow"]::before { background: #ffba00; }
+.tp2 .tp4-hero { display: flex; flex-direction: column; align-items: flex-start; margin-top: 14px; }
+.tp2 .tp4-label { font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.64); }
+.tp2 .tp4-num { font: 700 var(--k-figure, 28px)/1.3 var(--ss-font); color: #fff; }
+.tp2 .tp4-pre { font: 500 15px/1 var(--ss-font); color: rgba(255, 255, 255, 0.72); }
+.tp2 .tp4-sub { font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+/* a state's action: the nudge strip carries it in white, not the plan colour */
+.tp2 .tp4-card:is([data-status="cancelled"], [data-status="grace"], [data-status="hold"], [data-status="paused"]) .tp2-foot__link { color: #fff; }
+
+/* الاشتراك */
+.tp2 .tp4-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.tp2 .tp4-foot[data-tone="red"] { background: rgba(239, 70, 50, 0.12); }
+.tp2 .tp4-foot[data-tone="yellow"] { background: rgba(255, 186, 0, 0.1); }
+.tp2 .tp4-since { font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp4-foot__btn { margin-top: 6px; }
+.tp2 .tp4-matches { display: flex; flex-direction: column; gap: 8px; }
+.tp2 .tp4-match { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 15px; background: rgba(255, 255, 255, 0.06); }
+.tp2 .tp4-match__head { display: flex; align-items: center; gap: 6px; font: 700 14px/20px var(--ss-font); color: #fff; }
+.tp2 .tp4-match__date { margin-inline-start: auto; font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp4-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tp2 .tp4-chip { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font: 500 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.84); }
+.tp2 .tp4-more { padding-inline-start: 4px; font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp4-round { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 15px; background: rgba(255, 255, 255, 0.06); }
+.tp2 .tp4-round__text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.tp2 .tp4-round__name { font: 700 16px/22px var(--ss-font); color: #fff; }
+.tp2 .tp4-round .tfg-btn[data-on] { opacity: 0.6; }
+.tp2 .tp4-tnum { align-items: baseline; gap: 4px; font: 700 20px/26px var(--ss-font); color: #fff; }
+.tp2 .tp4-tnum .tp4-pre { font-size: 12px; }
+/* v4 card, after Erewhon's member card: identity on top, a ruled strip of three figures */
+.tp2 .tp4-body { gap: 16px; }
+.tp2 .tp4-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.tp2 .tp4-top > .tp2-glass3d { flex: none; margin-block: -12px; margin-inline-end: -8px; }
+.tp2 .tp4-id { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.tp2 .tp4-kicker { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.56); }
+.tp2 .tp4-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 700 20px/28px var(--ss-font); color: #fff; }
+.tp2 .tp4-strip { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; width: 100%; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.tp2 .tp4-cell { display: flex; min-width: 0; flex-direction: column; gap: 2px; padding-inline: 12px; }
+.tp2 .tp4-cell:first-child { padding-inline-start: 0; }
+.tp2 .tp4-cell + .tp4-cell { border-inline-start: 1px solid rgba(255, 255, 255, 0.08); }
+.tp2 .tp4-cell__label { overflow: hidden; font: 500 11px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); text-overflow: ellipsis; white-space: nowrap; }
+.tp2 .tp4-cell__value { overflow: hidden; font: 700 15px/22px var(--ss-font); color: #fff; text-overflow: ellipsis; white-space: nowrap; }
+.tp2 .tp4-cell[data-tone="red"] .tp4-cell__value { color: #ff8a7a; }
+.tp2 .tp4-cell[data-tone="yellow"] .tp4-cell__value { color: #ffd166; }
+
+/* الاشتراك, after Spotify's «Your Premium»: a state tab, the plan, «إدارة», one footer line */
+.tp2 .tp4-pcard { --c: 226, 183, 25; position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: rgba(255, 255, 255, 0.08); }
+.tp2 .tp4-pcard[data-plan="basic"] { --c: 0, 188, 109; }
+.tp2 .tp4-tab { align-self: flex-start; padding: 4px 12px; border-end-end-radius: 12px; background: rgba(255, 255, 255, 0.12); font: 700 12px/16px var(--ss-font); color: #fff; }
+.tp2 .tp4-tab[data-tone="red"] { background: rgba(239, 70, 50, 0.22); color: #ff8a7a; }
+.tp2 .tp4-tab[data-tone="yellow"] { background: rgba(255, 186, 0, 0.18); color: #ffd166; }
+.tp2 .tp4-pcard__main { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px 16px 20px; }
+.tp2 .tp4-pcard__text { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.tp2 .tp4-pcard__name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 700 24px/32px var(--ss-font); color: #fff; }
+.tp2 .tp4-manage { flex: none; padding: 7px 16px; border: 1px solid rgba(255, 255, 255, 0.32); border-radius: 999px; font: 700 13px/18px var(--ss-font); color: #fff; cursor: pointer; }
+.tp2 .tp4-manage:active { transform: scale(0.97); }
+.tp2 .tp4-pcard__foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); font: 500 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.72); }
+.tp2 .tp4-pcard__foot[data-tone="red"] { color: #ff8a7a; }
+.tp2 .tp4-pcard__foot[data-tone="yellow"] { color: #ffd166; }
+.tp2 .tp4-act { margin: 0 16px 16px; padding: 12px; border-radius: 999px; background: #fff; font: 700 15px/20px var(--ss-font); color: #000; text-align: center; cursor: pointer; }
+
+/* «لمحة عن مزاياك»: Spotify's benefit rows, his figure at the end */
+.tp2 .tp4-rows { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: rgba(255, 255, 255, 0.06); }
+.tp2 .tp4-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; cursor: pointer; }
+.tp2 .tp4-row + .tp4-row { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.tp2 .tp4-row:active { background: rgba(255, 255, 255, 0.04); }
+.tp2 .tp4-row .tfg-mark { flex: none; }
+.tp2 .tp4-row[data-off] .tfg-mark { opacity: 0.5; }
+.tp2 .tp4-row__text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.tp2 .tp4-row__name { font: 500 15px/20px var(--ss-font); color: #fff; }
+.tp2 .tp4-row__sub { font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp4-row__value { flex: none; font: 700 15px/20px var(--ss-font); color: #fff; }
+.tp2 .tp4-row__try { color: rgb(var(--c, 226, 183, 25)); }
+.tp2 .tp4-page[data-plan="basic"] .tp4-row__try { color: #00bc6d; }
+.tp2 .tp4-row__chev { flex: none; color: rgba(255, 255, 255, 0.32); }
+@media (prefers-reduced-motion: reduce) { .tp2 .tp4-manage:active { transform: none; } }
+.tp2 .tp4-title { display: inline-flex; align-items: center; gap: 6px; }
+.tp2 .tp4-pcard__main[data-center] { align-items: center; }
+
+/* v4 settings entry: the Figma plan card with his figures as Figma tiles */
+.tp2 .tp4-entry__card { gap: 16px; align-items: stretch; cursor: pointer; }
+.tp2 .tp4-entry__head { display: flex; align-items: center; justify-content: space-between; }
+.tp2 .tp4-chev { color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp4-entry__tiles .tfg-tile { height: 92px; cursor: inherit; }
+.tp2 .tp4-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.tp2 .tp4-foot__line { display: flex; align-items: flex-start; gap: 8px; }
+.tp2 .tfg-seal--basic { color: #00bc6d; }
+
+/* v4 settings entry: the Figma plan card with his figures as Figma tiles */
+.tp2 .tp4-entry__card { gap: 16px; align-items: stretch; cursor: pointer; }
+.tp2 .tp4-entry__head { display: flex; align-items: center; justify-content: space-between; }
+.tp2 .tp4-chev { color: rgba(255, 255, 255, 0.5); }
+.tp2 .tp4-entry__tiles .tfg-tile { height: 92px; cursor: inherit; }
+.tp2 .tp4-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.tp2 .tp4-foot__line { display: flex; align-items: flex-start; gap: 8px; }
+/* «إدارة الاشتراك» as an options row under the plan card */
+.tp2 .tp4-manage-card { padding: 16px 16px 0; }
+/* the plan's settings rows at the foot of الاشتراك */
+.tp2 .tp4-options { padding-bottom: 24px; }
+
+/* v4 card options */
+.tp2 .tp4-entry { --c: 226, 183, 25; }
+.tp2 .tp4-entry[data-plan="basic"] { --c: 0, 188, 109; }
+/* 2 · one figure, no tile around it */
+/* The four settings cards: football objects */
+.tp2 .tp4-em { font-style: normal; color: rgb(var(--c)); }
+.tp2 .tp5-kicker { font: 500 12px/16px var(--ss-font); color: rgba(255,255,255,0.5); }
+
+/* 1 · the season ticket: a stub behind a perforation, notched top and bottom */
+.tp2 .tp5-ticket-wrap { position: relative; z-index: 1; cursor: pointer; }
+.tp2 .tp5-ticket { --stub: 96px; display: flex; min-height: 132px; border-radius: 16px; background: #1a1a1a;
+  -webkit-mask: radial-gradient(circle 10px at var(--stub) 0, transparent 9.5px, #000 10px), radial-gradient(circle 10px at var(--stub) 100%, transparent 9.5px, #000 10px);
+  -webkit-mask-composite: source-in; mask: radial-gradient(circle 10px at var(--stub) 0, transparent 9.5px, #000 10px), radial-gradient(circle 10px at var(--stub) 100%, transparent 9.5px, #000 10px); mask-composite: intersect; }
+.tp2 .tp5-ticket__main { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.tp2 .tp5-ticket__stub { flex: none; width: var(--stub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-inline-start: 2px dashed rgba(255,255,255,0.14); }
+.tp2 .tp5-seat { font: 900 30px/36px var(--ss-font-display); color: rgb(var(--c)); }
+.tp2 .tp5-holes { display: flex; gap: 6px; margin: 4px 0 2px; }
+.tp2 .tp5-holes > span { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.18); }
+.tp2 .tp5-holes > span[data-on] { box-shadow: none; background: #000; outline: 1.5px solid rgb(var(--c)); outline-offset: -1.5px; }
+
+/* 2 · the lineup: a night pitch drawn in white alpha, features as shirts */
+.tp2 .tp5-pitch { position: relative; display: flex; justify-content: space-around; height: 156px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); overflow: hidden; }
+.tp2 .tp5-pitch::before { content: ""; position: absolute; inset: 0 50% 0 auto; width: 1px; background: rgba(255,255,255,0.1); }
+.tp2 .tp5-pitch::after { content: ""; position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+.tp2 .tp5-pitch__box { position: absolute; top: 50%; width: 30px; height: 70px; margin-top: -35px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+.tp2 .tp5-pitch__box[data-end="start"] { inset-inline-start: -1px; }
+.tp2 .tp5-pitch__box[data-end="end"] { inset-inline-end: -1px; }
+.tp2 .tp5-pitch__line { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.tp2 .tp5-shirt { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #1a1a1a; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.25); opacity: 0.55; }
+.tp2 .tp5-shirt:not([data-on]) { box-shadow: none; outline: 1.5px dashed rgba(255,255,255,0.35); outline-offset: -1.5px; }
+.tp2 .tp5-shirt[data-on] { opacity: 1; background: rgb(var(--c)); box-shadow: none; }
+.tp2 .tp5-shirt[data-on] .tfg-mark { color: #000; }
+.tp2 .tp5-shirt[data-on] .tfg-badge { box-shadow: inset 0 0 0 1px #000; color: #000; }
+
+/* 3 · the split-flap board */
+.tp2 .tp5-board { display: flex; gap: 8px; }
+.tp2 .tp5-board__cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tp2 .tp5-board__digits { display: flex; gap: 3px; }
+.tp2 .tp5-flap { position: relative; display: grid; place-items: center; width: 34px; height: 48px; border-radius: 6px; background: #0a0a0a; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); perspective: 120px; overflow: hidden; }
+.tp2 .tp5-flap::after { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: #000; box-shadow: 0 1px 0 rgba(255,255,255,0.06); }
+.tp2 .tp5-flap__d { font: 900 32px/1 var(--ss-font-display); color: rgb(var(--c)); font-variant-numeric: tabular-nums; animation: tp5-flip 70ms ease-out; transform-origin: 50% 50%; }
+.tp2 .tp5-board__label { font: 400 12px/16px var(--ss-font); color: rgba(255,255,255,0.6); text-align: center; }
+@keyframes tp5-flip { from { transform: rotateX(70deg); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tp2 .tp5-flap__d { animation: none; } }
+
+/* 4 · the season as match commentary */
+.tp2 .tp5-season { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.tp2 .tp5-season::before { content: ""; position: absolute; top: 12px; bottom: 12px; inset-inline-start: 57px; width: 1px; background: rgba(255,255,255,0.12); }
+.tp2 .tp5-season__row { position: relative; display: flex; align-items: center; gap: 10px; }
+.tp2 .tp5-season__min { flex: none; width: 36px; font: 500 12px/16px var(--ss-font); color: rgba(255,255,255,0.5); text-align: start; }
+.tp2 .tp5-season__dot { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #262626; color: #fff; }
+.tp2 .tp5-season__dot .tfg-mark { width: 16px; height: 16px; }
+.tp2 .tp5-season__text { font: 400 14px/20px var(--ss-font); }
+.tp2 .tp5-season__row[data-sub] { cursor: pointer; }
+.tp2 .tp5-season__row[data-sub] .tp5-season__min { color: rgb(var(--c)); font-weight: 700; }
+.tp2 .tp5-season__row[data-sub] .tp5-season__dot { background: rgb(var(--c)); color: #000; }

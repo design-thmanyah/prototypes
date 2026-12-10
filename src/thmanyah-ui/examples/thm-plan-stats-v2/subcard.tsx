@@ -28,6 +28,7 @@ export const PHOTO: Record<string, { src: string; pos?: string; contain?: boolea
   rewind: { src: liveImg, pos: '50% 40%' },
   events: { src: eventsStill, pos: '50% 40%' },
   ads: { src: goodStill, pos: '50% 35%' },
+  fhd: { src: qualityImg, pos: '60% 30%', zoom: 1.55 },
 }
 export const Photo = ({ id }: { id: string }) => {
   const p = PHOTO[id]
@@ -54,6 +55,8 @@ type Props = {
   since?: ReactNode
   /** Every feature he used, ad-free time included, for the list */
   all?: Feat[]
+  /** The 3D glass badge (/frosted-glass/), in the plan seal's place */
+  glass?: ReactNode
 }
 
 // The feature illustrations in the plan's colour: green on الأساسية, and the
@@ -66,12 +69,12 @@ export const Art = ({ id, basic, className = 'tp2-art' }: { id: string; basic: b
     <img src={basic ? GREEN[`../thm-feature-list/illos/${id}.svg`] : GOLD[`./illos-gold/${id}.svg`]} alt="" draggable={false} />
   </span>
 )
-const Seal = ({ basic, size = 20 }: { basic: boolean; size?: number }) => (
+export const Seal = ({ basic, size = 20 }: { basic: boolean; size?: number }) => (
   <Icon name={basic ? 'subscription-basic' : 'subscription-premium'} size={basic ? Math.round(size * 0.9) : size} className="tp2-seal" />
 )
-const PlanRow = ({ basic, planName, status, onOpen }: Pick<Props, 'basic' | 'planName' | 'status' | 'onOpen'>) => (
+const PlanRow = ({ basic, planName, status, onOpen, bare }: Pick<Props, 'basic' | 'planName' | 'status' | 'onOpen'> & { bare?: boolean }) => (
   <div className="tp2-planrow" {...tap(onOpen)} data-target="sub" data-cursor="hand">
-    <span className="tp2-planrow__name"><Seal basic={basic} size={18} />{planName}</span>
+    <span className="tp2-planrow__name">{!bare && <Seal basic={basic} size={18} />}{planName}</span>
     <span className="tp2-planrow__status">{status}</span>
   </div>
 )
@@ -81,7 +84,7 @@ const Figure = ({ hero }: { hero: Hero }) => (
     <span className="tp2-hero__line">{hero.line}</span>
   </div>
 )
-const FootStrip = ({ foot }: { foot: Foot }) => (
+export const FootStrip = ({ foot }: { foot: Foot }) => (
   <div className="tp2-foot" {...tap(foot.onLink)}>
     {foot.line && <span className="tp2-foot__line">{foot.line}</span>}
     <span className="tp2-foot__link">{foot.link}<Icon name="chevron-right" size={16} /></span>
@@ -106,9 +109,12 @@ export function ProCard({ hero, used, untried, foot, onPick, ...plan }: Props) {
   return (
     <div className="tp2-sub tp2-pro" data-plan={plan.basic ? 'basic' : 'premium'}>
       <div className="tp2-pro__body">
-        <div className="tp2-pro__head">
-          <PlanRow {...plan} />
-          <Figure hero={hero} />
+        <div className="tp2-pro__head" data-glass={!!plan.glass || undefined}>
+          <div className="tp2-pro__lead">
+            <PlanRow {...plan} bare={!!plan.glass} />
+            <Figure hero={hero} />
+          </div>
+          {plan.glass}
         </div>
         <div className="tp2-tiles">
           {tiles.map((f) => <Feature key={f.id} f={f} basic={plan.basic} onPick={onPick} className="tp2-feat tp2-tile" />)}
@@ -144,10 +150,10 @@ export function MiniCard({ hero, foot, ...plan }: Props) {
 
 // The glyph each feature has in the app's player; 4K and HDR are badges
 const MARK: Record<string, { badge: string } | { icon: IconName }> = {
-  '4k': { badge: '4K' }, hdr: { badge: 'HDR' }, ads: { icon: 'megaphone-off' }, voice: { icon: 'mic' },
+  '4k': { badge: '4K' }, hdr: { badge: 'HDR' }, fhd: { badge: 'FHD' }, ads: { icon: 'megaphone-off' }, voice: { icon: 'mic' },
   events: { icon: 'goal' }, rewind: { icon: 'rewind-15' }, devices: { icon: 'devices' }, multi: { icon: 'split' },
 }
-const Mark = ({ id }: { id: string }) => {
+export const Mark = ({ id }: { id: string }) => {
   const m = MARK[id]
   return (
     <span className="tp2-mark" aria-hidden>
@@ -155,7 +161,7 @@ const Mark = ({ id }: { id: string }) => {
     </span>
   )
 }
-const planAttr = (basic: boolean) => (basic ? 'basic' : 'premium')
+export const planAttr = (basic: boolean) => (basic ? 'basic' : 'premium')
 
 // ج · سطر القيمة (talabat pro + Uber). أ with the three notes: the figure as
 // Uber's value row (what it is on the start side, the number large on the
@@ -240,7 +246,8 @@ export function ListCard({ all = [], untried, foot, onPick, ...plan }: Props) {
 export function FigureCard({ hero, since, ...plan }: Props) {
   return (
     <div className="tp2-sub tp2-one" data-plan={planAttr(plan.basic)} {...tap(plan.onOpen)} data-target="sub" data-cursor="hand">
-      <span className="tp2-one__plan"><Seal basic={plan.basic} size={18} />{plan.planName}</span>
+      {plan.glass}
+      <span className="tp2-one__plan">{!plan.glass && <Seal basic={plan.basic} size={18} />}{plan.planName}</span>
       <span className="tp2-one__label">{hero.line}{since && <> {since}</>}</span>
       <span className="tp2-one__num">{hero.figure}</span>
       <span className="tp2-one__date">{plan.status}</span>

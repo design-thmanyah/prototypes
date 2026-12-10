@@ -8,6 +8,7 @@
 <link rel="preload" href="../assets/fonts/thmanyahsans-Regular.otf" as="font" type="font/otf" crossorigin>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  html.embed, html.embed body { background: transparent; }
   canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   canvas { transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1); }   /* reduced-motion feedback dims the scene */
@@ -130,6 +131,17 @@ import * as THREE from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
+// ── Embed (?embed): the badge alone, for a card in another prototype (plan-stats-v2).
+// No panel, a flat background in the card's colour (?bg=141414) so the glass refracts
+// what is really behind it, the badge filling ?fill of the frame, ?plan=gold|green.
+// The page that holds it can post {type: "thm-glass", spin: true, plan, bg}.
+const Q = new URLSearchParams(location.search);
+const EMBED = Q.has("embed");
+let embedBg = "#" + (Q.get("bg") ?? "141414").replace(/[^0-9a-f]/gi, "");
+const EMBED_FILL = Number(Q.get("fill")) || 0.8;
+const START_PLAN = Q.get("plan") === "gold" ? "gold" : "green";
+if (EMBED) document.documentElement.classList.add("embed");
+
 // ── Renderer ────────────────────────────────────────────────────────────────
 const canvas = document.getElementById("c");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -187,6 +199,7 @@ function grain(g, w, h) {   // light grain so the gradient doesn't band
 }
 function paintBackground([c0, c1, c2], cv) {
   const w = cv.width, h = cv.height, g = cv.getContext("2d");
+  if (EMBED) { g.fillStyle = embedBg; g.fillRect(0, 0, w, h); return; }
   g.fillStyle = "#000";
   g.fillRect(0, 0, w, h);
   const rg = g.createRadialGradient(w * 0.12, h * 0.2, 0, w * 0.12, h * 0.2, w * 1.05);
@@ -564,6 +577,8 @@ function resize() {
     camera.aspect = w / h;
     // keep the object the same share of the frame on narrow screens
     camera.position.z = w / h < 1 ? 7.6 / (w / h) * 0.85 : 7.6;
+    // embedded: the badge fills EMBED_FILL of the narrower side
+    if (EMBED) camera.position.z = SIZE / (EMBED_FILL * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, w / h));
     camera.clearViewOffset();
   }
   camera.updateProjectionMatrix();
@@ -720,7 +735,7 @@ function setView(v) {
 }
 function openPage(fresh = false) {
   playSpin();
-  if (fresh && view === "model" && !reduce && !still) {   // in the app the page arrives lit, like any native screen
+  if (fresh && view === "model" && !reduce && !still && !EMBED) {   // in the app the page arrives lit, like any native screen
     scene.backgroundIntensity = BG_REVEAL.from;
     bgReveal = { start: clock.getElapsedTime() + SPIN.delay };   // rises from the moment the spin lets go
   }
@@ -775,6 +790,17 @@ reduceQuery.addEventListener("change", () => {
   reduce = reduceQuery.matches || still;
   if (reduce) settleNow();
 });
+if (EMBED) addEventListener("message", (ev) => {
+  const m = ev.data;
+  if (!m || m.type !== "thm-glass") return;
+  if (m.bg && "#" + m.bg !== embedBg) {   // the card's surface changed: repaint what the glass sees
+    embedBg = "#" + String(m.bg).replace(/[^0-9a-f]/gi, "");
+    for (const layer of Object.values(BG_LAYERS)) for (const [k, v] of Object.entries(VERSIONS)) paintBackground(v.bg, layer.src[k]);
+    showBackground(bgKey);
+  }
+  if (m.plan && m.plan !== dial.values.badge.version) dial.setValues({ badge: { version: m.plan } });   // swaps mid-spin
+  else if (m.spin) openPage();
+});
 addEventListener("keydown", (ev) => { if (ev.code === "Space" && ev.target === document.body) { ev.preventDefault(); openPage(); } });
 
 function applyBadge(k) {             // the badge's own look, swapped in one frame
@@ -808,8 +834,8 @@ const LOOKS = {
 const L0 = LOOKS.satin;
 
 // ── Controls (DialKit) ───────────────────────────────────────────────────────
-const V0 = VERSIONS.green;
-DialKit.createDialRoot({ position: "top-left", theme: "dark", defaultOpen: !still }).element.dir = "ltr";   // DialKit lays itself out left-to-right
+const V0 = VERSIONS[START_PLAN];
+if (!EMBED) DialKit.createDialRoot({ position: "top-left", theme: "dark", defaultOpen: !still }).element.dir = "ltr";   // DialKit lays itself out left-to-right
 const dial = DialKit.createDialKit("زجاج ثمانية", {
   view: { type: "select", options: [{ value: "model", label: "المجسم" }, { value: "app", label: "داخل التطبيق" }], default: new URLSearchParams(location.search).has("app") ? "app" : "model" },
   look: { type: "select", options: [
@@ -819,7 +845,7 @@ const dial = DialKit.createDialKit("زجاج ثمانية", {
   ], default: "satin" },
   reset: { type: "action", label: "أعد الضبط" },
   badge: {
-    version: { type: "select", options: [{ value: "green", label: "الأساسية (أخضر)" }, { value: "gold", label: "المميزة (ذهبي)" }], default: "green" },
+    version: { type: "select", options: [{ value: "green", label: "الأساسية (أخضر)" }, { value: "gold", label: "المميزة (ذهبي)" }], default: START_PLAN },
     thickness: [L0.badge.thickness, 0.2, 1.6, 0.01],
     frost: [L0.badge.frost, 0, 100, 1],
   },
@@ -1044,7 +1070,7 @@ function frame() {
 // Otherwise the first render stalls ~0.7 s and the stall eats the start of the spin.
 if (!still && !reduce) {         // the entrance starts still; in the model view also small, dim (and low, for the flip)
   swayAmt = 0;
-  if (view === "model") { popState.x = POP.from; riseState.x = -style.rise; scene.backgroundIntensity = BG_REVEAL.from; }
+  if (view === "model") { popState.x = POP.from; riseState.x = -style.rise; if (!EMBED) scene.backgroundIntensity = BG_REVEAL.from; }
 }
 if (pendingRebuild) { rebuild(); pendingRebuild = false; }   // warm up the meshes that will actually be drawn
 model.scale.setScalar(popState.x);
@@ -1059,7 +1085,10 @@ for (let i = 0; i < 2; i++) { await new Promise(requestAnimationFrame); renderer
 await new Promise(requestAnimationFrame);
 clock.start();                      // time starts on the first frame the viewer sees
 started = true;
-if (!still) (view === "app" ? presentPage() : openPage(true));   // as if the app had just opened (and presented the page)
+// embedded with ?rest: the badge waits facing front until the page posts a spin (a moment that means something)
+const REST = EMBED && Q.has("rest");
+if (!still && !REST) (view === "app" ? presentPage() : openPage(true));   // as if the app had just opened (and presented the page)
+else if (REST) settleNow();
 else phone.dataset.presented = "";
 frame();
 </script>

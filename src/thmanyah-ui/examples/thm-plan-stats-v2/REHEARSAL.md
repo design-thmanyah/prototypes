@@ -148,3 +148,79 @@ Each reference read for one idea, added as its own version, all on the flat surf
   - The figure is one sentence on an inner 6% tile, the number in the plan colour: «6 ساعات بدون إعلانات منذ بدأت تجربتك».
   - Under it, «في باقتك ولم تجرّبها» with up to three rows, the glyphs in the plan colour. Once he has tried everything, it shows «ما استمتعت به» with his figures; ad-free time isn't repeated as a row.
   - Uber's gold glow on the page ground is left out, following the no-coloured-background note.
+- **Account row (version 2, Careem):** the avatar header is gone. The subscription card leads the screen, then «حسابك» with an «المعلومات الشخصية» row (user icon, phone number under it). Version 1 keeps its avatar.
+
+## Controls in DialKit (10 Dec 2026)
+
+The side panel (version picker, four states, trial/subscribed, plan) is gone; every control is in a DialKit panel at the top-left, like «زجاج ثمانية»:
+
+- **Version** and **أعد الضبط**.
+- **Member:** state (loads its numbers), period, plan, matches, ad-free minutes.
+- **Used** (collapsed): minutes or count per feature; 0 means not tried yet.
+- **Screen:** page and sheet (two-way: tapping in the phone moves them too), the «حسابك» row and its phone number, the gap between blocks, top inset, push duration.
+- **Card** (collapsed): surface, plan-colour border and wash, radius, padding, figure and line size, tile and foot layers, tile gap, the «منذ» line.
+
+The stage is now only the phone (520 wide). The card knobs work through `--k-*` variables on the flat look; their defaults are the flat look as picked. Not checked: the compact layout below 520 with the panel open.
+
+## The 3D glass badge in the subscription card (10 Dec 2026)
+
+The account row is back to its person icon. The badge from /frosted-glass/ (the WebGL one, not a drawing) now sits in the subscription card, in place of the small plan seal. It is in أ (beside the plan and the figure) and و (at the card's end).
+
+- It runs as a frame of /frosted-glass/ in a new embed mode (`?embed&plan=gold|green&bg=141414&fill=0.82`): no panel, a flat background in the card's colour so the glass refracts what is really behind it, the badge filling the frame, and no background reveal.
+- It spins as الإعدادات opens. A plan change is sent as a message, so the badge swaps mid-spin like on its own page, and the scene never reloads. You can drag it to turn it.
+- In dev the frame comes from the `prototypes-static` server (port 4173); deployed, it is `../frosted-glass/`. Pushing deploys both pages together.
+- Knobs: Card › Glass and Glass Size. The Surface knob repaints the frame's background so it keeps matching the card.
+- Fixed in passing: `?v=` links lost their version after the DialKit change.
+
+Not checked: the built copy on 5192 can't reach /frosted-glass/ (it serves only plan-stats-v2), so the frame there is empty until deploy; the title-to-row gap under «حسابك» stays 16.
+
+## النسخة الثالثة · من البحث (10 Dec 2026)
+
+The Mobbin findings applied, in `research.tsx`. It is now the default; أ and the rest stay in the picker (أ's link is `?v=2`).
+
+- **الإعدادات card:** one number and the nudge strip, as before (Brink, Careem Plus). «تجربة» sits as a pill on the plan line (Spotify). The plan's state is three facts in a row: الحالة, تنتهي في / يتجدد في, معك منذ (Erewhon). Before the first match it counts what's waiting («في باقتك 8 مزايا»), never a zero (Thrive). The glass badge sits at the card's end.
+- **الاشتراك, «ما استمتعت به»:** rows on one surface with a rounded figure («أكثر من 6 ساعات», «أقل من ساعة», «مرتان»), each opening to say how it was counted (YouTube's benefits-enjoyed list). The range wording also settles the «2 ساعتان» dual: it reads «أكثر من ساعتين».
+- **The range switch:** a subscriber gets «منذ اشتراكك / آخر 30 يومًا» (Everyday Extra, Walmart+). A trial is shorter than 30 days, so it has none. The 30-day figures are a fixed share of the totals, for the demo.
+- **What he hasn't tried:** Careem-style tiles with the name, what it gives, «جرّبها» in the plan colour, and the drawing at the end. Before the first match the heading becomes «ما تشمله باقتك» and every feature is a tile.
+
+Checked in dev at trial and subscribed, states 1 and 3, and both ranges. Not checked: state 4 on the page (no tiles section, by design), and the built copy.
+
+## النسخة الرابعة · بعد الاستجواب (10 Dec 2026)
+
+Default version now (`?v=3` opens v3). Code in `v4.tsx`; DialKit folder **V4**: billing, moment, status, device, tonight.
+
+- **Base:** the Figma section «تحفيز استخدام المزايا»: plan card and foot, tile grid, untried carousel, feature sheets, and the «إدارة الاشتراك» state wording.
+- **Card, four fixed slots:**
+  1. Plan line with the quality mark (gold 4K HDR / green FHD) and «تجربة».
+  2. Status line, shown only when needed: trial ending, renewal or offer end, cancelled, grace, on hold, paused.
+  3. The figure: the feature he used most compared with a typical subscriber, with a floor of 1 hour or 2 uses. 4K counts only when watched on a TV. Hours are rounded, counts exact. No figure when on hold.
+  4. One nudge line: tonight's match → round reminder before the charge → first match → TV in 4K (المميزة, phone only) → two devices → an untried feature → his numbers. A subscription state replaces it with that state's own action.
+- **Moments:** watching the first match ends the start moment. On the last trial day with no match, the card leads with الجولة القادمة.
+- **Glass badge** rests (`?rest` embed param, `frosted-glass/index.html`). It spins only when the trial opens for the first time, and when reactivating, resuming or fixing payment restores the plan.
+- **الاشتراك page:**
+  - Plan card with the state wording in its foot, plus «معك منذ».
+  - «ما شاهدته معنا»: matches are unnamed and dated, each with chips for what the plan gave him.
+  - «الجولة القادمة» with one ذكّرني.
+  - The untried carousel.
+  - The totals grid, from the third match only.
+- **Manage page:** status pill per state (نشط / تجربة مجانية / ملغي / معلق / متوقف مؤقتًا), price per billing.
+- **FHD** added as الأساسية's quality feature.
+- **No team or match names anywhere.**
+
+Checked in the 5191 preview: all 6 statuses, the start / middle / charge moments, trial and subscriber, both plans.
+
+Not checked:
+- The production build in the browser.
+- The glass spin after a state action (it needs the 4173 server).
+- The compact width.
+
+Data still to confirm: trial-to-paid (2% vs 4%), the share of المميزة viewers on TV, and whether round dates can reach the app.
+
+### v4 redone on Mobbin patterns (10 Dec 2026)
+- Card after Erewhon's member card: «اشتراكك» + plan name and quality on top, the glass beside it, then a ruled strip of three figures (his top feature, matches, date or state), and DashPass's action row at the foot. The prose lines are gone.
+- الاشتراك after Spotify «Your Premium»: a corner tab for the state (تجربة مجانية / ملغي / معلق ...), the plan, an outline «إدارة» to the old management page, one clock footer line, and a white action pill for states that need one. Then «لمحة عن مزاياك» as rows (figure at the end, «جرّبها» on unused), the matches, and the next round. The tile grid and the carousel are folded into the rows.
+
+### v4 back on Figma (10 Dec 2026)
+The Mobbin layouts (Erewhon strip, Spotify rows) were rejected. Both cards are now the Figma plan card's own parts:
+- Settings: the #1a1a1a card with seal and title and a chevron, his two figures as Figma tiles (`tfg-tile`, `DurNum`). The footer tucks under it only when the plan has something to say (trial ending, renewal, a state) with the state's white button. No nudge strip.
+- الاشتراك: the Figma frame as drawn: plan card + footer, «ما استمتعت به» tiles, the untried carousel, then the matches and الجولة القادمة.

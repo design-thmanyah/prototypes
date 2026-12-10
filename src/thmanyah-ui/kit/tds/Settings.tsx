@@ -53,6 +53,8 @@ export function Ring({ value, size, stroke, start = 'top', className }: { value:
 
 export interface NavItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   icon?: IconName
+  /** Something drawn in the icon's place (a mark, a badge). Wins over `icon`. */
+  lead?: ReactNode
   title: ReactNode
   subtitle?: ReactNode
   /** The green seal after the title: a plan feature. */
@@ -75,11 +77,11 @@ export interface NavItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
  * title at the start, a value at 50% and a chevron (pointing to the end) at
  * the end. No fill, no divider; `prominent` is the card version.
  */
-export function NavItem({ icon, title, subtitle, subscription, value, toggle, on, count, prominent, onPress, className, ...rest }: NavItemProps) {
+export function NavItem({ icon, lead, title, subtitle, subscription, value, toggle, on, count, prominent, onPress, className, ...rest }: NavItemProps) {
   return (
     <div {...rest} className={`thm-nav${className ? ` ${className}` : ''}`} data-prominent={prominent || undefined} data-cursor="hand" {...press(onPress)} role={onPress && toggle ? 'switch' : onPress ? 'button' : undefined} aria-checked={onPress && toggle ? !!on : undefined}>
       <span className="thm-nav__lead">
-        {icon && <Icon name={icon} size={24} />}
+        {lead ?? (icon && <Icon name={icon} size={24} />)}
         <span className="thm-nav__text">
           <span className="thm-nav__title">
             {title}
