@@ -224,3 +224,19 @@ Data still to confirm: trial-to-paid (2% vs 4%), the share of المميزة vie
 The Mobbin layouts (Erewhon strip, Spotify rows) were rejected. Both cards are now the Figma plan card's own parts:
 - Settings: the #1a1a1a card with seal and title and a chevron, his two figures as Figma tiles (`tfg-tile`, `DurNum`). The footer tucks under it only when the plan has something to say (trial ending, renewal, a state) with the state's white button. No nudge strip.
 - الاشتراك: the Figma frame as drawn: plan card + footer, «ما استمتعت به» tiles, the untried carousel, then the matches and الجولة القادمة.
+
+## v4 settings card · research → build → review loop (10–11 Dec 2026)
+
+Research (Mobbin, Amplitude project 100052459, web evidence, repo) and four rounds of build and review are in `PATTERNS.md`. Figma could not be read: the connected account has no access to the file, so the card uses the repo's `tfg-*` parts.
+
+The Version menu now holds round 4:
+- **1 · على التلفاز** (`tv`): a field to type the TV's sign-in code. Review: FAIL (reads as a disabled pill; phone-only members have no code in hand).
+- **2 · جرّبها** (`try`): one untried feature, its flat drawing and a verb pill; a heavy member gets a used feature with a check. Review: PASS (three rounds running).
+- **3 · مزاياك** (`shelf`): a swipe strip, used features first with a verb line, then untried ones. Review: narrow FAIL (grey peek reads as disabled, no swipe cue).
+- **4 · شاركها** (`share`): premium's second screen offered to someone at home. Review: FAIL (direction 2 with a fixed subject).
+
+Dropped along the way: ذكّرني (reminder switch), الإيصال (proof at charge), شاشاتك (device slots, twice), اسمع الآن (podcast episode), جودتك (quality choice). Reasons are in `PATTERNS.md`.
+
+Also: flat redraws of the 4K, ads, voice and events drawings (gold and green), a new `fhd.svg`, a no-wrap price in the plan foot. Cancelled, hold, grace and paused show the plan head and foot only.
+
+Not checked: Figma; Amplitude has no events for ad-free, HDR, two devices in use or multi-view; rewind, multi, devices and hdr drawings still have the pale side layer.
