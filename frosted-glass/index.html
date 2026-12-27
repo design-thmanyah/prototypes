@@ -99,11 +99,18 @@
   .seg label:has(:checked) { background: rgba(255, 255, 255, 0.18); color: #fff; }
   .seg label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
   .seg i { width: 8px; height: 8px; border-radius: 50%; }
+  .replay { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+    background: rgba(38, 38, 40, 0.92); color: #fff; font: inherit; transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .replay:active { background: rgba(72, 72, 75, 0.92); transition-duration: 0ms; }
+  .replay:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   @media (max-width: 860px) {
     #choices { top: auto; bottom: 16px; inset-inline: 12px; display: flex; justify-content: center; gap: 8px; font-size: 13px; }
     #choices legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .seg label { height: 38px; padding: 0 11px; }
+    .seg label { height: 38px; padding: 0 7px; }
+    .replay { flex: none; width: 44px; height: 44px; padding: 0; }   /* the icon alone; its name stays for screen readers */
+    .replay span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
+  @media (max-width: 380px) { .seg i { display: none; } }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/styles.css">
 <script src="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/browser.global.js"></script>
@@ -150,6 +157,7 @@
     <label><input type="radio" name="version" value="green"><i style="background:#00bc6d"></i>الأساسية</label>
     <label><input type="radio" name="version" value="gold"><i style="background:#ffba00"></i>المميزة</label>
   </div></fieldset>
+  <button class="replay" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></svg><span>أعد الحركة</span></button>
 </form>
 
 <script type="importmap">
@@ -927,13 +935,16 @@ const dial = DialKit.createDialKit("زجاج ثمانية", {
   },
 }, {
   onAction: (path) => {
-    if (path.endsWith("replay")) view === "app" ? dismissPage(300) : openPage();
+    if (path.endsWith("replay")) replay();
     if (path === "reset") { resetting = true; dial.resetValues(); resetting = false; }
   },
 });
 
 // The shared page's two choices set the same values the panel does
 choices.addEventListener("change", ({ target: t }) => dial.setValues(t.name === "view" ? { view: t.value } : { badge: { version: t.value } }));
+// Replay from the start: in the app the page closes and opens again; the model just spins
+function replay() { view === "app" ? dismissPage(300) : openPage(); }
+choices.querySelector(".replay").addEventListener("click", replay);
 let resetting = false;
 let version = null, pendingRebuild = false, lookKey = "satin";
 dial.subscribe((v) => {
