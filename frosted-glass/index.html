@@ -85,6 +85,25 @@
   .later { background: transparent; color: #fff; }
   .later:active { background: rgba(255, 255, 255, 0.12); }
   .cta:active, .later:active { transition-duration: 0ms; }   /* the press lands at once; only the release eases */
+
+  /* The two choices on the shared page (the full panel opens with ?edit). Beside the phone on a wide
+     window; under it on a narrow one, where resize() leaves room for the bar. */
+  #choices { position: fixed; top: 24px; inset-inline-start: 24px; display: grid; gap: 16px; color: #fff; font: 500 14px/20px "Thmanyah Sans", system-ui, sans-serif; }
+  #choices[hidden] { display: none; }
+  #choices fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  #choices legend { padding: 0; margin-bottom: 8px; color: rgba(255, 255, 255, 0.6); }
+  .seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(38, 38, 40, 0.92); }
+  .seg label { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 999px;
+    white-space: nowrap; cursor: pointer; color: rgba(255, 255, 255, 0.75); transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .seg label:has(:checked) { background: rgba(255, 255, 255, 0.18); color: #fff; }
+  .seg label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+  .seg i { width: 8px; height: 8px; border-radius: 50%; }
+  @media (max-width: 860px) {
+    #choices { top: auto; bottom: 16px; inset-inline: 12px; display: flex; justify-content: center; gap: 8px; font-size: 13px; }
+    #choices legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .seg label { height: 38px; padding: 0 11px; }
+  }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/styles.css">
 <script src="https://cdn.jsdelivr.net/npm/dialkit@2.3.0/dist/vanilla/browser.global.js"></script>
@@ -121,6 +140,17 @@
     <span class="home" aria-hidden="true"></span>
   </div></div>
 </div>
+
+<form id="choices" hidden>
+  <fieldset><legend>العرض</legend><div class="seg">
+    <label><input type="radio" name="view" value="app">داخل التطبيق</label>
+    <label><input type="radio" name="view" value="model">المجسم</label>
+  </div></fieldset>
+  <fieldset><legend>الباقة</legend><div class="seg">
+    <label><input type="radio" name="version" value="green"><i style="background:#00bc6d"></i>الأساسية</label>
+    <label><input type="radio" name="version" value="gold"><i style="background:#ffba00"></i>المميزة</label>
+  </div></fieldset>
+</form>
 
 <script type="importmap">
 { "imports": {
@@ -547,13 +577,17 @@ canvas.addEventListener("pointercancel", release);
 
 // ── Resize ───────────────────────────────────────────────────────────────────
 const phone = document.getElementById("phone"), screenEl = phone.querySelector(".screen"), pageEl = phone.querySelector(".page");
+const choices = document.getElementById("choices");
+const editing = new URLSearchParams(location.search).has("edit");   // ?edit: the full DialKit panel instead of the two choices
+choices.hidden = editing;
 let view = "model";
 const APP = { w: 402, h: 874, width: 0.38, centerY: 0.215 };   // screen size (css px), badge width share, badge centre from the top
 function resize() {
   if (view === "app") {
     // the phone scales to fit the window; the canvas renders at the size it is shown
-    const s = Math.min(1, (innerHeight - 40) / (APP.h + 26), (innerWidth - 40) / (APP.w + 26));
-    phone.style.transform = `translate(-50%, -50%) scale(${s})`;
+    const bar = !editing && innerWidth <= 860 ? 56 : 0;   // the choices sit under the phone
+    const s = Math.min(1, (innerHeight - 40 - bar) / (APP.h + 26), (innerWidth - 40) / (APP.w + 26));
+    phone.style.transform = `translate(-50%, calc(-50% - ${bar / 2}px)) scale(${s})`;
     renderer.setPixelRatio(Math.min(devicePixelRatio * s, 2));
     renderer.setSize(APP.w, APP.h, false);
     camera.aspect = APP.w / APP.h;
@@ -812,7 +846,7 @@ const L0 = LOOKS.satin;
 
 // ── Controls (DialKit) ───────────────────────────────────────────────────────
 const V0 = VERSIONS.green;
-DialKit.createDialRoot({ position: "top-left", theme: "dark", defaultOpen: !still }).element.dir = "ltr";   // DialKit lays itself out left-to-right
+if (editing) DialKit.createDialRoot({ position: "top-left", theme: "dark", defaultOpen: !still }).element.dir = "ltr";   // DialKit lays itself out left-to-right
 // The subtext under the in-app title. Sizes in px of the 402pt screen; the defaults are TDS body 16/24 at 75% white.
 const SUBTEXT = {
   size: [16, 10, 24, 1],
@@ -835,7 +869,7 @@ function applySubtext(s) {
   return !first;
 }
 const dial = DialKit.createDialKit("زجاج ثمانية", {
-  view: { type: "select", options: [{ value: "model", label: "المجسم" }, { value: "app", label: "داخل التطبيق" }], default: new URLSearchParams(location.search).has("app") ? "app" : "model" },
+  view: { type: "select", options: [{ value: "model", label: "المجسم" }, { value: "app", label: "داخل التطبيق" }], default: new URLSearchParams(location.search).has("model") ? "model" : "app" },
   look: { type: "select", options: [
     { value: "satin", label: "ساتان — مصنفر مضيء" },
     { value: "deep", label: "عميق — زجاج سميك" },
@@ -898,10 +932,13 @@ const dial = DialKit.createDialKit("زجاج ثمانية", {
   },
 });
 
+// The shared page's two choices set the same values the panel does
+choices.addEventListener("change", ({ target: t }) => dial.setValues(t.name === "view" ? { view: t.value } : { badge: { version: t.value } }));
 let resetting = false;
 let version = null, pendingRebuild = false, lookKey = "satin";
 dial.subscribe((v) => {
   const { badge, logo, glass: g, spin, lighting: l } = v;
+  choices.elements.view.value = v.view; choices.elements.version.value = badge.version;
   // the subtext only shows inside the app, so turning one of its knobs opens that view
   if (applySubtext(v.subtext) && v.view !== "app" && !resetting) {
     dial.setValues({ view: "app" });
