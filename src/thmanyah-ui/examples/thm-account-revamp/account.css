@@ -1,0 +1,119 @@
+/* thm-account-revamp: «حسابي» in three directions. Depth is white-alpha
+   layers on black; colour only in the seals, the pay buttons and alerts. */
+
+/* ── The side panel ─────────────────────────────────────────────────────── */
+.acr .acr-side { width: 420px; }
+.acr .acr-dirs { display: flex; flex-direction: column; gap: 8px; }
+.acr .acr-dir { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; background: var(--ss-raised); box-shadow: inset 0 0 0 1px var(--ss-line); cursor: pointer; transition: box-shadow 160ms ease; }
+.acr .acr-dir[data-on] { box-shadow: inset 0 0 0 1.5px #fff; }
+.acr .acr-dir__name { font: 700 16px/22px var(--ss-font); color: #fff; }
+.acr .acr-dir__line { font: 400 13px/18px var(--ss-font); color: var(--ss-text); }
+.acr .acr-states { display: flex; flex-wrap: wrap; gap: 6px; }
+.acr .acr-state { padding: 7px 12px; border-radius: 999px; background: var(--ss-raised); box-shadow: inset 0 0 0 1px var(--ss-line); font: 500 13px/18px var(--ss-font); color: var(--ss-text); cursor: pointer; white-space: nowrap; }
+.acr .acr-state[data-on] { background: #fff; color: #000; box-shadow: inset 0 0 0 4px var(--ss-raised); }
+.acr .tfl-plan__opt { padding-inline: 6px; white-space: nowrap; font-size: 12px; }
+.acr .ttb-stage[data-layout="compact"] .acr-side { width: 396px; }
+.acr .ttb-stage[data-layout="compact"] .acr-dir__line { display: none; }
+.acr .ttb-stage[data-layout="compact"] .acr-dirs { flex-direction: row; }
+.acr .ttb-stage[data-layout="compact"] .acr-dir { flex: 1; padding: 8px 10px; border-radius: 12px; }
+.acr .ttb-stage[data-layout="compact"] .acr-dir__name { font-size: 12px; line-height: 16px; }
+
+/* ── The page ───────────────────────────────────────────────────────────── */
+.acr .acr-page { display: flex; flex-direction: column; gap: 28px; padding: 64px 16px 150px; }
+.acr .acr-pad { padding: 16px 16px 48px; }
+.acr .acr-title { margin: 0; font: 700 28px/34px var(--ss-font); color: #fff; font-feature-settings: "ss01" 1; }
+.acr .acr-group { display: flex; flex-direction: column; gap: 16px; }
+.acr .acr-group__title { margin: 0; font: 500 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+.acr .acr-group__rows { display: flex; flex-direction: column; gap: 24px; }
+.acr .acr-group[data-inset] .acr-group__rows { gap: 20px; padding: 18px 16px; border-radius: 16px; background: var(--ss-ink-1); }
+.acr .thm-nav[role="button"], .acr .thm-nav[role="switch"] { cursor: pointer; }
+.acr .acr-signout { display: flex; align-items: center; gap: 8px; font: 500 14px/18px var(--ss-font); color: var(--ss-text-faint); cursor: pointer; }
+.acr .acr-version { margin-top: -12px; font: 400 12px/16px var(--ss-font); color: rgba(255, 255, 255, 0.3); }
+
+.acr .acr-btn { gap: 6px; }
+.acr .acr-btn[data-block] { width: 100%; }
+.acr .acr-btn > svg { width: 16px; height: 16px; }
+
+/* ── أ · the subscription card ──────────────────────────────────────────── */
+.acr .acr-sub { display: flex; flex-direction: column; gap: 8px; padding: 18px 16px 16px; border-radius: 20px; background: var(--ss-ink-1); box-shadow: inset 0 0 0 1px var(--ss-line-faint); cursor: pointer; transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.acr .acr-sub:active { transform: scale(0.985); }
+.acr .acr-sub__head { display: flex; align-items: center; justify-content: space-between; min-height: 20px; }
+.acr .acr-sub__eyebrow { font: 500 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+.acr .acr-sub__plan { display: flex; align-items: center; gap: 6px; }
+.acr .acr-sub__name { font: 900 24px/30px var(--ss-font-display); color: #fff; }
+.acr .acr-sub__line { font: 500 15px/20px var(--ss-font); color: #fff; }
+.acr .acr-sub__line[data-tone="danger"] { color: #ff8a7a; }
+.acr .acr-sub__meta { font: 400 13px/18px var(--ss-font); color: var(--ss-text-faint); }
+.acr .acr-sub__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.acr .acr-sub .acr-alert { margin-top: 6px; }
+.acr .acr-upsell { display: inline-flex; align-items: center; gap: 4px; font: 500 13px/18px var(--ss-font); color: #fff; cursor: pointer; }
+
+/* The profile, as a labelled row */
+.acr .acr-me { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.acr .acr-me .thm-avatar { font-size: 18px; }
+.acr .acr-me__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.acr .acr-me__title { font: 500 14px/18px var(--ss-font); color: #fff; }
+.acr .acr-me__sub { font: 300 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+.acr .acr-me > svg:last-child { flex: none; color: #fff; }
+
+/* ── Alerts (Figma: the red card on إدارة الاشتراك) ─────────────────────── */
+.acr .acr-alert { display: flex; align-items: flex-start; gap: 8px; padding: 14px 14px; border-radius: 16px; background: rgba(239, 70, 50, 0.12); }
+.acr .acr-alert__icon { flex: none; margin-top: 1px; color: #ef4632; }
+.acr [data-tone="warning"] .acr-alert__icon { color: #ffdd4a; }
+.acr .acr-alert__text, .acr .acr-banner__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.acr .acr-alert__title { font: 700 14px/20px var(--ss-font); color: #fff; }
+.acr .acr-alert__body { font: 400 13px/19px var(--ss-font); color: rgba(255, 255, 255, 0.7); }
+
+/* ── ب · tabs ───────────────────────────────────────────────────────────── */
+.acr .acr-ident { display: flex; align-items: center; gap: 12px; padding-top: 8px; }
+.acr .acr-ident .thm-avatar { font-size: 20px; }
+.acr .acr-ident__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.acr .acr-ident__name { font: 700 20px/24px var(--ss-font); color: #fff; font-feature-settings: "ss01" 1; }
+.acr .acr-ident__phone { font: 400 13px/18px var(--ss-font); color: var(--ss-text-faint); text-align: start; }
+.acr .acr-seg { margin-top: -8px; }
+.acr .acr-seg .thm-m-seg { width: 100%; }
+.acr .acr-tab { display: flex; flex-direction: column; gap: 28px; animation: acr-fade 220ms ease both; }
+@keyframes acr-fade { from { opacity: 0; transform: translateY(6px); } }
+
+/* ── ج · two doors ──────────────────────────────────────────────────────── */
+.acr .acr-banner { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(239, 70, 50, 0.14); }
+.acr .acr-banner .acr-btn { flex: none; height: 32px; padding-inline: 12px; font-size: 13px; }
+.acr .acr-doors { display: flex; flex-direction: column; gap: 2px; border-radius: 20px; overflow: hidden; }
+.acr .acr-door { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--ss-ink-1); }
+.acr .acr-door--me .thm-avatar { font-size: 22px; }
+.acr .acr-edit { flex: none; gap: 4px; }
+.acr .acr-door--sub { cursor: pointer; background: rgba(255, 255, 255, 0.09); }
+.acr .acr-door--sub > svg:last-child { flex: none; color: #fff; }
+.acr .acr-door__seal { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--ss-ink-1); color: #fff; }
+.acr .acr-door__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.acr .acr-door__title { font: 900 17px/22px var(--ss-font-display); color: #fff; }
+.acr .acr-door__line { font: 400 13px/18px var(--ss-font); color: rgba(255, 255, 255, 0.7); }
+.acr .acr-door__line[data-tone="danger"] { color: #ff8a7a; }
+
+/* ── إدارة الاشتراك ─────────────────────────────────────────────────────── */
+.acr .acr-manage { display: flex; flex-direction: column; gap: 24px; }
+.acr .acr-lines { gap: 22px; padding-inline: 2px; }
+.acr .acr-manage__foot { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 8px; }
+.acr .acr-cancel { padding: 12px; text-align: center; font: 500 15px/20px var(--ss-font); color: #fff; cursor: pointer; }
+.acr .acr-pitch { display: flex; flex-direction: column; gap: 12px; padding: 20px 16px; border-radius: 16px; background: #1a1a1a; }
+.acr .acr-pitch__title { font: 900 22px/28px var(--ss-font-display); color: #fff; }
+.acr .acr-pitch__body { font: 400 14px/21px var(--ss-font); color: rgba(255, 255, 255, 0.7); }
+.acr .acr-pitch__plans { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.acr .acr-pitch__plan { display: flex; align-items: center; justify-content: space-between; padding: 14px; border-radius: 14px; background: var(--ss-ink-1); cursor: pointer; }
+.acr .acr-pitch__name { display: inline-flex; align-items: center; gap: 6px; font: 700 15px/20px var(--ss-font); color: #fff; }
+.acr .acr-pitch__price { font: 500 14px/20px var(--ss-font); color: rgba(255, 255, 255, 0.7); }
+
+/* ── المعلومات الشخصية ──────────────────────────────────────────────────── */
+.acr .acr-profile { display: flex; flex-direction: column; gap: 20px; padding: 8px 16px 60px; }
+.acr .acr-profile__head { display: flex; justify-content: center; padding-bottom: 4px; }
+.acr .acr-profile__head .thm-avatar { font-size: 34px; }
+.acr .acr-field { display: flex; flex-direction: column; gap: 8px; }
+.acr .acr-field__label { font: 500 14px/18px var(--ss-font); color: #fff; }
+.acr .acr-field__box { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--ss-line); font: 500 15px/20px var(--ss-font); color: #fff; }
+.acr .acr-field__box[data-locked] { background: var(--ss-ink-1); box-shadow: none; color: rgba(255, 255, 255, 0.55); }
+.acr .acr-field__box > svg { flex: none; color: rgba(255, 255, 255, 0.4); }
+.acr .acr-field__note { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
+.acr .acr-field__note b { color: #fff; font-weight: 500; cursor: pointer; }
+.acr .acr-delete { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--ss-line-faint); cursor: pointer; }
+.acr .acr-delete__title { font: 500 14px/18px var(--ss-font); color: #ff8a7a; }
+.acr .acr-delete__line { font: 400 12px/16px var(--ss-font); color: var(--ss-text-faint); }
