@@ -13,6 +13,7 @@
   canvas { transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1); }   /* reduced-motion feedback dims the scene */
   @font-face { font-family: "Thmanyah Serif Display"; src: url("../assets/fonts/Thmanyahserifdisplay12-Bold.otf") format("opentype"); font-weight: 700; font-display: block; }
   @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Regular.otf") format("opentype"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Medium.otf") format("opentype"); font-weight: 500; font-display: block; }
   @font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyahsans-Bold.otf") format("opentype"); font-weight: 700; font-display: block; }
 
   /* ── In-app view: the upsell page that opens with the app (from the subscription designs) ──
@@ -65,13 +66,13 @@
     transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
   .close:active { transform: scale(0.94); }
 
-  /* Subscription heading in Serif Display at TDS Headline 32/40; body 14/20 at text-tertiary (75%) */
+  /* Subscription heading in Serif Display at TDS Headline 32/40; body 16/24 at text-tertiary (75%), half the heading's size */
   .riyal { width: 0.85em; height: 1.25em; vertical-align: -0.25em; fill: currentColor; }
   .copy { position: absolute; top: 328px; inset-inline: 24px; text-align: center; }
   .copy h1 { margin: 0; font: 700 32px/40px "Thmanyah Serif Display", serif; }
   /* the subtext's values come from the panel (Subtext); the fallbacks are the design's own */
-  .copy p { margin: var(--sub-gap, 12px) auto 0; max-width: var(--sub-width, 330px); color: var(--sub-color, #fff); opacity: var(--sub-opacity, 0.75);
-    font: var(--sub-weight, 400) var(--sub-size, 14px)/var(--sub-line, 20px) "Thmanyah Sans", system-ui, sans-serif; }
+  .copy p { margin: var(--sub-gap, 12px) auto 0; max-width: var(--sub-width, 310px); color: var(--sub-color, #fff); opacity: var(--sub-opacity, 0.75);
+    font: var(--sub-weight, 400) var(--sub-size, 16px)/var(--sub-line, 24px) "Thmanyah Sans", system-ui, sans-serif; }
 
   /* TDS Button lg (44, Label 16/24 Medium): the pay pill in the plan's colour (green basic / gold premium), then a ghost pill.
      TDS presses are colour changes, not a moving pill. */
@@ -812,14 +813,14 @@ const L0 = LOOKS.satin;
 // ── Controls (DialKit) ───────────────────────────────────────────────────────
 const V0 = VERSIONS.green;
 DialKit.createDialRoot({ position: "top-left", theme: "dark", defaultOpen: !still }).element.dir = "ltr";   // DialKit lays itself out left-to-right
-// The subtext under the in-app title. Sizes in px of the 402pt screen; the defaults are TDS body 14/20 at 75% white.
+// The subtext under the in-app title. Sizes in px of the 402pt screen; the defaults are TDS body 16/24 at 75% white.
 const SUBTEXT = {
-  size: [14, 10, 24, 1],
-  lineHeight: [20, 12, 40, 1],
-  weight: { type: "select", options: [{ value: "400", label: "عادي" }, { value: "700", label: "عريض" }], default: "400" },   // the two Thmanyah Sans weights we load
+  size: [16, 10, 24, 1],
+  lineHeight: [24, 12, 40, 1],
+  weight: { type: "select", options: [{ value: "400", label: "عادي" }, { value: "500", label: "متوسط" }, { value: "700", label: "عريض" }], default: "400" },   // the Thmanyah Sans weights we load
   color: { type: "color", default: "#ffffff" },
   opacity: [0.75, 0, 1, 0.01],
-  width: [330, 160, 354, 1],   // 354 = the screen less its 24 side margins
+  width: [310, 160, 354, 1],   // 310 breaks both plans' lines evenly; 354 = the screen less its 24 side margins
   gap: [12, 0, 40, 1],         // space under the title
 };
 let subtextKey = null;
