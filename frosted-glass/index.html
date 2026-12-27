@@ -71,7 +71,7 @@
   .copy { position: absolute; top: 328px; inset-inline: 24px; text-align: center; }
   .copy h1 { margin: 0; font: 700 32px/40px "Thmanyah Serif Display", serif; }
   /* the subtext's values come from the panel (Subtext); the fallbacks are the design's own */
-  .copy p { margin: var(--sub-gap, 12px) auto 0; max-width: var(--sub-width, 310px); color: var(--sub-color, #fff); opacity: var(--sub-opacity, 0.75);
+  .copy p { margin: var(--sub-gap, 16px) auto 0; max-width: var(--sub-width, 310px); color: var(--sub-color, #fff); opacity: var(--sub-opacity, 0.75);
     font: var(--sub-weight, 400) var(--sub-size, 16px)/var(--sub-line, 24px) "Thmanyah Sans", system-ui, sans-serif; }
 
   /* TDS Button lg (44, Label 16/24 Medium): the pay pill in the plan's colour (green basic / gold premium), then a ghost pill.
@@ -863,7 +863,7 @@ const SUBTEXT = {
   color: { type: "color", default: "#ffffff" },
   opacity: [0.75, 0, 1, 0.01],
   width: [310, 160, 354, 1],   // 310 breaks both plans' lines evenly; 354 = the screen less its 24 side margins
-  gap: [12, 0, 40, 1],         // space under the title
+  gap: [16, 0, 40, 1],         // space under the title
 };
 let subtextKey = null;
 function applySubtext(s) {
